@@ -1390,32 +1390,42 @@
                         </div>
 
                         <form id="credit-form" onsubmit="submitCreditApplication(event)" class="space-y-5">
-                            <!-- Datos Personales y Consulta Automática SRI -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <div class="flex items-center justify-between mb-1.5">
-                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cédula de Identidad (10 Dígitos)</label>
+                            <!-- Datos Personales y Consulta Automática SRI (Grid 2 Columnas Sin Superposición) -->
+                            <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-6 items-start" style="gap: 1.5rem; align-items: start;">
+                                <!-- Columna 1 (Identificación) -->
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between h-5 mb-1.5">
+                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">CÉDULA DE IDENTIDAD (10 DÍGITOS)</label>
                                         <span id="cedula-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">✅ Identidad Verificada</span>
                                     </div>
-                                    <div class="flex gap-2">
+                                    <div class="flex gap-2 items-center">
                                         <input type="text" id="inp-cedula" required value="0928374651" maxlength="10"
                                             oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10); onCedulaInputChange(this.value);"
                                             onkeydown="if(!['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
-                                            class="input-minimal flex-1 rounded-xl px-3.5 py-2 text-sm outline-none font-mono transition-colors"
+                                            class="input-minimal flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm outline-none font-mono transition-colors h-10 box-border"
                                             placeholder="Ej: 0928374651">
-                                        <button type="button" onclick="consultarIdentidadSRI()" class="btn-press px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold shrink-0 flex items-center gap-1.5 shadow-sm" title="Consultar base oficial del SRI y Registro Civil">
+                                        <button type="button" onclick="consultarIdentidadSRI()" class="btn-press px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-sm whitespace-nowrap h-10 box-border" title="Consultar base oficial del SRI y Registro Civil">
                                             <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                                            <span class="hidden sm:inline">Consultar</span> SRI
+                                            <span>Consultar SRI</span>
                                         </button>
                                     </div>
-                                    <p id="cedula-feedback" class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">✔ Registro Civil del Ecuador • Módulo 10 Verificado</p>
+                                    <p id="cedula-feedback" class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1.5 font-medium">✔ Registro Civil del Ecuador • Módulo 10 Verificado</p>
                                     <div id="cedula-api-result-box" class="mt-2 hidden"></div>
                                 </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Nombres Completos del Titular</label>
-                                    <input type="text" id="inp-nombre" required value="María Fernanda González"
-                                        oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');"
-                                        class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-medium">
+
+                                <!-- Columna 2 (Titular) -->
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between h-5 mb-1.5">
+                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">NOMBRES COMPLETOS DEL TITULAR</label>
+                                        <span class="text-[10px] text-slate-400 font-mono">Nombre oficial</span>
+                                    </div>
+                                    <div>
+                                        <input type="text" id="inp-nombre" required value="María Fernanda González"
+                                            oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');"
+                                            class="input-minimal w-full rounded-xl px-3.5 py-2.5 text-sm outline-none font-medium h-10 box-border"
+                                            placeholder="Nombres y Apellidos Completos">
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1.5">Titular acreditado ante el Registro Civil y SRI</p>
                                 </div>
                             </div>
 
@@ -1504,26 +1514,25 @@
 
                                 <div>
                                     <div class="flex items-center justify-between mb-2">
-                                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">3 Documentos Obligatorios de Respaldo</label>
-                                        <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">PDF / Hash Verificado</span>
+                                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2 DOCUMENTOS OBLIGATORIOS DE RESPALDO</label>
+                                        <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded font-semibold">PDF / Hash Verificado</span>
                                     </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                        <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 text-[11px] text-emerald-800 dark:text-emerald-300 transition">
-                                            <span class="truncate font-medium flex items-center gap-1.5" id="doc-cedula-lbl">
-                                                <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                                                <span>1. Cédula (API SRI)</span>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 cursor-pointer text-xs text-slate-700 dark:text-slate-300 transition shadow-2xs">
+                                            <span class="truncate font-medium flex items-center gap-2" id="doc-ingresos-lbl">
+                                                <i data-lucide="file-text" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                                                <span>✔ 1. comprobante_ingresos.pdf</span>
                                             </span>
-                                            <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-200/80 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 font-bold shrink-0">Online</span>
-                                        </div>
-                                        <label class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 cursor-pointer text-[11px] text-slate-700 dark:text-slate-300 transition">
-                                            <span class="truncate font-medium" id="doc-ingresos-lbl">✔ 2. comprobante_ingresos.pdf</span>
                                             <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                            <input type="file" class="hidden" onchange="document.getElementById('doc-ingresos-lbl').textContent = '✔ 2. ' + (this.files[0]?.name || 'comprobante_ingresos.pdf')">
+                                            <input type="file" class="hidden" onchange="document.getElementById('doc-ingresos-lbl').innerHTML = '<i data-lucide=\'file-text\' class=\'w-4 h-4 text-emerald-500 shrink-0\'></i><span>✔ 1. ' + (this.files[0]?.name || 'comprobante_ingresos.pdf') + '</span>'; lucide.createIcons();">
                                         </label>
-                                        <label class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 cursor-pointer text-[11px] text-slate-700 dark:text-slate-300 transition">
-                                            <span class="truncate font-medium" id="doc-laboral-lbl">✔ 3. certificado_laboral.pdf</span>
+                                        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 cursor-pointer text-xs text-slate-700 dark:text-slate-300 transition shadow-2xs">
+                                            <span class="truncate font-medium flex items-center gap-2" id="doc-laboral-lbl">
+                                                <i data-lucide="file-check" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"></i>
+                                                <span>✔ 2. certificado_laboral.pdf</span>
+                                            </span>
                                             <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                            <input type="file" class="hidden" onchange="document.getElementById('doc-laboral-lbl').textContent = '✔ 3. ' + (this.files[0]?.name || 'certificado_laboral.pdf')">
+                                            <input type="file" class="hidden" onchange="document.getElementById('doc-laboral-lbl').innerHTML = '<i data-lucide=\'file-check\' class=\'w-4 h-4 text-blue-500 shrink-0\'></i><span>✔ 2. ' + (this.files[0]?.name || 'certificado_laboral.pdf') + '</span>'; lucide.createIcons();">
                                         </label>
                                     </div>
                                 </div>
