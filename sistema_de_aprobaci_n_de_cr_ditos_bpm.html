@@ -249,6 +249,11 @@
                         <span class="hidden sm:inline">Tema</span>
                     </button>
 
+                    <button type="button" onclick="SoundFx.toggle()" class="btn-press p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5" title="Activar / Silenciar Sonidos al Interactuar con Casillas y Botones">
+                        <i data-lucide="volume-2" class="sound-toggle-icon w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                        <span class="hidden sm:inline sound-toggle-label">Sonido</span>
+                    </button>
+
                     <button type="button" onclick="openLoginScreen()" class="btn-press px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
                         <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
                         <span>Iniciar Sesión</span>
@@ -677,6 +682,23 @@
             <!-- Columna Derecha: Acceso Corporativo & Selector Rápido de 5 Roles -->
             <div class="lg:w-1/2 p-6 sm:p-8 flex flex-col justify-between bg-white dark:bg-[#0f172a] overflow-y-auto">
                 <div>
+                    <!-- Barra de Control Superior en Login: Retorno y Audio -->
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                        <button type="button" onclick="openLandingScreen()" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <span>Volver al Inicio</span>
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="SoundFx.toggle()" class="btn-press p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Activar / Silenciar Sonido">
+                                <i data-lucide="volume-2" class="sound-toggle-icon w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
+                            </button>
+                            <button type="button" onclick="toggleTheme()" class="btn-press p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Cambiar Tema">
+                                <i data-lucide="sun" class="theme-icon-sun hidden w-3.5 h-3.5 text-amber-500"></i>
+                                <i data-lucide="moon" class="theme-icon-moon w-3.5 h-3.5 text-blue-400"></i>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Cabecera Derecha -->
                     <div class="space-y-1 mb-4">
                         <div class="flex items-center justify-between">
@@ -948,17 +970,23 @@
                 </button>
             </div>
 
-            <!-- Botones de Acción de Pie: Modo Claro/Oscuro y Salir -->
-            <div class="grid grid-cols-2 gap-1.5">
+            <!-- Botones de Acción de Pie: Modo Claro/Oscuro, Audio y Salir -->
+            <div class="grid grid-cols-3 gap-1.5">
                 <!-- Botón de Alternancia de Tema Claro / Oscuro -->
-                <button type="button" onclick="toggleTheme()" class="btn-press flex items-center justify-center gap-1.5 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-medium transition" title="Cambiar Tema Claro / Oscuro">
+                <button type="button" onclick="toggleTheme()" class="btn-press flex items-center justify-center gap-1 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-medium transition" title="Cambiar Tema Claro / Oscuro">
                     <i data-lucide="sun" class="theme-icon-sun hidden w-3.5 h-3.5 text-amber-500"></i>
                     <i data-lucide="moon" class="theme-icon-moon w-3.5 h-3.5 text-blue-400"></i>
                     <span id="theme-label-text">Tema</span>
                 </button>
 
+                <!-- Botón de Audio y Efectos Sonoros -->
+                <button type="button" onclick="SoundFx.toggle()" class="btn-press flex items-center justify-center gap-1 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-medium transition" title="Activar o Silenciar Efectos de Sonido">
+                    <i data-lucide="volume-2" class="sound-toggle-icon w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
+                    <span class="sound-toggle-label">Audio</span>
+                </button>
+
                 <!-- Botón Cerrar Sesión -->
-                <button type="button" onclick="logoutUser()" class="btn-press flex items-center justify-center gap-1.5 p-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-[11px] font-medium transition" title="Cerrar Sesión Activa">
+                <button type="button" onclick="logoutUser()" class="btn-press flex items-center justify-center gap-1 p-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-[11px] font-medium transition" title="Cerrar Sesión Activa">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     <span>Salir</span>
                 </button>
@@ -2602,6 +2630,265 @@
         // =========================================================================
         // MOTOR DE TEMAS: MODO CLARO Y OSCURO (LIGHT & DARK THEME)
         // =========================================================================
+        
+        // =========================================================================
+        // MOTOR DE EFECTOS DE SONIDO WEB AUDIO API (SÍNTESIS NATIVA PURA)
+        // Sonidos sutiles y elegantes para casillas, botones, inputs y transiciones
+        // =========================================================================
+        const SoundFx = {
+            enabled: localStorage.getItem('aurum_sound_enabled') !== 'false',
+            ctx: null,
+            lastSliderSoundTime: 0,
+
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                } catch (e) {
+                    console.warn('[SoundFx] AudioContext no inicializado aún:', e);
+                }
+            },
+
+            toggle() {
+                this.enabled = !this.enabled;
+                localStorage.setItem('aurum_sound_enabled', this.enabled ? 'true' : 'false');
+                this.updateUI();
+                if (this.enabled) {
+                    this.play('success');
+                    showToast('Efectos de Sonido Activados', 'Retroalimentación háptica sonora activa al tocar casillas, botones e inputs.', 'info');
+                } else {
+                    showToast('Efectos de Sonido Silenciados', 'El sistema no emitirá alertas audibles.', 'info');
+                }
+            },
+
+            updateUI() {
+                document.querySelectorAll('.sound-toggle-icon').forEach(icon => {
+                    icon.setAttribute('data-lucide', this.enabled ? 'volume-2' : 'volume-x');
+                });
+                document.querySelectorAll('.sound-toggle-label').forEach(lbl => {
+                    lbl.textContent = this.enabled ? 'Sonido' : 'Silencio';
+                });
+                lucide.createIcons();
+            },
+
+            play(type = 'click') {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+
+                    if (type === 'focus' || type === 'box') {
+                        // Sonido sutil al aplastar / hacer clic en una casilla de entrada (~35ms)
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(580, now);
+                        osc.frequency.exponentialRampToValueAtTime(780, now + 0.035);
+                        gain.gain.setValueAtTime(0.045, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.038);
+                    } else if (type === 'input') {
+                        // Tiqueo suave y ligero al teclear en una casilla
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(950, now);
+                        osc.frequency.exponentialRampToValueAtTime(650, now + 0.02);
+                        gain.gain.setValueAtTime(0.02, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.022);
+                    } else if (type === 'checkbox') {
+                        // Pop claro y nítido al marcar o desmarcar casilla de verificación
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(440, now);
+                        osc.frequency.exponentialRampToValueAtTime(980, now + 0.045);
+                        gain.gain.setValueAtTime(0.06, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.048);
+                    } else if (type === 'click') {
+                        // Clic táctil de botón bancario
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(750, now);
+                        osc.frequency.exponentialRampToValueAtTime(260, now + 0.04);
+                        gain.gain.setValueAtTime(0.07, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.042);
+                    } else if (type === 'switch' || type === 'tab') {
+                        // Transición armónica de pestaña / modal / tema
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(340, now);
+                        osc.frequency.exponentialRampToValueAtTime(620, now + 0.055);
+                        gain.gain.setValueAtTime(0.06, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.058);
+                    } else if (type === 'slider') {
+                        // Micro-muesca para barras deslizantes
+                        if (Date.now() - this.lastSliderSoundTime < 45) return;
+                        this.lastSliderSoundTime = Date.now();
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(820, now);
+                        osc.frequency.exponentialRampToValueAtTime(600, now + 0.02);
+                        gain.gain.setValueAtTime(0.03, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.022);
+                    } else if (type === 'success') {
+                        // Acorde arpegiado ascendente de éxito (aprobación, SRI verificado, login)
+                        const notes = [523.25, 659.25, 783.99, 1046.50];
+                        notes.forEach((freq, idx) => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            const t = now + idx * 0.05;
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, t);
+                            gain.gain.setValueAtTime(0.06, t);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+                            osc.connect(gain);
+                            gain.connect(this.ctx.destination);
+                            osc.start(t);
+                            osc.stop(t + 0.26);
+                        });
+                    } else if (type === 'warning') {
+                        // Doble tono suave de riesgo medio / fork-join
+                        [460, 580].forEach((freq, idx) => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            const t = now + idx * 0.065;
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, t);
+                            gain.gain.setValueAtTime(0.05, t);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+                            osc.connect(gain);
+                            gain.connect(this.ctx.destination);
+                            osc.start(t);
+                            osc.stop(t + 0.18);
+                        });
+                    } else if (type === 'error' || type === 'reject') {
+                        // Tono bajo de rechazo / cédula falsa / validación fallida
+                        [400, 270].forEach((freq, idx) => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            const t = now + idx * 0.075;
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, t);
+                            gain.gain.setValueAtTime(0.07, t);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+                            osc.connect(gain);
+                            gain.connect(this.ctx.destination);
+                            osc.start(t);
+                            osc.stop(t + 0.20);
+                        });
+                    } else if (type === 'delete') {
+                        // Sonido de expurgo o eliminación de expediente
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(480, now);
+                        osc.frequency.exponentialRampToValueAtTime(110, now + 0.13);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.14);
+                    }
+                } catch (e) {
+                    console.warn('[SoundFx] Error reproduciendo audio:', e);
+                }
+            }
+        };
+
+        // Escuchas Globales de Eventos para Retroalimentación Inmediata en Casillas
+        document.addEventListener('pointerdown', (e) => {
+            SoundFx.init(); // Auto-activación con el primer gesto del usuario
+            const target = e.target;
+
+            // 1. Si aplasta en una casilla de entrada (input, textarea)
+            if (target.matches('input[type="text"], input[type="number"], input[type="tel"], input[type="email"], input[type="password"], textarea')) {
+                SoundFx.play('focus');
+                return;
+            }
+
+            // 2. Si aplasta en una casilla de verificación o radio
+            if (target.matches('input[type="checkbox"], input[type="radio"]')) {
+                SoundFx.play('checkbox');
+                return;
+            }
+
+            // 3. Si aplasta en un selector o deslizador
+            if (target.matches('select, input[type="range"]')) {
+                SoundFx.play('slider');
+                return;
+            }
+
+            // 4. Si aplasta en botones, tarjetas clicables, pestañas o enlaces
+            const btn = target.closest('button, .btn-press, .role-card-select, .tab-btn, a[href^="#"], .card-feature-aurum');
+            if (btn) {
+                if (btn.classList.contains('bg-rose-600') || btn.textContent.includes('Eliminar') || btn.textContent.includes('Rechazar')) {
+                    
+                } else {
+                    SoundFx.play('click');
+                }
+            }
+        }, { passive: true });
+
+        // Sonido al recibir foco en cualquier casilla (por clic o navegación por teclado Tab)
+        document.addEventListener('focusin', (e) => {
+            if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) {
+                SoundFx.play('focus');
+            }
+        }, { passive: true });
+
+        // Sonido al cambiar el valor de cualquier casilla de selección o verificación
+        document.addEventListener('change', (e) => {
+            if (e.target.matches('input[type="checkbox"], input[type="radio"]')) {
+                SoundFx.play('checkbox');
+            } else if (e.target.matches('select, input[type="range"]')) {
+                SoundFx.play('switch');
+            }
+        }, { passive: true });
+
+        // Sonido de tipeo suave al escribir dentro de cualquier casilla
+        document.addEventListener('keydown', (e) => {
+            SoundFx.init();
+            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+                if (!['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) {
+                    SoundFx.play('input');
+                }
+            }
+        }, { passive: true });
+
         function setTheme(mode) {
             state.theme = mode;
             localStorage.setItem('aurum_theme', mode);
@@ -2617,6 +2904,7 @@
         }
 
         function toggleTheme() {
+            SoundFx.play('switch');
             const isCurrentlyDark = document.documentElement.classList.contains('dark');
             setTheme(isCurrentlyDark ? 'light' : 'dark');
         }
@@ -3314,6 +3602,7 @@
                 desc.textContent = `Detención Automática por Rechazo: ${motivoRechazo}. El sistema bloqueó la solicitud y NO dio paso a ninguna evaluación financiera ni crediticia.`;
                 certBtn.classList.add('hidden');
 
+                SoundFx.play('error');
                 showToast('Solicitud Bloqueada y Rechazada', `Paso 1: ${motivoRechazo}. Operación cancelada.`, 'danger');
                 saveState();
                 renderAll();
@@ -3391,6 +3680,7 @@
                 certBtn.onclick = () => openCertificadoModal(newId);
 
                 emitNotification(newId, 'EMAIL / SMS', `${email} | ${telefono}`, `¡Crédito ${newId} Aprobado!`, `Estimado/a ${nombre}, su crédito por $${monto} fue aprobado automáticamente.`);
+                SoundFx.play('success');
                 showToast('Auto-Aprobación Inmediata', `Solicitud ${newId} aprobada en ${elapsedMs} ms.`, 'success');
             } else if (evalRes.ruta === 'RIESGO_MEDIO_PARALELO') {
                 card.classList.add('border-amber-500');
@@ -3399,6 +3689,7 @@
                 desc.textContent = `Riesgo medio detectado. Se despacharon 2 verificaciones simultáneas (Fork-Join): Domicilio y Referencias.`;
                 certBtn.classList.add('hidden');
                 emitNotification(newId, 'EMAIL / SMS', `${email} | ${telefono}`, `Solicitud ${newId} en Verificación`, `Estimado/a ${nombre}, sus verificaciones de domicilio y referencias están en curso.`);
+                SoundFx.play('warning');
                 showToast('Flujo Fork-Join Activado', `2 tareas paralelas creadas para ${newId}.`, 'warning');
             } else {
                 card.classList.add('border-rose-500');
@@ -3407,6 +3698,7 @@
                 desc.textContent = `Monto elevado o perfil atípico. Derivado a la bandeja del Gerente de Riesgos para resolución colegiada.`;
                 certBtn.classList.add('hidden');
                 emitNotification(newId, 'EMAIL / SMS', `${email} | ${telefono}`, `Solicitud ${newId} en Revisión`, `Estimado/a ${nombre}, su solicitud fue derivada a Gerencia.`);
+                SoundFx.play('warning');
                 showToast('Escalado a Gerencia', `Dictamen colegiado requerido para ${newId}.`, 'danger');
             }
 
@@ -3740,6 +4032,7 @@
                 }
                 if (input) input.classList.add('border-rose-500');
                 if (infoContainer) infoContainer.classList.add('hidden');
+                SoundFx.play('error');
                 state.activeCedulaDocument = {
                     b64: null,
                     filename: `cedula_${cedula}_invalida.png`,
@@ -3831,6 +4124,7 @@
             };
 
             updateLiveSimulator();
+            SoundFx.play('success');
             showToast('Identidad Verificada vía API', `${ciudadano.nombres_completos} validado ante SRI / Registro Civil.`, 'success');
             return true;
         }
@@ -3896,6 +4190,7 @@
 
             saveState();
             renderAll();
+            SoundFx.play('delete');
             showToast('Expediente Eliminado', `La solicitud ${solId} fue removida con éxito de la base de datos.`, 'info');
         }
 
@@ -5107,6 +5402,7 @@
         }
 
         function switchTab(tabId) {
+            SoundFx.play('tab');
             state.currentTab = tabId;
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
             const targetSection = document.getElementById(`view-${tabId}`);
@@ -5179,6 +5475,7 @@
         // Inicialización de la Aplicación al Cargar
         window.onload = function () {
             initTheme();
+            SoundFx.updateUI();
             verificarYLimpiarCacheVersion();
             initInteractiveCanvas();
             renderInicioAvatars();
