@@ -16,6 +16,7 @@
     "test:security": "node test-security.js",
     "test:wal": "node verify-db-wal.js",
     "test:finance": "node test-amortization.js",
+    "test:identity": "node test-identity-sri.js",
     "test:e2e": "node tests/e2e_completo.spec.js",
     "reset:factory": "node reset-factory.js"
   },

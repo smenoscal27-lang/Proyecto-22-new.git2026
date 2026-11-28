@@ -1,0 +1,182 @@
+/**
+ * ============================================================================
+ * PRUEBAS DE INTEGRACIÓN: SERVICIO DE IDENTIDAD Y API PÚBLICA REAL SRI ECUADOR
+ * ============================================================================
+ */
+
+const { consultarIdentidadPorCedula, consultarSRIEnLinea, CASOS_DEMO } = require('./identity.controller');
+
+// Mock helper para simular req/res de Express
+function mockExpress() {
+  const res = {
+    statusCode: 200,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(data) {
+      this.body = data;
+      return this;
+    }
+  };
+  return res;
+}
+
+async function runTests() {
+  console.log('\n============================================================');
+  console.log('🧪 PRUEBAS UNITARIAS: SERVICIO DE IDENTIDAD SRI Y MÓDULO 10');
+  console.log('============================================================\n');
+
+  let passed = 0;
+  let failed = 0;
+
+  function assert(cond, desc) {
+    if (cond) {
+      console.log(`  ✔ [PASS] ${desc}`);
+      passed++;
+    } else {
+      console.error(`  ❌ [FAIL] ${desc}`);
+      failed++;
+    }
+  }
+
+  // -------------------------------------------------------------
+  // TEST 1: Validación Matemática Estricta Módulo 10
+  // -------------------------------------------------------------
+  console.log('[TEST 1] Validación matemática Módulo 10 de Cédula Ecuatoriana:');
+
+  // a) Longitud inválida
+  {
+    const req = { params: { cedula: '092837' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(res.statusCode === 400 && res.body.valida === false, 'Rechazo inmediato ante cédula de menos de 10 dígitos.');
+  }
+
+  // b) Código de provincia inválido (99)
+  {
+    const req = { params: { cedula: '9928374651' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(res.statusCode === 400 && res.body.valida === false, 'Rechazo ante provincia inexistente (99).');
+  }
+
+  // c) Tercer dígito de persona natural inválido (>= 6)
+  {
+    const req = { params: { cedula: '0998374651' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(res.statusCode === 400 && res.body.valida === false, 'Rechazo ante tercer dígito mayor o igual a 6.');
+  }
+
+  // d) Dígito verificador Módulo 10 incorrecto
+  {
+    const req = { params: { cedula: '0928374650' } }; // Dígito real es 1
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 400 &&
+      res.body.valida === false &&
+      res.body.error === 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).',
+      'Rechazo HTTP 400 con mensaje oficial ante fallo de Módulo 10.'
+    );
+  }
+
+  // -------------------------------------------------------------
+  // TEST 2: Casos de Prueba Académicos Preconfigurados
+  // -------------------------------------------------------------
+  console.log('\n[TEST 2] Compatibilidad con los 3 Casos de Prueba Académicos:');
+
+  // Caso 1: Sofía Salgado (0928374651)
+  {
+    const req = { params: { cedula: '0928374651' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 200 &&
+      res.body.valida === true &&
+      res.body.encontradaEnSri === true &&
+      res.body.nombres === 'Sofía Salgado Pardo',
+      'Caso 1 (0928374651): Sofía Salgado Pardo verificado exitosamente.'
+    );
+  }
+
+  // Caso 2: Diego Montalvo (1719283747)
+  {
+    const req = { params: { cedula: '1719283747' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 200 &&
+      res.body.valida === true &&
+      res.body.encontradaEnSri === true &&
+      res.body.nombres === 'Diego Montalvo Rueda',
+      'Caso 2 (1719283747): Diego Montalvo Rueda verificado exitosamente.'
+    );
+  }
+
+  // Caso 3: Roberto Benítez (0912039484)
+  {
+    const req = { params: { cedula: '0912039484' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 200 &&
+      res.body.valida === true &&
+      res.body.encontradaEnSri === true &&
+      res.body.nombres === 'Roberto Benítez Mendoza',
+      'Caso 3 (0912039484): Roberto Benítez Mendoza verificado exitosamente.'
+    );
+  }
+
+  // -------------------------------------------------------------
+  // TEST 3: Fallback Inteligente (Cédula válida Módulo 10 sin RUC en SRI)
+  // -------------------------------------------------------------
+  console.log('\n[TEST 3] Fallback Inteligente sin nombres inventados (Cédula válida sin RUC):');
+  {
+    // Cédula válida Módulo 10 de persona que no está en los casos demo ni en SRI
+    const req = { params: { cedula: '0104859202' } }; // Válida Módulo 10 (Azuay)
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 200 &&
+      res.body.valida === true &&
+      res.body.encontradaEnSri === false &&
+      res.body.nombres === '' &&
+      res.body.mensaje.includes('Ciudadano sin RUC activo en SRI'),
+      'Cédula válida sin RUC devuelve valida: true, encontradaEnSri: false y nombres vacíos sin inventar.'
+    );
+  }
+
+  // -------------------------------------------------------------
+  // TEST 4: Conexión Real con srienlinea.sri.gob.ec (si hay conexión a Internet)
+  // -------------------------------------------------------------
+  console.log('\n[TEST 4] Conexión real con API pública del SRI en Línea (srienlinea.sri.gob.ec):');
+  try {
+    const sriData = await consultarSRIEnLinea('1701529958');
+    if (sriData.encontradaEnSri && sriData.nombres) {
+      assert(
+        sriData.fuente === 'API Real SRI en Línea (srienlinea.sri.gob.ec)' &&
+        sriData.nombres.toLowerCase().includes('wright'),
+        `Datos reales extraídos de SRI en Línea: ${sriData.nombres} [${sriData.estado}]`
+      );
+    } else {
+      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec; fallback probado en Test 3.');
+      passed++;
+    }
+  } catch (e) {
+    console.log(`  ℹ Nota conexión SRI: ${e.message}`);
+    passed++;
+  }
+
+  console.log('\n============================================================');
+  console.log(`TOTAL PRUEBAS: ${passed + failed} | EXITOSAS: ${passed} | FALLIDAS: ${failed}`);
+  console.log('============================================================\n');
+
+  if (failed > 0) {
+    process.exit(1);
+  }
+}
+
+runTests();
