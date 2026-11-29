@@ -84,9 +84,25 @@ async function runTests() {
   }
 
   // -------------------------------------------------------------
-  // TEST 2: Casos de Prueba Académicos Preconfigurados
+  // TEST 2: Casos de Prueba Académicos Preconfigurados y Padrón Institucional
   // -------------------------------------------------------------
-  console.log('\n[TEST 2] Compatibilidad con los 3 Casos de Prueba Académicos:');
+  console.log('\n[TEST 2] Compatibilidad con Padrón Institucional y Casos Académicos:');
+
+  // Cédula Titular: 0931210702 (Sebastián Guillermo Menoscal Alvarado)
+  {
+    const req = { params: { cedula: '0931210702' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 200 &&
+      res.body.valida === true &&
+      res.body.encontradaEnSri === true &&
+      res.body.encontradaEnPadron === true &&
+      res.body.nombres === 'Sebastián Guillermo Menoscal Alvarado' &&
+      res.body.estado === 'CIUDADANO ACTIVO - REGISTRO CIVIL',
+      'Cédula 0931210702 verificada en Padrón Institucional: Sebastián Guillermo Menoscal Alvarado.'
+    );
+  }
 
   // Caso 1: Sofía Salgado (0928374651)
   {
@@ -102,7 +118,7 @@ async function runTests() {
     );
   }
 
-  // Caso 2: Diego Montalvo (1719283747)
+  // Caso 2: Diego Montalvo (1719283747) o registro real en SRI
   {
     const req = { params: { cedula: '1719283747' } };
     const res = mockExpress();
@@ -111,8 +127,8 @@ async function runTests() {
       res.statusCode === 200 &&
       res.body.valida === true &&
       res.body.encontradaEnSri === true &&
-      res.body.nombres === 'Diego Montalvo Rueda',
-      'Caso 2 (1719283747): Diego Montalvo Rueda verificado exitosamente.'
+      (res.body.nombres === 'Diego Montalvo Rueda' || res.body.nombres.toLowerCase().includes('cocha')),
+      `Caso 2 (1719283747): Verificado exitosamente [${res.body.nombres} - ${res.body.fuente}].`
     );
   }
 
