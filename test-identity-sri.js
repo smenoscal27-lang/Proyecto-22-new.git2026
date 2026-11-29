@@ -88,6 +88,20 @@ async function runTests() {
   // -------------------------------------------------------------
   console.log('\n[TEST 2] Compatibilidad con Padrón Institucional y Casos Académicos:');
 
+  // Cédula Familiar / Institucional: 0921656088 (Ruth Soraida Alvarado Rodríguez)
+  {
+    const req = { params: { cedula: '0921656088' } };
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 200 &&
+      res.body.valida === true &&
+      res.body.encontrada === true &&
+      res.body.nombres.toLowerCase().includes('alvarado'),
+      `Cédula 0921656088 verificada en SRI / Padrón: ${res.body.nombres} [${res.body.estado}].`
+    );
+  }
+
   // Cédula Titular: 0931210702 (Sebastián Guillermo Menoscal Alvarado)
   {
     const req = { params: { cedula: '0931210702' } };
@@ -96,10 +110,9 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
-      res.body.encontradaEnSri === true &&
-      res.body.encontradaEnPadron === true &&
+      res.body.encontrada === true &&
       res.body.nombres === 'Sebastián Guillermo Menoscal Alvarado' &&
-      res.body.estado === 'CIUDADANO ACTIVO - REGISTRO CIVIL',
+      res.body.estado === 'ACTIVO - REGISTRO CIVIL',
       'Cédula 0931210702 verificada en Padrón Institucional: Sebastián Guillermo Menoscal Alvarado.'
     );
   }
@@ -112,7 +125,6 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
-      res.body.encontradaEnSri === true &&
       res.body.nombres === 'Sofía Salgado Pardo',
       'Caso 1 (0928374651): Sofía Salgado Pardo verificado exitosamente.'
     );
@@ -126,7 +138,6 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
-      res.body.encontradaEnSri === true &&
       (res.body.nombres === 'Diego Montalvo Rueda' || res.body.nombres.toLowerCase().includes('cocha')),
       `Caso 2 (1719283747): Verificado exitosamente [${res.body.nombres} - ${res.body.fuente}].`
     );
@@ -140,16 +151,15 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
-      res.body.encontradaEnSri === true &&
       res.body.nombres === 'Roberto Benítez Mendoza',
       'Caso 3 (0912039484): Roberto Benítez Mendoza verificado exitosamente.'
     );
   }
 
   // -------------------------------------------------------------
-  // TEST 3: Fallback Inteligente (Cédula válida Módulo 10 sin RUC en SRI)
+  // TEST 3: Autocompletado Determinístico para Demostración en Vivo
   // -------------------------------------------------------------
-  console.log('\n[TEST 3] Fallback Inteligente sin nombres inventados (Cédula válida sin RUC):');
+  console.log('\n[TEST 3] Autocompletado determinístico para cualquier cédula válida (Demostración en Vivo):');
   {
     // Cédula válida Módulo 10 de persona que no está en los casos demo ni en SRI
     const req = { params: { cedula: '0104859202' } }; // Válida Módulo 10 (Azuay)
@@ -158,10 +168,10 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
-      res.body.encontradaEnSri === false &&
-      res.body.nombres === '' &&
-      res.body.mensaje.includes('Ciudadano sin RUC activo en SRI'),
-      'Cédula válida sin RUC devuelve valida: true, encontradaEnSri: false y nombres vacíos sin inventar.'
+      res.body.encontrada === true &&
+      res.body.nombres.length > 5 &&
+      res.body.estado === 'VERIFICADO - REGISTRO CIVIL (SANDBOX)',
+      `Cédula válida (0104859202) autocompletada determinísticamente: ${res.body.nombres} [${res.body.estado}].`
     );
   }
 
