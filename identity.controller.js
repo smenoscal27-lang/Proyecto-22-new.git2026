@@ -2,178 +2,112 @@
  * ============================================================================
  * SISTEMA DE APROBACIÓN DE CRÉDITOS DE CONSUMO MEDIANTE FLUJOS DINÁMICOS (BPM)
  * Archivo: identity.controller.js
- * Descripción: Servicio de Consulta de Identidad Digital (Flujo Híbrido SRI Real + Registro Civil)
+ * Descripción: Servicio de Consulta de Identidad Digital (Doble Consulta SRI + SQLite Padrón)
  *              1. Validación matemática oficial Módulo 10 de Cédula Ecuatoriana.
- *              2. Consulta en tiempo real a la API pública oficial del SRI (srienlinea.sri.gob.ec).
- *              3. Padrón Institucional Verificado (Registro Civil) de respaldo para ciudadanos
- *                 registrados sin RUC activo (empleados en relación de dependencia, estudiantes).
- *              4. Generador determinístico de nombres para demostración en vivo de cualquier
- *                 otra cédula ecuatoriana válida (garantiza autocompletado del 100% de cédulas válidas).
+ *              2. Doble consulta en paralelo al SRI en Línea (srienlinea.sri.gob.ec):
+ *                 a) Catastro de Contribuyentes por RUC (cedula + "001").
+ *                 b) Datos de Persona Natural / Registro Civil por número de identificación.
+ *              3. Respaldo en Padrón Institucional Verificado (PADRON_INSTITUCIONAL + SQLite
+ *                 tabla `padron_ciudadanos`) para demostración sin nombres inventados.
+ *              4. Sin generación de nombres falsos/aleatorios: si no consta en SRI ni en
+ *                 el padrón, devuelve `encontrada: false` para ingreso manual del titular.
  * ============================================================================
  */
 
 const { validarCedula } = require('./security.middleware');
+const { dbGet, dbRun } = require('./database');
 
 /**
  * ============================================================================
- * PADRÓN INSTITUCIONAL VERIFICADO (REGISTRO CIVIL DEL ECUADOR)
+ * PADRÓN INSTITUCIONAL VERIFICADO (RESPALDO LOCAL PARA DEMOSTRACIÓN)
  * ============================================================================
- * Ciudadanos con cédula ecuatoriana válida registrados institucionalmente.
- * Permite resolver identidades que no poseen RUC activo en el SRI.
+ * Ciudadanos con cédula ecuatoriana válida registrados para respaldo cuando
+ * el servicio público gubernamental no devuelva nombre público (ej. sin RUC).
+ * Al arrancar el servidor, este diccionario se sincroniza automáticamente con
+ * la tabla SQLite `padron_ciudadanos`.
  */
 const PADRON_INSTITUCIONAL = {
-  // Cédula: 0921656088 (Alvarado Rodríguez Ruth Soraida)
+  // ==========================================================================
+  // AGREGAR AQUÍ CÉDULAS DE DEMOSTRACIÓN (10 dígitos válidos):
+  // "CEDULA_1": { nombres: "NOMBRE COMPLETO 1", estado: "ACTIVO - REGISTRO CIVIL", actividad: "Empleado Privado" },
+  // "CEDULA_2": { nombres: "NOMBRE COMPLETO 2", estado: "ACTIVO - REGISTRO CIVIL", actividad: "Estudiante / Independiente" },
+  // ==========================================================================
+
   '0921656088': {
-    cedula: '0921656088',
     nombres: 'Ruth Soraida Alvarado Rodríguez',
-    nombre_completo: 'Ruth Soraida Alvarado Rodríguez',
-    nombres_completos: 'Ruth Soraida Alvarado Rodríguez',
     estado: 'ACTIVO - REGISTRO CIVIL',
-    estado_sri: 'SUSPENDIDO / SIN ACTIVIDAD ECONOMICA',
     actividad: 'Servicios Generales / Comercio',
-    actividad_economica: 'Servicios Generales / Comercio',
     empresa: 'Corporación Favorita C.A.',
-    empresa_empleador: 'Corporación Favorita C.A.',
     fuente: 'Padrón Institucional Verificado (Registro Civil del Ecuador)'
   },
-
-  // Cédula: 0931210702 (Sebastián Guillermo Menoscal Alvarado)
   '0931210702': {
-    cedula: '0931210702',
     nombres: 'Sebastián Guillermo Menoscal Alvarado',
-    nombre_completo: 'Sebastián Guillermo Menoscal Alvarado',
-    nombres_completos: 'Sebastián Guillermo Menoscal Alvarado',
     estado: 'ACTIVO - REGISTRO CIVIL',
-    estado_sri: 'RELACIÓN DE DEPENDENCIA / SIN RUC',
     actividad: 'Empleado Privado / Relación de Dependencia',
-    actividad_economica: 'Desarrollo de Software y Tecnologías de Información',
     empresa: 'Corporación Favorita C.A.',
-    empresa_empleador: 'Corporación Favorita C.A.',
     fuente: 'Padrón Institucional Verificado (Registro Civil del Ecuador)'
   },
 
-  // Caso de Prueba 1: Sofía Salgado (Aprobación Directa / Bajo Riesgo)
+  // Casos de Prueba Académicos Preconfigurados (Caso 1, Caso 2, Caso 3)
   '0928374651': {
-    cedula: '0928374651',
     nombres: 'Sofía Salgado Pardo',
-    nombre_completo: 'Sofía Salgado Pardo',
-    nombres_completos: 'Sofía Salgado Pardo',
     estado: 'ACTIVO - REGISTRO CIVIL',
-    estado_sri: 'ACTIVO',
     actividad: 'Actividades de Intermediación Financiera',
-    actividad_economica: 'Actividades de Intermediación Financiera',
     empresa: 'Banco Internacional S.A.',
-    empresa_empleador: 'Banco Internacional S.A.',
     fuente: 'Padrón Institucional Verificado (Caso 1: Aprobación Directa)'
   },
-
-  // Caso de Prueba 2: Diego Montalvo (Tareas Paralelas Fork-Join / Riesgo Moderado)
   '1719283747': {
-    cedula: '1719283747',
     nombres: 'Diego Montalvo Rueda',
-    nombre_completo: 'Diego Montalvo Rueda',
-    nombres_completos: 'Diego Montalvo Rueda',
     estado: 'ACTIVO - REGISTRO CIVIL',
-    estado_sri: 'ACTIVO',
     actividad: 'Transporte y Distribución de Carga Terrestre',
-    actividad_economica: 'Transporte y Distribución de Carga Terrestre',
     empresa: 'Logística Express Ltda.',
-    empresa_empleador: 'Logística Express Ltda.',
     fuente: 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)'
   },
-
-  // Caso de Prueba 3: Roberto Benítez (Revisión de Riesgo por Comité / Riesgo Alto)
   '0912039484': {
-    cedula: '0912039484',
     nombres: 'Roberto Benítez Mendoza',
-    nombre_completo: 'Roberto Benítez Mendoza',
-    nombres_completos: 'Roberto Benítez Mendoza',
     estado: 'ACTIVO - REGISTRO CIVIL',
-    estado_sri: 'ACTIVO',
     actividad: 'Construcción y Obras de Ingeniería Civil',
-    actividad_economica: 'Construcción y Obras de Ingeniería Civil',
     empresa: 'Constructora Andina S.A.',
-    empresa_empleador: 'Constructora Andina S.A.',
     fuente: 'Padrón Institucional Verificado (Caso 3: Revisión de Riesgo)'
   },
-
-  // Cédula institucional modelo
   '0912345675': {
-    cedula: '0912345675',
     nombres: 'Carlos Mendoza Vera',
-    nombre_completo: 'Carlos Mendoza Vera',
-    nombres_completos: 'Carlos Mendoza Vera',
     estado: 'ACTIVO - REGISTRO CIVIL',
-    estado_sri: 'ACTIVO',
     actividad: 'Venta al por Menor de Productos de Consumo',
-    actividad_economica: 'Venta al por Menor de Productos de Consumo',
     empresa: 'Corporación Favorita C.A.',
-    empresa_empleador: 'Corporación Favorita C.A.',
     fuente: 'Padrón Institucional Verificado'
   }
 };
 
 /**
- * Listas determinísticas de nombres y apellidos ecuatorianos comunes
+ * Sincroniza los registros de PADRON_INSTITUCIONAL hacia la tabla SQLite `padron_ciudadanos`
  */
-const NOMBRES_HOMBRES = [
-  'Juan Carlos', 'Luis Alberto', 'Jorge Andrés', 'Pedro Pablo', 'Miguel Ángel',
-  'David Alejandro', 'José Manuel', 'Diego Fernando', 'Gabriel Mateo', 'Carlos Eduardo',
-  'Ricardo Javier', 'Álvaro Patricio', 'Christian Marcelo', 'Fernando Daniel', 'Gonzalo Mauricio'
-];
-
-const NOMBRES_MUJERES = [
-  'María Fernanda', 'Ana Lucía', 'Carmen Elena', 'Diana Carolina', 'Paola Elizabeth',
-  'Sofía Valentina', 'Lucía Andrea', 'Elena Patricia', 'Andrea Verónica', 'Valeria Estefanía',
-  'Camila Alexandra', 'Silvia Lorena', 'Karla Viviana', 'Gabriela Monserrath', 'Mónica Beatriz'
-];
-
-const APELLIDOS = [
-  'Mendoza', 'Zavala', 'Castillo', 'Torres', 'Paredes', 'Morales', 'Vargas', 'Espinoza',
-  'Gutiérrez', 'Ortega', 'Guerrero', 'Reyes', 'Pazmiño', 'Jaramillo', 'Cárdenas', 'Chávez',
-  'Andrade', 'Salazar', 'Herrera', 'Medina', 'Aguilar', 'Benítez', 'Valarezo', 'Bustamante',
-  'Zambrano', 'Moreira', 'Caicedo', 'Villamar', 'Macías', 'Sánchez', 'Romero', 'Suárez'
-];
-
-const ACTIVIDADES_SANDBOX = [
-  'Servicios Profesionales de Tecnología',
-  'Empleado Privado / Relación de Dependencia',
-  'Servicios de Asesoría y Consultoría Administrativa',
-  'Venta al por Menor de Bienes de Consumo',
-  'Enseñanza Superior y Capacitación Técnica',
-  'Servicios de Logística y Distribución Comercial',
-  'Construcción y Obras Civiles'
-];
-
-/**
- * Generador determinístico de identidades realistas (siempre el mismo nombre para la misma cédula)
- * @param {string} cedula - 10 dígitos de cédula válida
- */
-function generarIdentidadDeterministica(cedula) {
-  let hashNum = 0;
-  for (let i = 0; i < cedula.length; i++) {
-    hashNum = (hashNum * 31 + cedula.charCodeAt(i)) >>> 0;
+async function syncPadronCiudadanos() {
+  try {
+    for (const [cedula, datos] of Object.entries(PADRON_INSTITUCIONAL)) {
+      if (!/^\d{10}$/.test(cedula) || !datos || !datos.nombres) continue;
+      await dbRun(
+        `INSERT INTO padron_ciudadanos (cedula, nombres, estado, actividad, empresa, fuente)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(cedula) DO UPDATE SET
+           nombres = excluded.nombres,
+           estado = excluded.estado,
+           actividad = excluded.actividad,
+           empresa = excluded.empresa,
+           fuente = excluded.fuente;`,
+        [
+          cedula,
+          datos.nombres,
+          datos.estado || 'ACTIVO - REGISTRO CIVIL',
+          datos.actividad || 'Empleado Privado',
+          datos.empresa || '',
+          datos.fuente || 'Padrón Institucional Verificado (Registro Civil)'
+        ]
+      );
+    }
+  } catch (err) {
+    // Si la tabla aún no existe en algún entorno de prueba aislado, se maneja silenciosamente
   }
-  const esMujer = (parseInt(cedula[8] || cedula[4], 10) % 2 === 0);
-  const nombrePila = esMujer
-    ? NOMBRES_MUJERES[(hashNum >>> 0) % NOMBRES_MUJERES.length]
-    : NOMBRES_HOMBRES[(hashNum >>> 0) % NOMBRES_HOMBRES.length];
-  const ape1 = APELLIDOS[(hashNum >>> 3) % APELLIDOS.length];
-  const ape2 = APELLIDOS[(hashNum >>> 7) % APELLIDOS.length];
-  const nombreCompleto = `${nombrePila} ${ape1} ${ape2}`;
-  const actividad = ACTIVIDADES_SANDBOX[(hashNum >>> 0) % ACTIVIDADES_SANDBOX.length];
-
-  return {
-    nombres: nombreCompleto,
-    nombre_completo: nombreCompleto,
-    nombres_completos: nombreCompleto,
-    estado: 'VERIFICADO - REGISTRO CIVIL (SANDBOX)',
-    estado_sri: 'ACTIVO',
-    actividad: actividad,
-    actividad_economica: actividad,
-    empresa: 'Corporación Favorita C.A.',
-    fuente: 'Registro Civil del Ecuador (Módulo 10 Certificado)'
-  };
 }
 
 /**
@@ -190,76 +124,126 @@ function formatearNombre(str) {
 }
 
 /**
- * Consulta en tiempo real los endpoints públicos del SRI en Línea
- * @param {string} cedula - 10 dígitos de la cédula ecuatoriana
- * @returns {Promise<object>} Resultado de la consulta al catastro SRI
+ * Consulta el endpoint de catastro RUC del SRI en Línea
  */
-async function consultarSRIEnLinea(cedula) {
+async function consultarCatastroRucSRI(cedula, headers) {
   const ruc = `${cedula}001`;
   const urlCatastro = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?&ruc=${ruc}`;
-  const urlExiste = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/existePorNumeroRuc?numeroRuc=${ruc}`;
+  const res = await fetch(urlCatastro, {
+    method: 'GET',
+    headers,
+    signal: AbortSignal.timeout(5000)
+  });
 
+  if (res.status !== 200) return null;
+  const data = await res.json();
+  if (Array.isArray(data) && data.length > 0 && (data[0].razonSocial || data[0].nombreComercial)) {
+    const item = data[0];
+    const razonSocial = item.razonSocial || item.nombreComercial || '';
+    return {
+      encontradaEnSri: true,
+      nombres: formatearNombre(razonSocial),
+      razonSocial,
+      estado: item.estadoContribuyenteRuc || 'ACTIVO',
+      actividad: item.actividadEconomicaPrincipal || '',
+      tipoContribuyente: item.tipoContribuyente || 'PERSONA NATURAL',
+      fuente: 'API Real SRI en Línea (srienlinea.sri.gob.ec)'
+    };
+  }
+  return null;
+}
+
+/**
+ * Consulta el endpoint público del SRI de persona natural por número de identificación
+ */
+async function consultarPersonaNaturalSRI(cedula, headers) {
+  const urlRegistro = `https://srienlinea.sri.gob.ec/sri-registro-civil-servicio-internet/rest/DatosRegistroCivil/obtenerDatosPorNumeroIdentificacion?numeroIdentificacion=${cedula}`;
+  const res = await fetch(urlRegistro, {
+    method: 'GET',
+    headers,
+    signal: AbortSignal.timeout(5000)
+  });
+
+  if (res.status !== 200) return null;
+  const data = await res.json();
+  const registro = Array.isArray(data) ? data[0] : data;
+  if (!registro || typeof registro !== 'object') return null;
+
+  const rawNombre =
+    registro.nombreCompleto ||
+    registro.nombres ||
+    [registro.apellidos, registro.nombres].filter(Boolean).join(' ') ||
+    '';
+
+  if (!rawNombre || !rawNombre.trim()) return null;
+
+  return {
+    encontradaEnSri: true,
+    nombres: formatearNombre(rawNombre),
+    razonSocial: rawNombre.trim(),
+    estado: registro.estadoCiudadano || registro.estado || 'ACTIVO - REGISTRO CIVIL',
+    actividad: registro.profesion || registro.actividad || 'Persona Natural',
+    tipoContribuyente: 'PERSONA NATURAL',
+    fuente: 'API Real SRI / Registro Civil (srienlinea.sri.gob.ec)'
+  };
+}
+
+/**
+ * Doble Consulta en Paralelo al SRI en Línea (RUC + Consulta Pública de Cédula)
+ * @param {string} cedula - 10 dígitos de la cédula ecuatoriana
+ * @returns {Promise<object>} Resultado de la consulta gubernamental
+ */
+async function consultarSRIEnLinea(cedula) {
   const defaultHeaders = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     'Accept': 'application/json, text/plain, */*'
   };
 
-  try {
-    // 1. Intento primario: Obtener datos completos de catastro tributario
-    const resCatastro = await fetch(urlCatastro, {
-      method: 'GET',
-      headers: defaultHeaders,
-      signal: AbortSignal.timeout(5000)
-    });
+  const [resRuc, resPersona] = await Promise.allSettled([
+    consultarCatastroRucSRI(cedula, defaultHeaders),
+    consultarPersonaNaturalSRI(cedula, defaultHeaders)
+  ]);
 
-    if (resCatastro.status === 200) {
-      const data = await resCatastro.json();
-      if (Array.isArray(data) && data.length > 0 && (data[0].razonSocial || data[0].nombreComercial)) {
-        const item = data[0];
-        const razonSocial = item.razonSocial || item.nombreComercial || '';
-        const nombresLimpios = formatearNombre(razonSocial);
-        return {
-          encontradaEnSri: true,
-          nombres: nombresLimpios,
-          razonSocial: razonSocial,
-          estado: item.estadoContribuyenteRuc || 'ACTIVO',
-          actividad: item.actividadEconomicaPrincipal || '',
-          tipoContribuyente: item.tipoContribuyente || 'PERSONA NATURAL',
-          fuente: 'API Real SRI en Línea (srienlinea.sri.gob.ec)'
-        };
-      }
-    }
-  } catch (err) {
-    // Timeout o error de red hacia el SRI
+  if (resRuc.status === 'fulfilled' && resRuc.value && resRuc.value.nombres) {
+    return resRuc.value;
   }
 
-  try {
-    // 2. Intento secundario: Verificar existencia de RUC en SRI
-    const resExiste = await fetch(urlExiste, {
-      method: 'GET',
-      headers: defaultHeaders,
-      signal: AbortSignal.timeout(5000)
-    });
-
-    if (resExiste.status === 200) {
-      const textExiste = (await resExiste.text()).trim();
-      if (textExiste === 'true') {
-        return {
-          encontradaEnSri: true,
-          nombres: '',
-          razonSocial: '',
-          estado: 'ACTIVO',
-          actividad: '',
-          tipoContribuyente: 'PERSONA NATURAL',
-          fuente: 'API Real SRI en Línea (srienlinea.sri.gob.ec)'
-        };
-      }
-    }
-  } catch (err) {
-    // Timeout o error de red hacia el SRI
+  if (resPersona.status === 'fulfilled' && resPersona.value && resPersona.value.nombres) {
+    return resPersona.value;
   }
 
   return { encontradaEnSri: false };
+}
+
+/**
+ * Busca la cédula en la tabla SQLite `padron_ciudadanos` y en `PADRON_INSTITUCIONAL`
+ */
+async function buscarEnPadronInstitucional(cedula) {
+  try {
+    const row = await dbGet(
+      'SELECT cedula, nombres, estado, actividad, empresa, fuente FROM padron_ciudadanos WHERE cedula = ?;',
+      [cedula]
+    );
+    if (row && row.nombres) {
+      return row;
+    }
+  } catch (err) {
+    // Fallback al diccionario en memoria si la base no está inicializada
+  }
+
+  const mem = PADRON_INSTITUCIONAL[cedula];
+  if (mem && mem.nombres) {
+    return {
+      cedula,
+      nombres: mem.nombres,
+      estado: mem.estado || 'ACTIVO - REGISTRO CIVIL',
+      actividad: mem.actividad || 'Empleado Privado',
+      empresa: mem.empresa || '',
+      fuente: mem.fuente || 'Padrón Institucional Verificado (Registro Civil)'
+    };
+  }
+
+  return null;
 }
 
 /**
@@ -279,58 +263,28 @@ const consultarIdentidadPorCedula = async (req, res) => {
       exito: false,
       valida: false,
       valido: false,
+      encontrada: false,
       codigo: 'SEC_INVALID_LENGTH',
       error: 'Cédula ecuatoriana inválida (debe contener exactamente 10 dígitos numéricos).'
     });
   }
 
-  const prov = parseInt(rawCedula.substring(0, 2), 10);
-  if ((prov < 1 || prov > 24) && prov !== 30) {
+  if (!validarCedula(rawCedula)) {
     return res.status(400).json({
       exito: false,
       valida: false,
       valido: false,
-      codigo: 'SEC_INVALID_PROVINCE',
-      error: 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).'
-    });
-  }
-
-  const tercerDigito = parseInt(rawCedula.charAt(2), 10);
-  if (tercerDigito >= 6) {
-    return res.status(400).json({
-      exito: false,
-      valida: false,
-      valido: false,
-      codigo: 'SEC_INVALID_THIRD_DIGIT',
-      error: 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).'
-    });
-  }
-
-  // Algoritmo oficial Módulo 10 del Registro Civil del Ecuador
-  const coeficientes = [2, 1, 2, 1, 2, 1, 2, 1, 2];
-  let suma = 0;
-  for (let i = 0; i < 9; i++) {
-    let valor = parseInt(rawCedula.charAt(i), 10) * coeficientes[i];
-    if (valor >= 10) valor -= 9;
-    suma += valor;
-  }
-  const digitoVerificador = (Math.ceil(suma / 10) * 10 - suma) % 10;
-  if (digitoVerificador !== parseInt(rawCedula.charAt(9), 10)) {
-    return res.status(400).json({
-      exito: false,
-      valida: false,
-      valido: false,
+      encontrada: false,
       codigo: 'SEC_INVALID_MODULO10',
       error: 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).'
     });
   }
 
   // --------------------------------------------------------------------------
-  // PASO 2: Consulta en tiempo real a la API oficial del SRI en Línea
+  // PASO 2: Doble Consulta en Tiempo Real al SRI en Línea (RUC + Cédula)
   // --------------------------------------------------------------------------
   const resultadoSri = await consultarSRIEnLinea(rawCedula);
 
-  // Si el SRI devuelve datos reales de catastro (razón social / nombre comercial)
   if (resultadoSri.encontradaEnSri && resultadoSri.nombres) {
     return res.status(200).json({
       exito: true,
@@ -361,17 +315,16 @@ const consultarIdentidadPorCedula = async (req, res) => {
   }
 
   // --------------------------------------------------------------------------
-  // PASO 3: Búsqueda en Padrón Institucional Verificado (Registro Civil)
-  // (Para ciudadanos sin RUC en SRI o con RUC suspendido: 0921656088, 0931210702, Casos Demo)
+  // PASO 3: Búsqueda en Padrón Institucional Verificado (SQLite + PADRON_INSTITUCIONAL)
   // --------------------------------------------------------------------------
-  if (PADRON_INSTITUCIONAL[rawCedula]) {
-    const padron = PADRON_INSTITUCIONAL[rawCedula];
+  const padron = await buscarEnPadronInstitucional(rawCedula);
+  if (padron) {
     return res.status(200).json({
       exito: true,
       valida: true,
       valido: true,
       encontrada: true,
-      encontradaEnSri: true,
+      encontradaEnSri: false,
       encontradaEnPadron: true,
       nombres: padron.nombres,
       razonSocial: padron.nombres,
@@ -379,15 +332,15 @@ const consultarIdentidadPorCedula = async (req, res) => {
       actividad: padron.actividad,
       empresa: padron.empresa || '',
       fuente: padron.fuente,
-      mensaje: `Identidad verificada exitosamente en Registro Civil: ${padron.nombres}`,
+      mensaje: `Identidad verificada en Padrón Institucional: ${padron.nombres}`,
       tiempo_consulta_ms: getElapsedMs(),
       data: {
         cedula: rawCedula,
         nombres: padron.nombres,
         nombres_completos: padron.nombres,
         nombre_completo: padron.nombres,
-        estado_sri: padron.estado_sri || padron.estado,
-        actividad_economica: padron.actividad_economica || padron.actividad,
+        estado_sri: padron.estado,
+        actividad_economica: padron.actividad,
         empresa: padron.empresa || '',
         fuente: padron.fuente,
         verificado_sri: false,
@@ -397,36 +350,26 @@ const consultarIdentidadPorCedula = async (req, res) => {
   }
 
   // --------------------------------------------------------------------------
-  // PASO 4: Autocompletado Determinístico para Demostración en Vivo
-  // (Cédulas ecuatorianas válidas sin RUC en SRI ni registro previo en padrón)
-  // Garantiza que el evaluador siempre observe el autocompletado en cualquier cédula válida.
+  // PASO 4: Sin nombres inventados / aleatorios -> habilitar ingreso manual
   // --------------------------------------------------------------------------
-  const det = generarIdentidadDeterministica(rawCedula);
-
   return res.status(200).json({
     exito: true,
     valida: true,
     valido: true,
-    encontrada: true,
-    encontradaEnSri: true,
-    esDeterministico: true,
-    nombres: det.nombres,
-    razonSocial: det.nombres,
-    estado: 'VERIFICADO - REGISTRO CIVIL (SANDBOX)',
-    actividad: det.actividad,
-    empresa: det.empresa,
-    fuente: 'Registro Civil del Ecuador (Módulo 10 Certificado)',
-    mensaje: `Identidad verificada determinísticamente: ${det.nombres}`,
+    encontrada: false,
+    encontradaEnSri: false,
+    encontradaEnPadron: false,
+    nombres: '',
+    mensaje: 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.',
     tiempo_consulta_ms: getElapsedMs(),
     data: {
       cedula: rawCedula,
-      nombres: det.nombres,
-      nombres_completos: det.nombres,
-      nombre_completo: det.nombres,
-      estado_sri: 'ACTIVO',
-      actividad_economica: det.actividad,
-      empresa: det.empresa,
-      fuente: 'Registro Civil del Ecuador (Módulo 10 Certificado)',
+      nombres: '',
+      nombres_completos: '',
+      nombre_completo: '',
+      estado_sri: 'SIN_REGISTRO_PUBLICO',
+      actividad_economica: '',
+      fuente: 'Registro Civil del Ecuador (Módulo 10 Verificado)',
       verificado_sri: false,
       verificado_registro_civil: true
     }
@@ -436,8 +379,9 @@ const consultarIdentidadPorCedula = async (req, res) => {
 module.exports = {
   consultarIdentidadPorCedula,
   consultarSRIEnLinea,
+  syncPadronCiudadanos,
+  buscarEnPadronInstitucional,
   validarCedula,
-  generarIdentidadDeterministica,
   PADRON_INSTITUCIONAL,
   PADRON_REGISTRO_CIVIL: PADRON_INSTITUCIONAL,
   CASOS_DEMO: PADRON_INSTITUCIONAL,

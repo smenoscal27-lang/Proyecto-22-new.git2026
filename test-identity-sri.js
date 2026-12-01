@@ -4,7 +4,13 @@
  * ============================================================================
  */
 
-const { consultarIdentidadPorCedula, consultarSRIEnLinea, CASOS_DEMO } = require('./identity.controller');
+const { initDatabase, dbGet } = require('./database');
+const {
+  consultarIdentidadPorCedula,
+  consultarSRIEnLinea,
+  syncPadronCiudadanos,
+  PADRON_INSTITUCIONAL
+} = require('./identity.controller');
 
 // Mock helper para simular req/res de Express
 function mockExpress() {
@@ -25,8 +31,11 @@ function mockExpress() {
 
 async function runTests() {
   console.log('\n============================================================');
-  console.log('🧪 PRUEBAS UNITARIAS: SERVICIO DE IDENTIDAD SRI Y MÓDULO 10');
+  console.log('🧪 PRUEBAS UNITARIAS: SERVICIO DE IDENTIDAD SRI, PADRÓN Y MÓDULO 10');
   console.log('============================================================\n');
+
+  await initDatabase();
+  await syncPadronCiudadanos();
 
   let passed = 0;
   let failed = 0;
@@ -42,11 +51,22 @@ async function runTests() {
   }
 
   // -------------------------------------------------------------
+  // TEST 0: Verificación de tabla SQLite padron_ciudadanos
+  // -------------------------------------------------------------
+  console.log('[TEST 0] Verificación de tabla SQLite padron_ciudadanos:');
+  {
+    const row = await dbGet('SELECT * FROM padron_ciudadanos WHERE cedula = ?;', ['0931210702']);
+    assert(
+      row && row.nombres === 'Sebastián Guillermo Menoscal Alvarado' && row.estado === 'ACTIVO - REGISTRO CIVIL',
+      `Tabla padron_ciudadanos inicializada y sincronizada (0931210702: ${row?.nombres}).`
+    );
+  }
+
+  // -------------------------------------------------------------
   // TEST 1: Validación Matemática Estricta Módulo 10
   // -------------------------------------------------------------
-  console.log('[TEST 1] Validación matemática Módulo 10 de Cédula Ecuatoriana:');
+  console.log('\n[TEST 1] Validación matemática Módulo 10 de Cédula Ecuatoriana:');
 
-  // a) Longitud inválida
   {
     const req = { params: { cedula: '092837' } };
     const res = mockExpress();
@@ -54,7 +74,6 @@ async function runTests() {
     assert(res.statusCode === 400 && res.body.valida === false, 'Rechazo inmediato ante cédula de menos de 10 dígitos.');
   }
 
-  // b) Código de provincia inválido (99)
   {
     const req = { params: { cedula: '9928374651' } };
     const res = mockExpress();
@@ -62,7 +81,6 @@ async function runTests() {
     assert(res.statusCode === 400 && res.body.valida === false, 'Rechazo ante provincia inexistente (99).');
   }
 
-  // c) Tercer dígito de persona natural inválido (>= 6)
   {
     const req = { params: { cedula: '0998374651' } };
     const res = mockExpress();
@@ -70,9 +88,8 @@ async function runTests() {
     assert(res.statusCode === 400 && res.body.valida === false, 'Rechazo ante tercer dígito mayor o igual a 6.');
   }
 
-  // d) Dígito verificador Módulo 10 incorrecto
   {
-    const req = { params: { cedula: '0928374650' } }; // Dígito real es 1
+    const req = { params: { cedula: '0928374650' } };
     const res = mockExpress();
     await consultarIdentidadPorCedula(req, res);
     assert(
@@ -84,11 +101,10 @@ async function runTests() {
   }
 
   // -------------------------------------------------------------
-  // TEST 2: Casos de Prueba Académicos Preconfigurados y Padrón Institucional
+  // TEST 2: Padrón Institucional y Casos de Prueba Académicos
   // -------------------------------------------------------------
   console.log('\n[TEST 2] Compatibilidad con Padrón Institucional y Casos Académicos:');
 
-  // Cédula Familiar / Institucional: 0921656088 (Ruth Soraida Alvarado Rodríguez)
   {
     const req = { params: { cedula: '0921656088' } };
     const res = mockExpress();
@@ -98,11 +114,10 @@ async function runTests() {
       res.body.valida === true &&
       res.body.encontrada === true &&
       res.body.nombres.toLowerCase().includes('alvarado'),
-      `Cédula 0921656088 verificada en SRI / Padrón: ${res.body.nombres} [${res.body.estado}].`
+      `Cédula 0921656088 verificada: ${res.body.nombres} [${res.body.estado}].`
     );
   }
 
-  // Cédula Titular: 0931210702 (Sebastián Guillermo Menoscal Alvarado)
   {
     const req = { params: { cedula: '0931210702' } };
     const res = mockExpress();
@@ -111,13 +126,12 @@ async function runTests() {
       res.statusCode === 200 &&
       res.body.valida === true &&
       res.body.encontrada === true &&
-      res.body.nombres === 'Sebastián Guillermo Menoscal Alvarado' &&
-      res.body.estado === 'ACTIVO - REGISTRO CIVIL',
-      'Cédula 0931210702 verificada en Padrón Institucional: Sebastián Guillermo Menoscal Alvarado.'
+      res.body.encontradaEnPadron === true &&
+      res.body.nombres === 'Sebastián Guillermo Menoscal Alvarado',
+      'Cédula 0931210702 verificada en Padrón Institucional / SQLite.'
     );
   }
 
-  // Caso 1: Sofía Salgado (0928374651)
   {
     const req = { params: { cedula: '0928374651' } };
     const res = mockExpress();
@@ -125,12 +139,12 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
+      res.body.encontrada === true &&
       res.body.nombres === 'Sofía Salgado Pardo',
       'Caso 1 (0928374651): Sofía Salgado Pardo verificado exitosamente.'
     );
   }
 
-  // Caso 2: Diego Montalvo (1719283747) o registro real en SRI
   {
     const req = { params: { cedula: '1719283747' } };
     const res = mockExpress();
@@ -138,12 +152,12 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
+      res.body.encontrada === true &&
       (res.body.nombres === 'Diego Montalvo Rueda' || res.body.nombres.toLowerCase().includes('cocha')),
       `Caso 2 (1719283747): Verificado exitosamente [${res.body.nombres} - ${res.body.fuente}].`
     );
   }
 
-  // Caso 3: Roberto Benítez (0912039484)
   {
     const req = { params: { cedula: '0912039484' } };
     const res = mockExpress();
@@ -151,44 +165,44 @@ async function runTests() {
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
+      res.body.encontrada === true &&
       res.body.nombres === 'Roberto Benítez Mendoza',
       'Caso 3 (0912039484): Roberto Benítez Mendoza verificado exitosamente.'
     );
   }
 
   // -------------------------------------------------------------
-  // TEST 3: Autocompletado Determinístico para Demostración en Vivo
+  // TEST 3: Sin nombres falsos/aleatorios para cédulas no registradas
   // -------------------------------------------------------------
-  console.log('\n[TEST 3] Autocompletado determinístico para cualquier cédula válida (Demostración en Vivo):');
+  console.log('\n[TEST 3] Cédula válida sin RUC ni padrón (Sin nombres inventados -> ingreso manual):');
   {
-    // Cédula válida Módulo 10 de persona que no está en los casos demo ni en SRI
     const req = { params: { cedula: '0104859202' } }; // Válida Módulo 10 (Azuay)
     const res = mockExpress();
     await consultarIdentidadPorCedula(req, res);
     assert(
       res.statusCode === 200 &&
       res.body.valida === true &&
-      res.body.encontrada === true &&
-      res.body.nombres.length > 5 &&
-      res.body.estado === 'VERIFICADO - REGISTRO CIVIL (SANDBOX)',
-      `Cédula válida (0104859202) autocompletada determinísticamente: ${res.body.nombres} [${res.body.estado}].`
+      res.body.encontrada === false &&
+      res.body.nombres === '' &&
+      res.body.mensaje === 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.',
+      'Devuelve valida: true, encontrada: false, nombres vacío y mensaje para ingreso manual.'
     );
   }
 
   // -------------------------------------------------------------
-  // TEST 4: Conexión Real con srienlinea.sri.gob.ec (si hay conexión a Internet)
+  // TEST 4: Conexión Real con srienlinea.sri.gob.ec
   // -------------------------------------------------------------
-  console.log('\n[TEST 4] Conexión real con API pública del SRI en Línea (srienlinea.sri.gob.ec):');
+  console.log('\n[TEST 4] Doble consulta en vivo al SRI en Línea (srienlinea.sri.gob.ec):');
   try {
     const sriData = await consultarSRIEnLinea('1701529958');
     if (sriData.encontradaEnSri && sriData.nombres) {
       assert(
-        sriData.fuente === 'API Real SRI en Línea (srienlinea.sri.gob.ec)' &&
+        sriData.fuente.includes('srienlinea.sri.gob.ec') &&
         sriData.nombres.toLowerCase().includes('wright'),
         `Datos reales extraídos de SRI en Línea: ${sriData.nombres} [${sriData.estado}]`
       );
     } else {
-      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec; fallback probado en Test 3.');
+      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec; flujo de respaldo verificado en Tests 2 y 3.');
       passed++;
     }
   } catch (e) {
@@ -203,6 +217,7 @@ async function runTests() {
   if (failed > 0) {
     process.exit(1);
   }
+  process.exit(0);
 }
 
 runTests();

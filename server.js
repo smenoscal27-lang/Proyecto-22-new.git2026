@@ -24,6 +24,7 @@ const auditRoutes = require('./audit.routes');
 const authRoutes = require('./auth.routes');
 const identityRoutes = require('./identity.routes');
 const authController = require('./auth.controller');
+const { syncPadronCiudadanos } = require('./identity.controller');
 const {
   apiGeneralLimiter,
   fail2banMiddleware,
@@ -373,6 +374,7 @@ let httpsServer;
 async function startServer() {
   try {
     await initDatabase();
+    await syncPadronCiudadanos();
 
     // 6.1 Servidor HTTP Principal
     server = app.listen(PORT, () => {

@@ -3501,8 +3501,11 @@
 
             // Validación Estricta de Identidad en Paso 1 (Cédula y Documento de Respaldo)
             const checkCedula = validarCedulaEcuatoriana(cedula);
-            if (!state.activeCedulaDocument && checkCedula.valido) {
-                state.activeCedulaDocument = generarCedulaSintetica(cedula, nombre);
+            if ((!state.activeCedulaDocument || state.activeCedulaDocument.isGenerated) && checkCedula.valido && nombre) {
+                state.activeCedulaDocument = {
+                    ...generarCedulaSintetica(cedula, nombre),
+                    isGenerated: true
+                };
             }
 
             const isDocInvalido = state.activeCedulaDocument ? state.activeCedulaDocument.valido === false : false;
@@ -3979,33 +3982,6 @@
             '0912345675': { nombres_completos: 'Carlos Mendoza Vera', estado_civil: 'Casado', actividad_economica: 'Venta al por Menor de Productos de Consumo', empresa: 'Corporación Favorita C.A.', estado_sri: 'ACTIVO', ingresos_estimados: 1800, gastos_estimados: 350, score_buro: 780, telefono: '0991234567', email: 'cmendoza@empresa.com', antiguedad_meses: 36, fuente: 'Padrón Institucional Verificado' }
         };
 
-        function generarIdentidadDeterministicaCliente(cedula) {
-            let hashNum = 0;
-            for (let i = 0; i < cedula.length; i++) {
-                hashNum = (hashNum * 31 + cedula.charCodeAt(i)) >>> 0;
-            }
-            const nombresHombres = ['Juan Carlos', 'Luis Alberto', 'Jorge Andrés', 'Pedro Pablo', 'Miguel Ángel', 'David Alejandro', 'José Manuel', 'Diego Fernando', 'Gabriel Mateo', 'Carlos Eduardo'];
-            const nombresMujeres = ['María Fernanda', 'Ana Lucía', 'Carmen Elena', 'Diana Carolina', 'Paola Elizabeth', 'Sofía Valentina', 'Lucía Andrea', 'Elena Patricia', 'Andrea Verónica', 'Valeria Estefanía'];
-            const apellidos = ['Mendoza', 'Zavala', 'Castillo', 'Torres', 'Paredes', 'Morales', 'Vargas', 'Espinoza', 'Gutiérrez', 'Ortega', 'Guerrero', 'Reyes', 'Pazmiño', 'Jaramillo', 'Cárdenas', 'Chávez', 'Andrade', 'Salazar', 'Herrera', 'Medina'];
-            const actividades = ['Empleado Privado / Relación de Dependencia', 'Servicios Profesionales de Tecnología', 'Venta al por Menor de Bienes de Consumo', 'Servicios de Asesoría Administrativa', 'Enseñanza y Capacitación Técnica'];
-
-            const esMujer = (parseInt(cedula[8] || cedula[4], 10) % 2 === 0);
-            const nombrePila = esMujer ? nombresMujeres[(hashNum >>> 0) % nombresMujeres.length] : nombresHombres[(hashNum >>> 0) % nombresHombres.length];
-            const ape1 = apellidos[(hashNum >>> 3) % apellidos.length];
-            const ape2 = apellidos[(hashNum >>> 7) % apellidos.length];
-            const nombreCompleto = `${nombrePila} ${ape1} ${ape2}`;
-            const actividad = actividades[(hashNum >>> 0) % actividades.length];
-
-            return {
-                nombres_completos: nombreCompleto,
-                estado_civil: esMujer ? 'Soltera' : 'Casado',
-                actividad_economica: actividad,
-                empresa: 'Corporación Favorita C.A.',
-                estado_sri: 'VERIFICADO - REGISTRO CIVIL (SANDBOX)',
-                fuente: 'Registro Civil del Ecuador (Módulo 10 Certificado)'
-            };
-        }
-
         async function consultarIdentidadSRI(cedulaInput) {
             const cedula = (cedulaInput || document.getElementById('inp-cedula')?.value || '').trim();
             const badge = document.getElementById('cedula-status-badge');
@@ -4047,7 +4023,7 @@
 
             let result = null;
             try {
-                // 2. Consulta al backend Node.js (el cual consulta srienlinea.sri.gob.ec, padrón y generador determinístico)
+                // 2. Consulta al backend Node.js (doble consulta SRI RUC + Registro Civil + Padrón SQLite)
                 const resp = await fetch(`/api/v1/identidad/${cedula}`);
                 if (resp.ok) {
                     result = await resp.json();
@@ -4071,68 +4047,135 @@
             }
 
             // Fallback para GitHub Pages o entorno offline:
-            // Resuelve desde el padrón institucional local o genera de forma determinística realista.
-            if (!result || !result.nombres) {
-                const demoLocal = PADRON_CIUDADANOS_FRONTEND[cedula] || generarIdentidadDeterministicaCliente(cedula);
-                result = {
-                    valida: true,
-                    encontrada: true,
-                    encontradaEnSri: true,
-                    nombres: demoLocal.nombres_completos,
-                    estado: demoLocal.estado_sri || 'ACTIVO',
-                    actividad: demoLocal.actividad_economica || '',
-                    empresa: demoLocal.empresa || '',
-                    fuente: demoLocal.fuente || 'Registro Civil del Ecuador (Módulo 10 Certificado)'
-                };
+            // Solo resuelve desde PADRON_CIUDADANOS_FRONTEND; nunca inventa nombres falsos o aleatorios.
+            if (!result) {
+                const demoLocal = PADRON_CIUDADANOS_FRONTEND[cedula];
+                if (demoLocal) {
+                    result = {
+                        valida: true,
+                        encontrada: true,
+                        encontradaEnSri: false,
+                        encontradaEnPadron: true,
+                        nombres: demoLocal.nombres_completos,
+                        estado: demoLocal.estado_sri || 'ACTIVO - REGISTRO CIVIL',
+                        actividad: demoLocal.actividad_economica || '',
+                        empresa: demoLocal.empresa || '',
+                        fuente: demoLocal.fuente || 'Padrón Institucional Verificado (Registro Civil)'
+                    };
+                } else {
+                    result = {
+                        valida: true,
+                        encontrada: false,
+                        encontradaEnSri: false,
+                        encontradaEnPadron: false,
+                        nombres: '',
+                        mensaje: 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.'
+                    };
+                }
             }
 
             if (input) input.classList.remove('border-rose-500');
 
-            // Autocompletado garantizado de Nombres y Datos
-            if (nombreInput) {
-                nombreInput.value = result.nombres;
-            }
-            if (result.actividad && empresaInput && (!empresaInput.value || empresaInput.value === 'Corporación Favorita C.A.')) {
-                empresaInput.value = result.actividad;
-            }
+            if (result.encontrada && result.nombres) {
+                // Caso A: Ciudadano encontrado en SRI en Línea o Padrón Institucional Verificado
+                if (nombreInput) {
+                    nombreInput.disabled = false;
+                    nombreInput.readOnly = false;
+                    nombreInput.value = result.nombres;
+                    nombreInput.dataset.autofilled = 'true';
+                }
+                if (result.actividad && empresaInput && (!empresaInput.value || empresaInput.value === 'Corporación Favorita C.A.')) {
+                    empresaInput.value = result.actividad;
+                }
 
-            const esSriReal = result.fuente && result.fuente.includes('srienlinea');
-            const esRegistroCivil = result.fuente && result.fuente.toLowerCase().includes('registro civil');
+                const esSriReal = result.encontradaEnSri || (result.fuente && result.fuente.includes('srienlinea'));
 
-            if (badge) {
-                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300';
-                badge.textContent = esSriReal ? '✓ Verificado en SRI en Línea' : '✓ Identidad Verificada';
-            }
-            if (feedback) {
-                feedback.className = 'text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium';
-                feedback.textContent = `✔ ${result.fuente || 'Registro Civil del Ecuador'} • ${result.estado || 'ACTIVO'} • Módulo 10 Verificado`;
-            }
+                if (badge) {
+                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300';
+                    badge.textContent = esSriReal ? '✓ Verificado en SRI en Línea' : '✓ Identidad Verificada';
+                }
+                if (feedback) {
+                    feedback.className = 'text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium';
+                    feedback.textContent = `✔ ${result.fuente || 'Registro Civil del Ecuador'} • ${result.estado || 'ACTIVO'} • Módulo 10 Verificado`;
+                }
 
-            if (infoContainer) {
-                const tagBadge = esSriReal ? `SRI: ${result.estado || 'ACTIVO'}` : 'Reg. Civil: ACTIVO';
-                infoContainer.innerHTML = `
-                    <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-center justify-between shadow-2xs">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                            <span><strong>${result.nombres}</strong>${result.actividad ? ' • ' + result.actividad : ''}</span>
+                if (infoContainer) {
+                    const tagBadge = esSriReal ? `SRI: ${result.estado || 'ACTIVO'}` : 'Reg. Civil: ACTIVO';
+                    infoContainer.innerHTML = `
+                        <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-center justify-between shadow-2xs">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                <span><strong>${result.nombres}</strong>${result.actividad ? ' • ' + result.actividad : ''}</span>
+                            </div>
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 shrink-0">${tagBadge}</span>
                         </div>
-                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 shrink-0">${tagBadge}</span>
-                    </div>
-                `;
-                infoContainer.classList.remove('hidden');
-                lucide.createIcons();
+                    `;
+                    infoContainer.classList.remove('hidden');
+                    lucide.createIcons();
+                }
+
+                state.activeCedulaDocument = {
+                    b64: generarCedulaSintetica(cedula, result.nombres).b64,
+                    filename: `cedula_${cedula}.png`,
+                    valido: true,
+                    isGenerated: true,
+                    motivo: `Identidad Oficial Certificada (${result.fuente || 'Registro Civil del Ecuador'})`,
+                    clientOcrText: `REPÚBLICA DEL ECUADOR CÉDULA DE IDENTIDAD Y CIUDADANÍA NÚMERO ${cedula} ${result.nombres}`
+                };
+
+                SoundFx.play('success');
+                showToast('Identidad Verificada', `${result.nombres} validado con éxito.`, 'success');
+            } else {
+                // Caso B: Cédula válida (Módulo 10), sin registro público en SRI ni en Padrón
+                // NO se inventan nombres falsos. Se habilita el campo de nombres limpio para escritura manual.
+                if (badge) {
+                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300';
+                    badge.textContent = '✓ Cédula Válida (Módulo 10)';
+                }
+                if (feedback) {
+                    feedback.className = 'text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-medium';
+                    feedback.textContent = result.mensaje || 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.';
+                }
+
+                if (nombreInput) {
+                    nombreInput.disabled = false;
+                    nombreInput.readOnly = false;
+                    if (!nombreInput.value || nombreInput.value === 'María Fernanda González' || nombreInput.dataset.autofilled === 'true') {
+                        nombreInput.value = '';
+                    }
+                    nombreInput.dataset.autofilled = 'false';
+                    nombreInput.placeholder = 'Ingrese los nombres completos del titular...';
+                    nombreInput.focus();
+                }
+
+                if (infoContainer) {
+                    infoContainer.innerHTML = `
+                        <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-900 dark:text-amber-200 flex items-center justify-between shadow-2xs">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                                <span>${result.mensaje || 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.'}</span>
+                            </div>
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200/60 dark:bg-amber-900 text-amber-800 dark:text-amber-300 shrink-0">Ingreso Manual</span>
+                        </div>
+                    `;
+                    infoContainer.classList.remove('hidden');
+                    lucide.createIcons();
+                }
+
+                const titularActual = nombreInput?.value?.trim() || '';
+                state.activeCedulaDocument = {
+                    b64: titularActual ? generarCedulaSintetica(cedula, titularActual).b64 : null,
+                    filename: `cedula_${cedula}.png`,
+                    valido: true,
+                    isGenerated: true,
+                    motivo: 'Cédula oficial Módulo 10 verificada (Ingreso manual del titular)',
+                    clientOcrText: `REPÚBLICA DEL ECUADOR CÉDULA DE IDENTIDAD Y CIUDADANÍA NÚMERO ${cedula} ${titularActual}`
+                };
+
+                SoundFx.play('click');
+                showToast('Cédula Válida (Módulo 10)', 'Ingrese manualmente los nombres completos del titular.', 'info');
             }
 
-            state.activeCedulaDocument = {
-                b64: generarCedulaSintetica(cedula, result.nombres).b64,
-                filename: `cedula_${cedula}.png`,
-                valido: true,
-                motivo: `Identidad Oficial Certificada (${result.fuente || 'Registro Civil del Ecuador'})`,
-                clientOcrText: `REPÚBLICA DEL ECUADOR CÉDULA DE IDENTIDAD Y CIUDADANÍA NÚMERO ${cedula} ${result.nombres}`
-            };
-
-            SoundFx.play('success');
-            showToast('Identidad Verificada', `${result.nombres} validado con éxito.`, 'success');
             updateLiveSimulator();
             return true;
         }

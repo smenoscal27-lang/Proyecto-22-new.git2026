@@ -430,6 +430,36 @@ const initDatabase = () => {
 
         await dbRun('CREATE INDEX IF NOT EXISTS idx_notif_solicitud ON notificaciones(solicitud_id);');
 
+        // 8. Tabla: padron_ciudadanos (Padrón Institucional Verificado de Respaldo)
+        await dbRun(`
+          CREATE TABLE IF NOT EXISTS padron_ciudadanos (
+            cedula TEXT PRIMARY KEY,
+            nombres TEXT NOT NULL,
+            estado TEXT NOT NULL DEFAULT 'ACTIVO - REGISTRO CIVIL',
+            actividad TEXT DEFAULT 'Empleado Privado',
+            empresa TEXT DEFAULT '',
+            fuente TEXT DEFAULT 'Padrón Institucional Verificado (Registro Civil)',
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+          );
+        `);
+
+        const padronSeed = [
+          ['0921656088', 'Ruth Soraida Alvarado Rodríguez', 'ACTIVO - REGISTRO CIVIL', 'Servicios Generales / Comercio', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado (Registro Civil del Ecuador)'],
+          ['0931210702', 'Sebastián Guillermo Menoscal Alvarado', 'ACTIVO - REGISTRO CIVIL', 'Empleado Privado / Relación de Dependencia', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado (Registro Civil del Ecuador)'],
+          ['0928374651', 'Sofía Salgado Pardo', 'ACTIVO - REGISTRO CIVIL', 'Actividades de Intermediación Financiera', 'Banco Internacional S.A.', 'Padrón Institucional Verificado (Caso 1: Aprobación Directa)'],
+          ['1719283747', 'Diego Montalvo Rueda', 'ACTIVO - REGISTRO CIVIL', 'Transporte y Distribución de Carga Terrestre', 'Logística Express Ltda.', 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)'],
+          ['0912039484', 'Roberto Benítez Mendoza', 'ACTIVO - REGISTRO CIVIL', 'Construcción y Obras de Ingeniería Civil', 'Constructora Andina S.A.', 'Padrón Institucional Verificado (Caso 3: Revisión de Riesgo)'],
+          ['0912345675', 'Carlos Mendoza Vera', 'ACTIVO - REGISTRO CIVIL', 'Venta al por Menor de Productos de Consumo', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado']
+        ];
+
+        for (const p of padronSeed) {
+          await dbRun(`
+            INSERT INTO padron_ciudadanos (cedula, nombres, estado, actividad, empresa, fuente)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(cedula) DO NOTHING;
+          `, p);
+        }
+
         console.log('[+] Esquemas bancarios, usuarios oficiales AURUM y triggers WORM inicializados exitosamente.');
         resolve(db);
       } catch (error) {
