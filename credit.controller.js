@@ -16,58 +16,13 @@ const {
   generarCedulaSinteticaPDF
 } = require('./security.middleware');
 
+const { validarCedulaOficial } = require('./identity.controller');
+
 /**
- * Validación Oficial de Cédula Ecuatoriana (Algoritmo Módulo 10 del Registro Civil)
- * Coeficientes [2, 1, 2, 1, 2, 1, 2, 1, 2], restando 9 si producto >= 10.
- * verificador = (10 - (suma % 10)) % 10.
- * Acepta cualquier cédula ecuatoriana matemáticamente válida (ej: 1719283747, 0931210702, 0928374651).
+ * Validación Oficial de Cédula Ecuatoriana (10 dígitos) o RUC (13 dígitos)
+ * Reutiliza validarCedulaOficial de identity.controller.js para mantener consistencia única.
  */
-const validarCedulaEcuatoriana = (identificacion) => {
-  if (typeof identificacion !== 'string') {
-    return { valido: false, motivo: 'La identificación debe ser una cadena de texto.' };
-  }
-  const id = identificacion.trim();
-
-  if (!/^\d{10}$/.test(id) && !/^\d{13}$/.test(id)) {
-    return { valido: false, motivo: 'Cédula o RUC inválido (debe contener 10 o 13 dígitos numéricos).' };
-  }
-
-  if (id.length === 13 && id.substring(10) === '000') {
-    return { valido: false, motivo: 'Cédula o RUC inválido (código de establecimiento RUC 000 no válido).' };
-  }
-
-  const c = id.substring(0, 10);
-
-  const prov = parseInt(c.substring(0, 2), 10);
-  if ((prov < 1 || prov > 24) && prov !== 30) {
-    return { valido: false, motivo: `Código de provincia inválido (${c.substring(0, 2)}). Debe estar entre 01 y 24, o 30.` };
-  }
-
-  const tercerDigito = parseInt(c.charAt(2), 10);
-  if (tercerDigito >= 6) {
-    return { valido: false, motivo: `Tercer dígito inválido (${tercerDigito}). Para personas naturales debe ser menor a 6.` };
-  }
-
-  const coeficientes = [2, 1, 2, 1, 2, 1, 2, 1, 2];
-  let suma = 0;
-  for (let i = 0; i < 9; i++) {
-    let valor = parseInt(c.charAt(i), 10) * coeficientes[i];
-    if (valor >= 10) valor -= 9;
-    suma += valor;
-  }
-
-  const verificador = (10 - (suma % 10)) % 10;
-  const ultimoDigito = parseInt(c.charAt(9), 10);
-
-  if (verificador !== ultimoDigito) {
-    return { valido: false, motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10).' };
-  }
-
-  return {
-    valido: true,
-    motivo: 'Identidad verificada con éxito (Cédula o RUC ecuatoriano oficial Módulo 10).'
-  };
-};
+const validarCedulaEcuatoriana = (identificacion) => validarCedulaOficial(identificacion);
 
 /**
  * ============================================================================

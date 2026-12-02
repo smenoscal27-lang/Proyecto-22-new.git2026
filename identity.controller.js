@@ -124,13 +124,14 @@ function formatearNombre(str) {
 }
 
 /**
- * Consulta el endpoint de catastro RUC del SRI en Línea usando la variable numeroRuc
+ * Consulta el endpoint oficial de catastro RUC del SRI en Línea usando body.ruc
  * (10 dígitos + "001" para cédula, o 13 dígitos directos para RUC)
  */
 async function consultarCatastroRucSRI(identificacion, headers) {
   const idClean = String(identificacion || '').trim();
-  const numeroRuc = idClean.length === 10 ? `${idClean}001` : idClean;
-  const sriUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?numeroRuc=${numeroRuc}`;
+  const ruc = idClean.length === 10 ? `${idClean}001` : idClean;
+  const $json = { body: { ruc } };
+  const sriUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?numeroRuc=${encodeURIComponent($json.body.ruc)}&ruc=${encodeURIComponent($json.body.ruc)}`;
 
   let res = await fetch(sriUrl, {
     method: 'GET',
@@ -138,9 +139,9 @@ async function consultarCatastroRucSRI(identificacion, headers) {
     signal: AbortSignal.timeout(5000)
   });
 
-  // Fallback si el servidor JAX-RS del SRI requiere el alias de query parameter `ruc`
+  // Respaldo explícito en caso de respuesta 400
   if (res.status === 400) {
-    const sriFallbackUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?&ruc=${numeroRuc}`;
+    const sriFallbackUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?&ruc=${encodeURIComponent($json.body.ruc)}`;
     res = await fetch(sriFallbackUrl, {
       method: 'GET',
       headers,
@@ -155,7 +156,8 @@ async function consultarCatastroRucSRI(identificacion, headers) {
     const razonSocial = String(item.razonSocial).trim();
     return {
       encontradaEnSri: true,
-      numeroRuc,
+      ruc: $json.body.ruc,
+      numeroRuc: $json.body.ruc,
       nombres: razonSocial,
       razonSocial,
       estado: item.estadoContribuyenteRuc || 'ACTIVO - SRI',
@@ -265,7 +267,7 @@ async function buscarEnPadronInstitucional(identificacion) {
 }
 
 /**
- * Validador Matemático Oficial de Cédula (10 dígitos) o RUC (13 dígitos) Ecuatoriano (Módulo 10 sobre los primeros 10 dígitos)
+ * Validador Matemático Oficial de Cédula (10 dígitos, Módulo 10) y RUC (13 dígitos: Natural, Pública o Sociedad)
  * @param {string} identificacion - Cadena con 10 o 13 dígitos numéricos
  * @returns {{ valido: boolean, codigo?: string, motivo: string, primeros10?: string }}
  */
@@ -296,7 +298,6 @@ function validarCedulaOficial(identificacion) {
   }
 
   const c = id.substring(0, 10);
-
   const prov = parseInt(c.substring(0, 2), 10);
   if ((prov < 1 || prov > 24) && prov !== 30) {
     return {
@@ -307,6 +308,61 @@ function validarCedulaOficial(identificacion) {
   }
 
   const tercerDigito = parseInt(c.charAt(2), 10);
+
+  // RUC de Sociedad Privada / Extranjero sin cédula (13 dígitos, tercer dígito 9 -> Módulo 11)
+  if (id.length === 13 && tercerDigito === 9) {
+    const coef9 = [4, 3, 2, 7, 6, 5, 4, 3, 2];
+    let suma9 = 0;
+    for (let i = 0; i < 9; i++) {
+      suma9 += parseInt(id.charAt(i), 10) * coef9[i];
+    }
+    const residuo9 = suma9 % 11;
+    const verif9 = residuo9 === 0 ? 0 : 11 - residuo9;
+    if (verif9 !== parseInt(id.charAt(9), 10)) {
+      return {
+        valido: false,
+        codigo: 'SEC_INVALID_MODULO10',
+        motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
+      };
+    }
+    return {
+      valido: true,
+      primeros10: c,
+      motivo: 'RUC de Sociedad verificado con éxito (Módulo 11).'
+    };
+  }
+
+  // RUC de Entidad Pública (13 dígitos, tercer dígito 6 -> Módulo 11 sobre 8 dígitos + establecimiento != 0000)
+  if (id.length === 13 && tercerDigito === 6) {
+    if (id.substring(9, 13) === '0000') {
+      return {
+        valido: false,
+        codigo: 'SEC_INVALID_ESTABLISHMENT',
+        motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
+      };
+    }
+    const coef6 = [3, 2, 7, 6, 5, 4, 3, 2];
+    let suma6 = 0;
+    for (let i = 0; i < 8; i++) {
+      suma6 += parseInt(id.charAt(i), 10) * coef6[i];
+    }
+    const residuo6 = suma6 % 11;
+    const verif6 = residuo6 === 0 ? 0 : 11 - residuo6;
+    if (verif6 === parseInt(id.charAt(8), 10)) {
+      return {
+        valido: true,
+        primeros10: c,
+        motivo: 'RUC Público verificado con éxito (Módulo 11).'
+      };
+    }
+    return {
+      valido: false,
+      codigo: 'SEC_INVALID_MODULO10',
+      motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
+    };
+  }
+
+  // Cédula (10 dígitos) o RUC Persona Natural (13 dígitos): tercer dígito < 6 y Módulo 10
   if (tercerDigito >= 6) {
     return {
       valido: false,
@@ -340,15 +396,24 @@ function validarCedulaOficial(identificacion) {
 
 /**
  * Controlador de Consulta de Identidad
- * Endpoint: GET /api/v1/identidad/:identificacion
+ * Endpoints: GET /api/v1/identidad/:identificacion | GET /api/v1/identidad?ruc=... | POST /api/v1/identidad { ruc }
  */
 const consultarIdentidadPorCedula = async (req, res) => {
   const t0 = process.hrtime.bigint();
-  const identificacion = String(req.params.identificacion || req.params.cedula || '').trim();
+  const identificacion = String(
+    req.body?.ruc ||
+    req.body?.identificacion ||
+    req.body?.cedula ||
+    req.query?.ruc ||
+    req.query?.numeroRuc ||
+    req.params?.identificacion ||
+    req.params?.cedula ||
+    ''
+  ).trim();
   const getElapsedMs = () => parseFloat((Number(process.hrtime.bigint() - t0) / 1e6).toFixed(2));
 
   // --------------------------------------------------------------------------
-  // PASO 1: Validación Matemática Oficial Módulo 10 (10 dígitos o primeros 10 de RUC 13)
+  // PASO 1: Validación Matemática Oficial (Cédula 10 Módulo 10 / RUC 13 dígitos)
   // --------------------------------------------------------------------------
   const mod10 = validarCedulaOficial(identificacion);
   if (!mod10.valido) {
@@ -362,7 +427,8 @@ const consultarIdentidadPorCedula = async (req, res) => {
     });
   }
 
-  const numeroRuc = identificacion.length === 10 ? `${identificacion}001` : identificacion;
+  const ruc = identificacion.length === 10 ? `${identificacion}001` : identificacion;
+  const numeroRuc = ruc;
   const primeros10 = mod10.primeros10;
 
   // --------------------------------------------------------------------------

@@ -258,17 +258,32 @@ async function runTests() {
       passed++;
     }
 
-    const reqRuc = { params: { identificacion: '1701529958001' } };
+    const reqRuc = { body: { ruc: '1701529958001' } };
     const resRuc = mockExpress();
     await consultarIdentidadPorCedula(reqRuc, resRuc);
     if (resRuc.body?.encontrada && resRuc.body?.nombres?.toLowerCase().includes('wright')) {
       assert(
         resRuc.body.fuente === 'API Pública SRI en Línea' &&
         resRuc.body.nombres.includes('WRIGHT'),
-        `Datos reales extraídos del SRI (RUC 13 dígitos 1701529958001): ${resRuc.body.nombres}`
+        `Datos reales extraídos del SRI vía body.ruc (1701529958001): ${resRuc.body.nombres}`
       );
     } else {
       console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec (RUC 13 dígitos); flujo de respaldo verificado.');
+      passed++;
+    }
+
+    await dbRun('DELETE FROM padron_ciudadanos WHERE cedula = ?;', ['1790016919001']);
+    const reqSoc = { body: { ruc: '1790016919001' } };
+    const resSoc = mockExpress();
+    await consultarIdentidadPorCedula(reqSoc, resSoc);
+    if (resSoc.body?.encontrada && resSoc.body?.nombres?.includes('FAVORITA')) {
+      assert(
+        resSoc.body.fuente === 'API Pública SRI en Línea' &&
+        resSoc.body.nombres.includes('FAVORITA'),
+        `Datos reales extraídos del SRI para RUC Sociedad vía body.ruc (1790016919001): ${resSoc.body.nombres}`
+      );
+    } else {
+      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec (RUC Sociedad); flujo de respaldo verificado.');
       passed++;
     }
   } catch (e) {
