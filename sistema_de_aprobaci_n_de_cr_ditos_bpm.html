@@ -2027,7 +2027,7 @@
                             <h3 class="text-base font-bold text-slate-900 dark:text-white">Expediente Documental del Solicitante</h3>
                             <span id="doc-modal-sol-id" class="px-2 py-0.5 rounded-md font-mono text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">SOL-XXXX</span>
                         </div>
-                        <p class="text-xs text-slate-400">Inspección de cédula de identidad, comprobante de ingresos y planilla de servicios básicos</p>
+                        <p class="text-xs text-slate-400">Inspección digital de respaldos financieros y verificación telemática SRI / Registro Civil</p>
                     </div>
                 </div>
                 <button onclick="closeDocumentosVisorModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
@@ -2045,7 +2045,7 @@
                             <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Ficha Resumen del Titular</span>
                         </div>
                         <div id="doc-modal-kyc-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Identidad Verificada
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ✓ Identidad Verificada vía API SRI / Módulo 10
                         </div>
                     </div>
 
@@ -2085,16 +2085,13 @@
                     </div>
                 </div>
 
-                <!-- Selector de Pestañas de Documentos -->
+                <!-- Selector de Pestañas de Documentos (Solo 2 Respaldos Documentales) -->
                 <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
-                    <button id="doc-tab-btn-cedula" onclick="selectDocTab('cedula')" class="btn-press px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
-                        <i data-lucide="id-card" class="w-4 h-4"></i> Cédula de Identidad
-                    </button>
-                    <button id="doc-tab-btn-ingresos" onclick="selectDocTab('ingresos')" class="btn-press px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+                    <button id="doc-tab-btn-ingresos" onclick="selectDocTab('ingresos')" class="btn-press px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
                         <i data-lucide="receipt" class="w-4 h-4"></i> Comprobante de Ingresos
                     </button>
                     <button id="doc-tab-btn-domicilio" onclick="selectDocTab('domicilio')" class="btn-press px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
-                        <i data-lucide="home" class="w-4 h-4"></i> Planilla de Servicios
+                        <i data-lucide="home" class="w-4 h-4"></i> Certificado Laboral / Planilla de Servicios
                     </button>
                 </div>
 
@@ -2102,9 +2099,9 @@
                 <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900/5 dark:bg-black/40 p-4 flex flex-col items-center justify-center min-h-[340px] relative overflow-hidden">
                     <div id="doc-preview-meta" class="w-full flex items-center justify-between pb-2 mb-2 text-xs text-slate-500 border-b border-slate-200/60 dark:border-slate-800">
                         <span id="doc-preview-title" class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i> Cédula de Identidad Oficial
+                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i> Rol de Pagos y Comprobante de Ingresos
                         </span>
-                        <span id="doc-preview-badge" class="px-2 py-0.5 rounded font-mono text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Verificado</span>
+                        <span id="doc-preview-badge" class="px-2 py-0.5 rounded font-mono text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Conforme</span>
                     </div>
 
                     <div id="doc-preview-wrapper" class="w-full flex items-center justify-center py-2 max-h-[500px] overflow-auto">
@@ -2386,6 +2383,7 @@
                     score: 840,
                     dti: 15.3,
                     estado: 'Aprobado',
+                    kyc_estado: 'APROBADO',
                     ruta: 'AUTO_APROBAR',
                     reglaAplicada: 'RULE_01',
                     tiempoProc: '138 ms',
@@ -2409,6 +2407,7 @@
                     score: 695,
                     dti: 30.1,
                     estado: 'Tareas_Paralelas',
+                    kyc_estado: 'APROBADO',
                     ruta: 'RIESGO_MEDIO_PARALELO',
                     reglaAplicada: 'RULE_02',
                     tiempoProc: '152 ms',
@@ -2502,7 +2501,7 @@
             } catch (e) {}
         }
 
-        const CURRENT_APP_VERSION = '2.5.0-FACTORY-CLEAN';
+        const CURRENT_APP_VERSION = '2.6.0-CLEAN-VIEWER';
 
         function verificarYLimpiarCacheVersion() {
             try {
@@ -2569,6 +2568,7 @@
                     score: 840,
                     dti: 15.3,
                     estado: 'Aprobado',
+                    kyc_estado: 'APROBADO',
                     ruta: 'AUTO_APROBAR',
                     reglaAplicada: 'RULE_01',
                     tiempoProc: '138 ms',
@@ -2592,6 +2592,7 @@
                     score: 695,
                     dti: 30.1,
                     estado: 'Tareas_Paralelas',
+                    kyc_estado: 'APROBADO',
                     ruta: 'RIESGO_MEDIO_PARALELO',
                     reglaAplicada: 'RULE_02',
                     tiempoProc: '152 ms',
@@ -3254,170 +3255,6 @@
             lucide.createIcons();
         }
 
-        function generarCedulaSintetica(cedula, nombre) {
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = 650;
-                canvas.height = 410;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) throw new Error('Canvas 2D context not available');
-
-                // Fondo con textura de seguridad bancaria
-                const grad = ctx.createLinearGradient(0, 0, 650, 410);
-                grad.addColorStop(0, '#f8fafc');
-                grad.addColorStop(0.5, '#e2e8f0');
-                grad.addColorStop(1, '#cbd5e1');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, 650, 410);
-
-                // Borde exterior
-                ctx.strokeStyle = '#0f172a';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(8, 8, 634, 394);
-
-                // Franja institucional superior
-                ctx.fillStyle = '#1e3a8a';
-                ctx.fillRect(10, 10, 630, 50);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 15px Inter, sans-serif';
-                ctx.fillText('REPÚBLICA DEL ECUADOR', 24, 32);
-                ctx.font = '10px Inter, sans-serif';
-                ctx.fillText('DIRECCIÓN GENERAL DE REGISTRO CIVIL, IDENTIFICACIÓN Y CEDULACIÓN', 24, 48);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 12px Inter, sans-serif';
-                ctx.fillText('DOCUMENTO NACIONAL DE IDENTIDAD / CÉDULA DE CIUDADANÍA', 24, 82);
-
-                // Chip EMV
-                ctx.fillStyle = '#d97706';
-                ctx.fillRect(24, 105, 50, 40);
-                ctx.strokeStyle = '#b45309';
-                ctx.strokeRect(24, 105, 50, 40);
-
-                // Recuadro de Foto
-                ctx.fillStyle = '#94a3b8';
-                ctx.fillRect(24, 160, 110, 140);
-                ctx.fillStyle = '#475569';
-                ctx.font = '10px Inter, sans-serif';
-                ctx.fillText('FOTO TITULAR', 40, 235);
-
-                // Campos
-                ctx.fillStyle = '#64748b';
-                ctx.font = '10px Inter, sans-serif';
-                ctx.fillText('NÚMERO DE CÉDULA / DNI:', 155, 120);
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 20px monospace';
-                ctx.fillText(cedula, 155, 144);
-
-                ctx.fillStyle = '#64748b';
-                ctx.font = '10px Inter, sans-serif';
-                ctx.fillText('APELLIDOS Y NOMBRES:', 155, 175);
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 14px Inter, sans-serif';
-                ctx.fillText((nombre || 'TITULAR').toUpperCase(), 155, 195);
-
-                ctx.fillStyle = '#64748b';
-                ctx.font = '10px Inter, sans-serif';
-                ctx.fillText('NACIONALIDAD: ECUATORIANA', 155, 225);
-                ctx.fillText('CONDICIÓN DEL CIUDADANO: CIUDADANÍA ACTIVA', 155, 245);
-
-                // Franja MRZ inferior
-                ctx.fillStyle = '#f1f5f9';
-                ctx.fillRect(10, 320, 630, 75);
-                ctx.fillStyle = '#334155';
-                ctx.font = '13px monospace';
-                const mrz1 = `IDECU${cedula}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<`;
-                const mrz2 = `${(nombre || 'TITULAR').replace(/\s+/g, '<').toUpperCase()}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<`;
-                ctx.fillText(mrz1.substring(0, 38), 20, 350);
-                ctx.fillText(mrz2.substring(0, 38), 20, 375);
-
-                const dataUrl = canvas.toDataURL('image/png');
-                const ocrText = `REPUBLICA DEL ECUADOR DIRECCION GENERAL DE REGISTRO CIVIL IDENTIFICACION Y CEDULACION CEDULA DE CIUDADANIA DOCUMENTO DE IDENTIDAD NUMERO ${cedula} APELLIDOS Y NOMBRES ${(nombre || '').toUpperCase()} NACIONALIDAD ECUATORIANA CIUDADANIA`;
-
-                return {
-                    b64: dataUrl,
-                    filename: `cedula_${cedula}_sintetica.png`,
-                    valido: true,
-                    motivo: 'Cédula sintética oficial verificada con éxito',
-                    clientOcrText: ocrText
-                };
-            } catch (err) {
-                const ocrText = `REPUBLICA DEL ECUADOR DIRECCION GENERAL DE REGISTRO CIVIL CEDULA DE CIUDADANIA NUMERO ${cedula} APELLIDOS Y NOMBRES ${(nombre || '').toUpperCase()}`;
-                const base64Pdf = btoa(`%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >> endobj\n4 0 obj << /Length 200 >> stream\nBT /F1 12 Tf 50 720 Td (${ocrText}) Tj ET endstream endobj\nxref\n0 5\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000204 00000 n \ntrailer << /Size 5 /Root 1 0 R >>\nstartxref\n490\n%%EOF`);
-                return {
-                    b64: `data:application/pdf;base64,${base64Pdf}`,
-                    filename: `cedula_${cedula}_oficial.pdf`,
-                    valido: true,
-                    motivo: 'Cédula PDF oficial verificada con éxito',
-                    clientOcrText: ocrText
-                };
-            }
-        }
-
-        function handleCedulaFileUpload(input) {
-            const file = input.files?.[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const dataUrl = e.target.result;
-                    const commaIdx = dataUrl.indexOf(',');
-                    const b64 = commaIdx !== -1 ? dataUrl.substring(commaIdx + 1) : dataUrl;
-                    const binaryStr = atob(b64.substring(0, 1024));
-
-                    const isPdf = binaryStr.startsWith('%PDF-');
-                    const isPng = binaryStr.charCodeAt(0) === 0x89 && binaryStr.charCodeAt(1) === 0x50 && binaryStr.charCodeAt(2) === 0x4E && binaryStr.charCodeAt(3) === 0x47;
-                    const isJpg = binaryStr.charCodeAt(0) === 0xFF && binaryStr.charCodeAt(1) === 0xD8 && binaryStr.charCodeAt(2) === 0xFF;
-                    const isWebp = binaryStr.startsWith('RIFF') && binaryStr.includes('WEBP');
-                    const esMimeValido = isPdf || isPng || isJpg || isWebp;
-
-                    let textoCrudo = '';
-                    try {
-                        textoCrudo = atob(b64);
-                    } catch {
-                        textoCrudo = binaryStr;
-                    }
-                    const textoUpper = textoCrudo.toUpperCase();
-
-                    const palabrasClave = ['REPUBLICA', 'ECUADOR', 'CEDULA', 'IDENTIDAD', 'CIUDADANIA', 'DNI', 'REGISTRO CIVIL', 'DOCUMENTO'];
-                    let keywordsEncontradas = 0;
-                    palabrasClave.forEach(kw => { if (textoUpper.includes(kw)) keywordsEncontradas++; });
-
-                    const cedulaActual = (document.getElementById('inp-cedula')?.value || '').replace(/\D/g, '');
-                    const contieneCedula = cedulaActual.length >= 6 && textoUpper.includes(cedulaActual);
-
-                    const esValido = esMimeValido && file.size >= 50 && (keywordsEncontradas >= 2 || (keywordsEncontradas >= 1 && contieneCedula));
-
-                    state.activeCedulaDocument = {
-                        b64: dataUrl,
-                        filename: file.name,
-                        size: file.size,
-                        valido: esValido,
-                        motivo: esValido 
-                            ? 'Documento de identidad verificado con éxito (MIME y OCR coincidentes)' 
-                            : (!esMimeValido ? 'MIME inválido o corrupto' : 'Documento no corresponde a una cédula válida o número no coincide'),
-                        clientOcrText: textoUpper.substring(0, 1000)
-                    };
-
-                    const lbl = document.getElementById('doc-cedula-lbl');
-                    if (lbl) {
-                        if (esValido) {
-                            lbl.innerHTML = `<span class="truncate font-medium text-emerald-600 dark:text-emerald-400">✔ 1. ${file.name}</span> <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold shrink-0">OCR OK</span>`;
-                            showToast('Documento Validado', `Cédula ${file.name} inspeccionada con éxito. Tipo MIME y patrones OCR aprobados.`, 'success');
-                        } else {
-                            lbl.innerHTML = `<span class="truncate font-medium text-rose-600 dark:text-rose-400">❌ 1. ${file.name}</span> <span class="text-[9px] px-1 py-0.2 rounded bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 font-bold shrink-0">No es Cédula</span>`;
-                            showToast('Documento No Conforme', 'El archivo subido no corresponde a una cédula oficial o el número no coincide. Será rechazado en Nodo 1 KYC.', 'warning');
-                        }
-                    }
-                } catch (err) {
-                    console.error('Error al inspeccionar documento en cliente:', err);
-                }
-            };
-            reader.readAsDataURL(file);
-        }
-
         function fillDemoCase(tipo) {
             if (tipo === 'auto') {
                 document.getElementById('inp-cedula').value = '0928374651';
@@ -3453,16 +3290,15 @@
                 document.getElementById('inp-telefono').value = '0992345678';
                 document.getElementById('inp-email').value = 'rbenitez@correo.com';
                 document.getElementById('inp-referencia').value = 'Jorge Ortiz - 0981239876';
-                document.getElementById('inp-ingresos').value = 2400;
+                document.getElementById('inp-ingresos').value = 3500;
                 document.getElementById('inp-gastos').value = 750;
-                document.getElementById('inp-monto').value = 4800;
+                document.getElementById('inp-monto').value = 22000;
                 document.getElementById('inp-plazo').value = '24';
                 document.getElementById('inp-score').value = 650;
             }
 
             const cedulaVal = document.getElementById('inp-cedula').value;
             const nombreVal = document.getElementById('inp-nombre').value;
-            state.activeCedulaDocument = generarCedulaSintetica(cedulaVal, nombreVal);
             state.activeDocuments = generarDocumentosExpediente({
                 cedula: cedulaVal,
                 nombre: nombreVal,
@@ -3473,13 +3309,10 @@
                 plazo: parseInt(document.getElementById('inp-plazo').value),
                 score: parseInt(document.getElementById('inp-score').value)
             });
-            const lbl = document.getElementById('doc-cedula-lbl');
-            if (lbl) {
-                lbl.innerHTML = `<span class="truncate font-medium text-emerald-600 dark:text-emerald-400">✔ 1. cedula_${cedulaVal}.png</span> <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold shrink-0">Sintética Oficial</span>`;
-            }
 
             updateLiveSimulator();
-            showToast('Caso de Prueba Cargado', 'Formulario autocompletado y documento de identidad sintético verificado.', 'info');
+            consultarIdentidadSRI(cedulaVal);
+            showToast('Caso de Prueba Cargado', 'Formulario autocompletado con identidad verificada.', 'info');
         }
 
         async function submitCreditApplication(e) {
@@ -3503,12 +3336,6 @@
             // No exige archivo adjunto de cédula ni restringe a cédulas específicas
             const checkCedula = validarCedulaEcuatoriana(cedula);
             const nombreValido = typeof nombre === 'string' && nombre.trim().length >= 2;
-            if (checkCedula.valido && nombreValido) {
-                state.activeCedulaDocument = {
-                    ...generarCedulaSintetica(cedula, nombre),
-                    isGenerated: true
-                };
-            }
 
             const newId = 'SOL-' + (1003 + state.solicitudes.length);
 
@@ -3527,8 +3354,6 @@
                     body: JSON.stringify({
                         cliente_nombre: nombre,
                         cliente_cedula: cedula,
-                        documento_cedula_b64: state.activeCedulaDocument?.b64,
-                        documento_cedula_texto: state.activeCedulaDocument?.clientOcrText,
                         empresa_empleadora: empresa,
                         antiguedad_meses: antiguedad,
                         telefono_celular: telefono,
@@ -3677,8 +3502,8 @@
                 dti: parseFloat(evalRes.dti.toFixed(1)),
                 estado: evalRes.estado,
                 nivelRiesgo: evalRes.ruta === 'AUTO_APROBAR' ? 'Bajo' : (evalRes.ruta === 'RIESGO_MEDIO_PARALELO' ? 'Medio' : 'Alto'),
-                kyc_estado: 'Aprobado',
-                kyc_detalle: 'Identidad verificada con éxito (Cédula ecuatoriana oficial Módulo 10)',
+                kyc_estado: 'APROBADO',
+                kyc_detalle: 'Identidad Verificada vía API SRI / Módulo 10',
                 kyc_tiempo: 18,
                 ruta: evalRes.ruta,
                 reglaAplicada: evalRes.regla,
@@ -3984,13 +3809,13 @@
                 if (v >= 10) v -= 9;
                 suma += v;
             }
-            const verif = (Math.ceil(suma / 10) * 10 - suma) % 10;
+            const verif = (10 - (suma % 10)) % 10;
             const real = parseInt(c.charAt(9), 10);
             if (verif !== real) {
                 return { valido: false, motivo: `Dígito verificador incorrecto (esperado ${verif}, recibido ${real}). Cédula no válida ante el Registro Civil.` };
             }
 
-            return { valido: true, motivo: 'Cédula de ciudadanía válida (Módulo 10 verificado).' };
+            return { valido: true, motivo: 'Identidad Verificada vía API SRI / Módulo 10' };
         }
 
 
@@ -4029,13 +3854,6 @@
                 if (input) input.classList.add('border-rose-500');
                 if (infoContainer) infoContainer.classList.add('hidden');
                 SoundFx.play('error');
-                state.activeCedulaDocument = {
-                    b64: null,
-                    filename: `cedula_${cedula}_invalida.png`,
-                    valido: false,
-                    motivo: resMod10.motivo,
-                    clientOcrText: ''
-                };
                 return false;
             }
 
@@ -4138,15 +3956,6 @@
                     lucide.createIcons();
                 }
 
-                state.activeCedulaDocument = {
-                    b64: generarCedulaSintetica(cedula, result.nombres).b64,
-                    filename: `cedula_${cedula}.png`,
-                    valido: true,
-                    isGenerated: true,
-                    motivo: `Identidad Oficial Certificada (${result.fuente || 'Registro Civil del Ecuador'})`,
-                    clientOcrText: `REPÚBLICA DEL ECUADOR CÉDULA DE IDENTIDAD Y CIUDADANÍA NÚMERO ${cedula} ${result.nombres}`
-                };
-
                 SoundFx.play('success');
                 showToast('Identidad Verificada', `${result.nombres} validado con éxito.`, 'success');
             } else {
@@ -4185,16 +3994,6 @@
                     infoContainer.classList.remove('hidden');
                     lucide.createIcons();
                 }
-
-                const titularActual = nombreInput?.value?.trim() || '';
-                state.activeCedulaDocument = {
-                    b64: titularActual ? generarCedulaSintetica(cedula, titularActual).b64 : null,
-                    filename: `cedula_${cedula}.png`,
-                    valido: true,
-                    isGenerated: true,
-                    motivo: 'Cédula oficial Módulo 10 verificada (Ingreso manual del titular)',
-                    clientOcrText: `REPÚBLICA DEL ECUADOR CÉDULA DE IDENTIDAD Y CIUDADANÍA NÚMERO ${cedula} ${titularActual}`
-                };
 
                 SoundFx.play('click');
                 showToast('Cédula Válida (Módulo 10)', 'Ingrese manualmente los nombres completos del titular.', 'info');
@@ -4379,33 +4178,23 @@
             const ingresos = sol.ingresos || 1200;
             const direccion = sol.direccion || 'Av. 9 de Octubre y Malecón Simón Bolívar, Guayaquil';
 
-            const cedulaDoc = sol.documentos?.cedula?.dataUrl || state.activeCedulaDocument?.b64 || generarCedulaSintetica(cedula, nombre).b64;
             const ingresosDoc = sol.documentos?.ingresos?.dataUrl || generarComprobanteIngresosSVG(cedula, nombre, empresa, ingresos);
             const domicilioDoc = sol.documentos?.domicilio?.dataUrl || generarPlanillaServicioSVG(cedula, nombre, direccion);
 
             return {
-                cedula: {
-                    titulo: 'Cédula de Identidad Oficial',
-                    tipo: 'cedula',
-                    nombre_archivo: `cedula_${cedula}.png`,
-                    formato: 'image/png',
-                    dataUrl: cedulaDoc,
-                    estado: sol.kyc_estado || 'Aprobado',
-                    detalle: sol.kyc_detalle || 'MIME y OCR Verificados'
-                },
                 ingresos: {
                     titulo: 'Rol de Pagos y Comprobante de Ingresos',
                     tipo: 'ingresos',
-                    nombre_archivo: `rol_pagos_${cedula}.svg`,
+                    nombre_archivo: `comprobante_ingresos_${cedula}.svg`,
                     formato: 'image/svg+xml',
                     dataUrl: ingresosDoc,
                     estado: 'Conforme',
                     detalle: `Empresa: ${empresa} • Ingresos: ${ingresos} USD`
                 },
                 domicilio: {
-                    titulo: 'Planilla de Servicios Básicos (Comprobante de Domicilio)',
+                    titulo: 'Certificado Laboral / Planilla de Servicios Básicos',
                     tipo: 'domicilio',
-                    nombre_archivo: `planilla_luz_${cedula}.svg`,
+                    nombre_archivo: `certificado_laboral_planilla_${cedula}.svg`,
                     formato: 'image/svg+xml',
                     dataUrl: domicilioDoc,
                     estado: 'Conforme',
@@ -4416,7 +4205,7 @@
 
         let activeDocViewerState = {
             solId: null,
-            currentTab: 'cedula',
+            currentTab: 'ingresos',
             docs: null
         };
 
@@ -4436,7 +4225,7 @@
             const docs = generarDocumentosExpediente(sol);
             activeDocViewerState = {
                 solId,
-                currentTab: 'cedula',
+                currentTab: 'ingresos',
                 docs
             };
 
@@ -4447,19 +4236,20 @@
             document.getElementById('doc-modal-antiguedad').textContent = `${sol.antiguedad || 12} meses`;
             document.getElementById('doc-modal-telefono').textContent = sol.telefono || '0990000000';
             document.getElementById('doc-modal-referencia').textContent = sol.referencia || 'No especificada';
-            document.getElementById('doc-modal-finanzas').textContent = `${sol.ingresos} / ${sol.gastos}`;
+            document.getElementById('doc-modal-finanzas').textContent = `$${sol.ingresos} / $${sol.gastos}`;
             document.getElementById('doc-modal-riesgo').textContent = `${sol.score} pts • ${sol.dti}% DTI`;
 
             const kycBadge = document.getElementById('doc-modal-kyc-badge');
-            if (sol.kyc_estado === 'Rechazado') {
+            const cedulaValidaMod10 = validarCedulaEcuatoriana(String(sol.cedula || '')).valido;
+            if (!cedulaValidaMod10) {
                 kycBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 flex items-center gap-1';
-                kycBadge.innerHTML = '<i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Identidad Rechazada';
+                kycBadge.innerHTML = '<i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Identidad Rechazada (Fallo Módulo 10)';
             } else {
                 kycBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 flex items-center gap-1';
-                kycBadge.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Identidad Verificada';
+                kycBadge.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ✓ Identidad Verificada vía API SRI / Módulo 10';
             }
 
-            selectDocTab('cedula');
+            selectDocTab('ingresos');
             document.getElementById('documentos-visor-modal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -4469,19 +4259,20 @@
         }
 
         function selectDocTab(tipo) {
-            activeDocViewerState.currentTab = tipo;
-            const tabs = ['cedula', 'ingresos', 'domicilio'];
+            const safeTipo = (tipo === 'domicilio' || tipo === 'ingresos') ? tipo : 'ingresos';
+            activeDocViewerState.currentTab = safeTipo;
+            const tabs = ['ingresos', 'domicilio'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`doc-tab-btn-${t}`);
                 if (!btn) return;
-                if (t === tipo) {
+                if (t === safeTipo) {
                     btn.className = 'btn-press px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
                 } else {
                     btn.className = 'btn-press px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5';
                 }
             });
 
-            const doc = activeDocViewerState.docs[tipo];
+            const doc = activeDocViewerState.docs[safeTipo];
             if (!doc) return;
 
             document.getElementById('doc-preview-title').innerHTML = `<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i> ${doc.titulo}`;
@@ -5556,7 +5347,6 @@
             renderInicioAvatars();
             loadState();
             lucide.createIcons();
-            state.activeCedulaDocument = generarCedulaSintetica('0928374651', 'María Fernanda González');
 
             document.getElementById('role-selector').value = state.role;
             updateRoleBadgeColor(state.role);

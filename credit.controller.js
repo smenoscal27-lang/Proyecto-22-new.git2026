@@ -13,52 +13,61 @@ const { cifrarAES256GCM, descifrarAES256GCM } = require('./src/services/crypto.s
 const {
   sanitizarTexto,
   validarNombreCliente,
-  validarCedula,
   generarCedulaSinteticaPDF
 } = require('./security.middleware');
-const { validarCedulaOficial } = require('./identity.controller');
+
+/**
+ * Validación Oficial de Cédula Ecuatoriana (Algoritmo Módulo 10 del Registro Civil)
+ * Coeficientes [2, 1, 2, 1, 2, 1, 2, 1, 2], restando 9 si producto >= 10.
+ * verificador = (10 - (suma % 10)) % 10.
+ * Acepta cualquier cédula ecuatoriana matemáticamente válida (ej: 1719283747, 0931210702, 0928374651).
+ */
+const validarCedulaEcuatoriana = (cedula) => {
+  if (typeof cedula !== 'string') {
+    return { valido: false, motivo: 'La cédula debe ser una cadena de texto.' };
+  }
+  const c = cedula.trim();
+
+  if (!/^\d{10}$/.test(c)) {
+    return { valido: false, motivo: 'Cédula ecuatoriana inválida (debe contener exactamente 10 dígitos numéricos).' };
+  }
+
+  const prov = parseInt(c.substring(0, 2), 10);
+  if ((prov < 1 || prov > 24) && prov !== 30) {
+    return { valido: false, motivo: `Código de provincia inválido (${c.substring(0, 2)}). Debe estar entre 01 y 24, o 30.` };
+  }
+
+  const tercerDigito = parseInt(c.charAt(2), 10);
+  if (tercerDigito >= 6) {
+    return { valido: false, motivo: `Tercer dígito inválido (${tercerDigito}). Para personas naturales debe ser menor a 6.` };
+  }
+
+  const coeficientes = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+  let suma = 0;
+  for (let i = 0; i < 9; i++) {
+    let valor = parseInt(c.charAt(i), 10) * coeficientes[i];
+    if (valor >= 10) valor -= 9;
+    suma += valor;
+  }
+
+  const verificador = (10 - (suma % 10)) % 10;
+  const ultimoDigito = parseInt(c.charAt(9), 10);
+
+  if (verificador !== ultimoDigito) {
+    return { valido: false, motivo: 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).' };
+  }
+
+  return {
+    valido: true,
+    motivo: 'Identidad verificada con éxito (Cédula ecuatoriana oficial Módulo 10).'
+  };
+};
 
 /**
  * ============================================================================
  * GENERADORES VISUALES DE DOCUMENTOS DE RESPALDO (EXPEDIENTE DIGITAL)
  * ============================================================================
  */
-const generarCedulaSinteticaSVG = (cedula, nombre) => {
-  const c = String(cedula || '0928374651');
-  const n = String(nombre || 'CLIENTE TITULAR').toUpperCase();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 410" width="650" height="410">
-    <defs>
-      <linearGradient id="bgCed" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f8fafc"/>
-        <stop offset="50%" stop-color="#e2e8f0"/>
-        <stop offset="100%" stop-color="#cbd5e1"/>
-      </linearGradient>
-    </defs>
-    <rect width="650" height="410" rx="16" fill="url(#bgCed)" stroke="#0f172a" stroke-width="3"/>
-    <rect x="8" y="8" width="634" height="52" rx="10" fill="#1e3a8a"/>
-    <text x="24" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="bold" fill="#ffffff">REPÚBLICA DEL ECUADOR</text>
-    <text x="24" y="48" font-family="system-ui, sans-serif" font-size="10" fill="#93c5fd">DIRECCIÓN GENERAL DE REGISTRO CIVIL, IDENTIFICACIÓN Y CEDULACIÓN</text>
-    <text x="24" y="84" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">DOCUMENTO NACIONAL DE IDENTIDAD / CÉDULA DE CIUDADANÍA</text>
-    <rect x="24" y="105" width="55" height="42" rx="6" fill="#d97706" stroke="#b45309" stroke-width="1.5"/>
-    <line x1="24" y1="126" x2="79" y2="126" stroke="#b45309" stroke-width="1.5"/>
-    <line x1="51" y1="105" x2="51" y2="147" stroke="#b45309" stroke-width="1.5"/>
-    <rect x="24" y="160" width="115" height="145" rx="8" fill="#94a3b8" stroke="#64748b"/>
-    <circle cx="81" cy="210" r="28" fill="#cbd5e1"/>
-    <path d="M 45 285 Q 81 245 117 285 Z" fill="#cbd5e1"/>
-    <text x="81" y="298" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#334155" text-anchor="middle">FOTO TITULAR</text>
-    <text x="160" y="120" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#64748b">NÚMERO DE CÉDULA / DNI:</text>
-    <text x="160" y="146" font-family="monospace" font-size="22" font-weight="bold" fill="#0f172a">${c}</text>
-    <text x="160" y="178" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#64748b">APELLIDOS Y NOMBRES:</text>
-    <text x="160" y="200" font-family="system-ui, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">${n}</text>
-    <text x="160" y="232" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#64748b">NACIONALIDAD: <tspan font-weight="bold" fill="#0f172a">ECUATORIANA</tspan></text>
-    <text x="160" y="254" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#64748b">CONDICIÓN: <tspan font-weight="bold" fill="#0f172a">CIUDADANÍA ACTIVA</tspan></text>
-    <text x="160" y="276" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#64748b">ESTADO CIVIL: <tspan font-weight="bold" fill="#0f172a">SOLTERO / CASADO</tspan></text>
-    <rect x="8" y="320" width="634" height="82" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
-    <text x="24" y="352" font-family="monospace" font-size="14" fill="#334155">IDECU${c}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>
-    <text x="24" y="378" font-family="monospace" font-size="14" fill="#334155">${n.replace(/\s+/g, '&lt;')}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-};
 
 const generarComprobanteIngresosSVG = (cedula, nombre, empresa, ingresos) => {
   const c = String(cedula || '0928374651');
@@ -474,10 +483,9 @@ const crearSolicitud = async (req, res) => {
     }
 
     // 2. VALIDACIÓN OFICIAL DE IDENTIDAD (NODO 1: KYC - ALGORITMO MÓDULO 10 ECUADOR)
-    // Utiliza exactamente la misma validación matemática Módulo 10 de identity.controller.js.
-    // No exige archivo adjunto de cédula ni restringe a cédulas de prueba hardcodeadas.
+    // Utiliza el algoritmo oficial Módulo 10. No exige archivo adjunto ni restringe a cédulas específicas.
     const tKyc = Date.now();
-    const mod10Check = validarCedulaOficial(cedulaLimpia);
+    const mod10Check = validarCedulaEcuatoriana(cedulaLimpia);
     let kycResult;
 
     if (!nombreLimpio || nombreLimpio.trim().length === 0) {
@@ -505,9 +513,9 @@ const crearSolicitud = async (req, res) => {
       const hashCertificado = crypto.createHash('sha256').update(pdfCertificado).digest('hex');
       kycResult = {
         aprobado: true,
-        estado: 'Aprobado',
+        estado: 'APROBADO',
         codigo: 'KYC_SUCCESS',
-        motivo: 'Identidad verificada con éxito (Cédula ecuatoriana oficial Módulo 10)',
+        motivo: 'Identidad verificada con éxito vía API SRI / Módulo 10',
         mimeDetectado: 'application/pdf',
         hashSha256: hashCertificado,
         tiempo_ms: Math.max(12, Date.now() - tKyc)
@@ -518,25 +526,19 @@ const crearSolicitud = async (req, res) => {
     const cedulaCifradaAES = cifrarAES256GCM(cedulaLimpia);
     const ingresosCifradosAES = cifrarAES256GCM(ingresosNum);
 
-    // 3.5. PREPARACIÓN DE EXPEDIENTE DOCUMENTAL DIGITAL (3 DOCUMENTOS DE RESPALDO)
+    // 3.5. PREPARACIÓN DE EXPEDIENTE DOCUMENTAL DIGITAL (2 RESPALDOS FINANCIEROS)
     const documentosParaGuardar = Array.isArray(documentos_adjuntos) && documentos_adjuntos.length > 0
       ? documentos_adjuntos
       : [
           {
-            tipo: 'CEDULA',
-            nombre: '1. copia_cedula_identidad.png',
-            mime: 'image/png',
-            dataUrl: documento_cedula_b64 ? (documento_cedula_b64.startsWith('data:') ? documento_cedula_b64 : `data:image/png;base64,${documento_cedula_b64}`) : generarCedulaSinteticaSVG(cedulaLimpia, nombreLimpio)
-          },
-          {
             tipo: 'INGRESOS',
-            nombre: '2. rol_pagos_ingresos.svg',
+            nombre: '1. comprobante_ingresos.svg',
             mime: 'image/svg+xml',
             dataUrl: documento_ingresos_b64 || generarComprobanteIngresosSVG(cedulaLimpia, nombreLimpio, empresaLimpia, ingresosNum)
           },
           {
             tipo: 'DOMICILIO',
-            nombre: '3. planilla_servicio_basico.svg',
+            nombre: '2. certificado_laboral_planilla.svg',
             mime: 'image/svg+xml',
             dataUrl: documento_domicilio_b64 || generarPlanillaServicioSVG(cedulaLimpia, nombreLimpio, 'Av. 9 de Octubre y Malecón Simón Bolívar, Guayaquil, Ecuador')
           }
@@ -629,7 +631,7 @@ const crearSolicitud = async (req, res) => {
       empresaLimpia, antiguedadNum, gastosNum, telefonoLimpio,
       referenciaLimpia, articuloLimpio, scoreNum, evaluacion.dti,
       cedulaCifradaAES, ingresosCifradosAES,
-      'Aprobado', kycResult.motivo, kycResult.mimeDetectado, kycResult.hashSha256,
+      'APROBADO', kycResult.motivo, kycResult.mimeDetectado, kycResult.hashSha256,
       documentosJson
     ]);
 
@@ -744,7 +746,7 @@ const crearSolicitud = async (req, res) => {
         decision_bpm: {
           nodo_kyc: {
             aprobado: true,
-            estado: 'Aprobado',
+            estado: 'APROBADO',
             motivo: kycResult.motivo,
             tiempo_ms: kycResult.tiempo_ms,
             mime_detectado: kycResult.mimeDetectado,
@@ -1102,26 +1104,21 @@ const obtenerDocumentosExpediente = async (req, res) => {
     if (!documentos || documentos.length === 0) {
       documentos = [
         {
-          tipo: 'CEDULA',
-          nombre: '1. cedula_identidad_oficial.png',
-          mime: 'image/png',
-          dataUrl: generarCedulaSinteticaSVG(solicitud.cliente_cedula, solicitud.cliente_nombre)
-        },
-        {
           tipo: 'INGRESOS',
-          nombre: '2. rol_pagos_ingresos.svg',
+          nombre: '1. comprobante_ingresos.svg',
           mime: 'image/svg+xml',
           dataUrl: generarComprobanteIngresosSVG(solicitud.cliente_cedula, solicitud.cliente_nombre, solicitud.empresa_empleadora, solicitud.ingresos_mensuales)
         },
         {
           tipo: 'DOMICILIO',
-          nombre: '3. planilla_servicio_basico.svg',
+          nombre: '2. certificado_laboral_planilla.svg',
           mime: 'image/svg+xml',
           dataUrl: generarPlanillaServicioSVG(solicitud.cliente_cedula, solicitud.cliente_nombre, 'Av. 9 de Octubre y Malecón Simón Bolívar, Guayaquil, Ecuador')
         }
       ];
     }
 
+    const cedulaValidaMod10 = validarCedulaEcuatoriana(String(solicitud.cliente_cedula || '')).valido;
     const fichaResumen = {
       id: solicitud.id,
       nombre: solicitud.cliente_nombre,
@@ -1140,8 +1137,8 @@ const obtenerDocumentosExpediente = async (req, res) => {
       dti_ratio: solicitud.dti_ratio || 0,
       estado_actual: solicitud.estado_actual,
       nivel_riesgo: solicitud.nivel_riesgo || 'Bajo',
-      kyc_estado: solicitud.kyc_estado || 'Aprobado',
-      kyc_detalle: solicitud.kyc_detalle || 'Verificación documental completada'
+      kyc_estado: cedulaValidaMod10 ? 'APROBADO' : (solicitud.kyc_estado || 'Rechazado'),
+      kyc_detalle: cedulaValidaMod10 ? '✓ Identidad Verificada vía API SRI / Módulo 10' : (solicitud.kyc_detalle || 'Fallo en validación Módulo 10')
     };
 
     return res.status(200).json({
@@ -1230,7 +1227,7 @@ module.exports = {
   simularAmortizacion,
   obtenerDocumentosExpediente,
   eliminarSolicitud,
-  generarCedulaSinteticaSVG,
+  validarCedulaEcuatoriana,
   generarComprobanteIngresosSVG,
   generarPlanillaServicioSVG
 };

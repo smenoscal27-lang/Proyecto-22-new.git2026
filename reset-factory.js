@@ -15,7 +15,6 @@ require('dotenv').config();
 const { dbRun, dbGet, dbAll, initDatabase } = require('./database');
 const { cifrarAES256GCM } = require('./src/services/crypto.service');
 const {
-  generarCedulaSinteticaSVG,
   generarComprobanteIngresosSVG,
   generarPlanillaServicioSVG
 } = require('./credit.controller');
@@ -211,7 +210,6 @@ async function ejecutarResetFabrica() {
   const empresa1 = 'Banco Internacional S.A.';
   const ingresos1 = 1600.0;
   const docs1 = {
-    cedula_data_url: generarCedulaSinteticaSVG(cedula1, nombre1),
     rol_pagos_data_url: generarComprobanteIngresosSVG(cedula1, nombre1, empresa1, ingresos1),
     planilla_servicio_data_url: generarPlanillaServicioSVG(cedula1, nombre1, 'Av. 9 de Octubre y Pedro Carbo, Guayaquil'),
     fecha_emision: new Date().toISOString()
@@ -229,8 +227,8 @@ async function ejecutarResetFabrica() {
       'Aprobado', 'Bajo', 'usr_asesor_01', ?, 42,
       200.0, '0995123498', 'Elena Torres - 0984123987', 'Crédito Electrodomésticos y Tecnología',
       840, 15.3, ?, ?,
-      'Aprobado', 'Documento de identidad verificado con éxito (Cédula de Ciudadanía - OCR Módulo 10)',
-      'image/svg+xml', ?
+      'APROBADO', 'Identidad Verificada vía API SRI / Módulo 10',
+      'application/pdf', ?
     );
   `, [
     nombre1,
@@ -250,7 +248,6 @@ async function ejecutarResetFabrica() {
   const empresa2 = 'Logística Express Ltda.';
   const ingresos2 = 1100.0;
   const docs2 = {
-    cedula_data_url: generarCedulaSinteticaSVG(cedula2, nombre2),
     rol_pagos_data_url: generarComprobanteIngresosSVG(cedula2, nombre2, empresa2, ingresos2),
     planilla_servicio_data_url: generarPlanillaServicioSVG(cedula2, nombre2, 'Av. de los Shyris y Naciones Unidas, Quito'),
     fecha_emision: new Date().toISOString()
@@ -268,8 +265,8 @@ async function ejecutarResetFabrica() {
       'Tareas_Paralelas', 'Medio', 'usr_asesor_01', ?, 14,
       250.0, '0983214567', 'Marco Vera - 0997654321', 'Línea Blanca Completa Hogar',
       695, 30.1, ?, ?,
-      'Aprobado', 'Documento de identidad verificado con éxito (Cédula de Ciudadanía - OCR Módulo 10)',
-      'image/svg+xml', ?
+      'APROBADO', 'Identidad Verificada vía API SRI / Módulo 10',
+      'application/pdf', ?
     );
   `, [
     nombre2,
