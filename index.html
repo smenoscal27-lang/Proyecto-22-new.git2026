@@ -3499,17 +3499,16 @@
             const plazo = parseInt(document.getElementById('inp-plazo').value);
             const score = parseInt(document.getElementById('inp-score').value);
 
-            // Validación Estricta de Identidad en Paso 1 (Cédula y Documento de Respaldo)
+            // Paso 1: Validación Oficial de Identidad / KYC (Módulo 10 + Nombres Completos)
+            // No exige archivo adjunto de cédula ni restringe a cédulas específicas
             const checkCedula = validarCedulaEcuatoriana(cedula);
-            if ((!state.activeCedulaDocument || state.activeCedulaDocument.isGenerated) && checkCedula.valido && nombre) {
+            const nombreValido = typeof nombre === 'string' && nombre.trim().length >= 2;
+            if (checkCedula.valido && nombreValido) {
                 state.activeCedulaDocument = {
                     ...generarCedulaSintetica(cedula, nombre),
                     isGenerated: true
                 };
             }
-
-            const isDocInvalido = state.activeCedulaDocument ? state.activeCedulaDocument.valido === false : false;
-            const docNoCoincide = state.activeCedulaDocument && state.activeCedulaDocument.clientOcrText && !state.activeCedulaDocument.clientOcrText.includes(cedula.replace(/\D/g, ''));
 
             const newId = 'SOL-' + (1003 + state.solicitudes.length);
 
@@ -3546,21 +3545,32 @@
                 backendRes = await apiResponse.json().catch(() => null);
             } catch (apiErr) {}
 
-            // Detección Estricta e Inmediata de Falla en Paso 1 (Validación de Identidad / KYC)
-            const kycFallo = !checkCedula.valido || 
-                             isDocInvalido || 
-                             docNoCoincide ||
-                             (backendRes?.nodo_kyc && !backendRes.nodo_kyc.aprobado) || 
-                             (backendRes && backendRes.exito === false) ||
-                             (apiResponse && !apiResponse.ok);
+            // Si el backend respondió con un error de validación de otro campo (no KYC) o límite de tasa / página estática
+            const esRechazoKycBackend = (backendRes?.nodo_kyc && backendRes.nodo_kyc.aprobado === false) ||
+                                        backendRes?.codigo_seguridad === 'FAIL_FAST_NODO_1_KYC';
+
+            if (apiResponse && !apiResponse.ok && !esRechazoKycBackend) {
+                if (apiResponse.status === 400 && backendRes && backendRes.exito === false) {
+                    const errMsg = backendRes.errores?.[0]?.mensaje || backendRes.error || 'Verifique los datos financieros del formulario.';
+                    SoundFx.play('error');
+                    showToast('Validación de Formulario', errMsg, 'warning');
+                    return;
+                }
+                // Si es 404/405 (GitHub Pages estático) o 429 (Rate Limit), continuar en modo evaluación local
+                backendOk = false;
+                backendRes = null;
+            }
+
+            // Detección Estricta de Falla en Paso 1 (Solo si cédula no cumple Módulo 10 o nombre vacío)
+            const kycFallo = !checkCedula.valido || !nombreValido || esRechazoKycBackend;
 
             if (kycFallo) {
                 const elapsedMs = Math.round(performance.now() - t0) + 18;
-                const motivoRechazo = !checkCedula.valido 
-                    ? checkCedula.motivo 
-                    : (docNoCoincide 
-                        ? 'El número de cédula digitado no coincide con el archivo inspeccionado.' 
-                        : (backendRes?.nodo_kyc?.motivo || backendRes?.error || state.activeCedulaDocument?.motivo || 'Documento no corresponde a una cédula oficial o número falso.'));
+                const motivoRechazo = !checkCedula.valido
+                    ? checkCedula.motivo
+                    : (!nombreValido
+                        ? 'El campo de nombres completos del titular es obligatorio.'
+                        : (backendRes?.nodo_kyc?.motivo || backendRes?.error || 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).'));
 
                 const nuevaSol = {
                     id: newId,
@@ -3622,6 +3632,19 @@
                 return;
             }
 
+            const evalRes = evaluateBusinessRules(monto, ingresos, gastos, score, plazo);
+            if (backendOk && backendRes?.data?.decision_bpm) {
+                const dec = backendRes.data.decision_bpm;
+                if (dec.estado_asignado === 'Aprobado') evalRes.ruta = 'AUTO_APROBAR';
+                else if (dec.estado_asignado === 'Tareas_Paralelas') evalRes.ruta = 'RIESGO_MEDIO_PARALELO';
+                else if (dec.estado_asignado === 'Revision_Riesgo') evalRes.ruta = 'ESCALAR_GERENCIA';
+                evalRes.estado = dec.estado_asignado || evalRes.estado;
+                evalRes.regla = dec.regla_aplicada || evalRes.regla;
+                if (typeof dec.dti_calculado === 'number') evalRes.dti = dec.dti_calculado;
+                if (typeof dec.cuota_estimada === 'number') evalRes.cuota = dec.cuota_estimada;
+            }
+            const solCode = (backendOk && backendRes?.data?.solicitud?.id) ? `SOL-${backendRes.data.solicitud.id}` : newId;
+
             let tareas = [];
             if (evalRes.ruta === 'RIESGO_MEDIO_PARALELO') {
                 tareas = [
@@ -3637,7 +3660,7 @@
             const elapsedMs = Math.round(performance.now() - t0) + 120;
 
             const nuevaSol = {
-                id: newId,
+                id: solCode,
                 cedula,
                 nombre,
                 empresa,
@@ -3655,13 +3678,14 @@
                 estado: evalRes.estado,
                 nivelRiesgo: evalRes.ruta === 'AUTO_APROBAR' ? 'Bajo' : (evalRes.ruta === 'RIESGO_MEDIO_PARALELO' ? 'Medio' : 'Alto'),
                 kyc_estado: 'Aprobado',
-                kyc_detalle: 'Documento de identidad verificado con éxito (MIME real y OCR coincidentes)',
+                kyc_detalle: 'Identidad verificada con éxito (Cédula ecuatoriana oficial Módulo 10)',
                 kyc_tiempo: 18,
                 ruta: evalRes.ruta,
                 reglaAplicada: evalRes.regla,
                 tiempoProc: `${elapsedMs} ms`,
                 createdAt: Date.now(),
-                tareas
+                tareas,
+                documentos: state.activeDocuments || generarDocumentosExpediente({ cedula, nombre, empresa, ingresos, gastos, monto, plazo, score })
             };
 
             state.solicitudes.unshift(nuevaSol);
@@ -3669,8 +3693,8 @@
             appendAuditLog(
                 `ASESOR (${state.role})`,
                 'SOLICITUD_ORIGINADA_AES256',
-                newId,
-                `Cédula ${formatAES256GCM(cedula)} cifrada. Nodo KYC verificado (18 ms). Regla aplicada: ${evalRes.regla}.`,
+                solCode,
+                `Cédula ${formatAES256GCM(cedula)} cifrada. Paso 1 KYC verificado (Módulo 10 oficial). Regla aplicada: ${evalRes.regla}.`,
                 `NUEVA -> ${evalRes.estado}`,
                 elapsedMs
             );
@@ -3686,32 +3710,32 @@
             if (evalRes.ruta === 'AUTO_APROBAR') {
                 card.classList.add('border-emerald-500');
                 title.className = 'text-base font-bold text-emerald-700 dark:text-emerald-400 mb-1';
-                title.textContent = `¡${newId} Auto-Aprobado al Instante!`;
+                title.textContent = `¡${solCode} Auto-Aprobado al Instante!`;
                 desc.textContent = `Cumple regla de bajo riesgo (Score ${score}, DTI ${evalRes.dti.toFixed(1)}%). Notificación Email y SMS enviada a ${email} / ${telefono}.`;
                 certBtn.classList.remove('hidden');
-                certBtn.onclick = () => openCertificadoModal(newId);
+                certBtn.onclick = () => openCertificadoModal(solCode);
 
-                emitNotification(newId, 'EMAIL / SMS', `${email} | ${telefono}`, `¡Crédito ${newId} Aprobado!`, `Estimado/a ${nombre}, su crédito por $${monto} fue aprobado automáticamente.`);
+                emitNotification(solCode, 'EMAIL / SMS', `${email} | ${telefono}`, `¡Crédito ${solCode} Aprobado!`, `Estimado/a ${nombre}, su crédito por $${monto} fue aprobado automáticamente.`);
                 SoundFx.play('success');
-                showToast('Auto-Aprobación Inmediata', `Solicitud ${newId} aprobada en ${elapsedMs} ms.`, 'success');
+                showToast('Auto-Aprobación Inmediata', `Solicitud ${solCode} aprobada en ${elapsedMs} ms.`, 'success');
             } else if (evalRes.ruta === 'RIESGO_MEDIO_PARALELO') {
                 card.classList.add('border-amber-500');
                 title.className = 'text-base font-bold text-amber-700 dark:text-amber-400 mb-1';
-                title.textContent = `${newId} Enrutado a Tareas Paralelas`;
+                title.textContent = `${solCode} Enrutado a Tareas Paralelas`;
                 desc.textContent = `Riesgo medio detectado. Se despacharon 2 verificaciones simultáneas (Fork-Join): Domicilio y Referencias.`;
                 certBtn.classList.add('hidden');
-                emitNotification(newId, 'EMAIL / SMS', `${email} | ${telefono}`, `Solicitud ${newId} en Verificación`, `Estimado/a ${nombre}, sus verificaciones de domicilio y referencias están en curso.`);
+                emitNotification(solCode, 'EMAIL / SMS', `${email} | ${telefono}`, `Solicitud ${solCode} en Verificación`, `Estimado/a ${nombre}, sus verificaciones de domicilio y referencias están en curso.`);
                 SoundFx.play('warning');
-                showToast('Flujo Fork-Join Activado', `2 tareas paralelas creadas para ${newId}.`, 'warning');
+                showToast('Flujo Fork-Join Activado', `2 tareas paralelas creadas para ${solCode}.`, 'warning');
             } else {
                 card.classList.add('border-rose-500');
                 title.className = 'text-base font-bold text-rose-700 dark:text-rose-400 mb-1';
-                title.textContent = `${newId} Escalado a Gerencia de Riesgos`;
+                title.textContent = `${solCode} Escalado a Gerencia de Riesgos`;
                 desc.textContent = `Monto elevado o perfil atípico. Derivado a la bandeja del Gerente de Riesgos para resolución colegiada.`;
                 certBtn.classList.add('hidden');
-                emitNotification(newId, 'EMAIL / SMS', `${email} | ${telefono}`, `Solicitud ${newId} en Revisión`, `Estimado/a ${nombre}, su solicitud fue derivada a Gerencia.`);
+                emitNotification(solCode, 'EMAIL / SMS', `${email} | ${telefono}`, `Solicitud ${solCode} en Revisión`, `Estimado/a ${nombre}, su solicitud fue derivada a Gerencia.`);
                 SoundFx.play('warning');
-                showToast('Escalado a Gerencia', `Dictamen colegiado requerido para ${newId}.`, 'danger');
+                showToast('Escalado a Gerencia', `Dictamen colegiado requerido para ${solCode}.`, 'danger');
             }
 
             saveState();

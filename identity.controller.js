@@ -247,6 +247,69 @@ async function buscarEnPadronInstitucional(cedula) {
 }
 
 /**
+ * Validador Matemático Oficial de Cédula Ecuatoriana (Algoritmo Módulo 10)
+ * @param {string} cedula - Cadena con el número de cédula
+ * @returns {{ valido: boolean, codigo?: string, motivo: string }}
+ */
+function validarCedulaOficial(cedula) {
+  if (typeof cedula !== 'string') {
+    return {
+      valido: false,
+      codigo: 'SEC_INVALID_TYPE',
+      motivo: 'Cédula ecuatoriana inválida (formato incorrecto).'
+    };
+  }
+  const c = cedula.trim();
+
+  if (!c || !/^\d{10}$/.test(c)) {
+    return {
+      valido: false,
+      codigo: 'SEC_INVALID_LENGTH',
+      motivo: 'Cédula ecuatoriana inválida (debe contener exactamente 10 dígitos numéricos).'
+    };
+  }
+
+  const prov = parseInt(c.substring(0, 2), 10);
+  if ((prov < 1 || prov > 24) && prov !== 30) {
+    return {
+      valido: false,
+      codigo: 'SEC_INVALID_PROVINCE',
+      motivo: 'Cédula ecuatoriana inválida (código de provincia fuera de rango 01-24 o 30).'
+    };
+  }
+
+  const tercerDigito = parseInt(c.charAt(2), 10);
+  if (tercerDigito >= 6) {
+    return {
+      valido: false,
+      codigo: 'SEC_INVALID_THIRD_DIGIT',
+      motivo: 'Cédula ecuatoriana inválida (tercer dígito debe ser menor a 6).'
+    };
+  }
+
+  const coeficientes = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+  let suma = 0;
+  for (let i = 0; i < 9; i++) {
+    let valor = parseInt(c.charAt(i), 10) * coeficientes[i];
+    if (valor >= 10) valor -= 9;
+    suma += valor;
+  }
+  const digitoVerificador = (Math.ceil(suma / 10) * 10 - suma) % 10;
+  if (digitoVerificador !== parseInt(c.charAt(9), 10)) {
+    return {
+      valido: false,
+      codigo: 'SEC_INVALID_MODULO10',
+      motivo: 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).'
+    };
+  }
+
+  return {
+    valido: true,
+    motivo: 'Cédula ecuatoriana verificada con éxito (Algoritmo Oficial Módulo 10).'
+  };
+}
+
+/**
  * Controlador de Consulta de Identidad
  * Endpoint: GET /api/v1/identidad/:cedula
  */
@@ -258,25 +321,15 @@ const consultarIdentidadPorCedula = async (req, res) => {
   // --------------------------------------------------------------------------
   // PASO 1: Validación Matemática Oficial de Cédula Ecuatoriana (Módulo 10)
   // --------------------------------------------------------------------------
-  if (!rawCedula || !/^\d{10}$/.test(rawCedula)) {
+  const mod10 = validarCedulaOficial(rawCedula);
+  if (!mod10.valido) {
     return res.status(400).json({
       exito: false,
       valida: false,
       valido: false,
       encontrada: false,
-      codigo: 'SEC_INVALID_LENGTH',
-      error: 'Cédula ecuatoriana inválida (debe contener exactamente 10 dígitos numéricos).'
-    });
-  }
-
-  if (!validarCedula(rawCedula)) {
-    return res.status(400).json({
-      exito: false,
-      valida: false,
-      valido: false,
-      encontrada: false,
-      codigo: 'SEC_INVALID_MODULO10',
-      error: 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).'
+      codigo: mod10.codigo,
+      error: mod10.motivo
     });
   }
 
@@ -382,6 +435,7 @@ module.exports = {
   syncPadronCiudadanos,
   buscarEnPadronInstitucional,
   validarCedula,
+  validarCedulaOficial,
   PADRON_INSTITUCIONAL,
   PADRON_REGISTRO_CIVIL: PADRON_INSTITUCIONAL,
   CASOS_DEMO: PADRON_INSTITUCIONAL,

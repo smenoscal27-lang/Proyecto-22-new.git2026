@@ -733,11 +733,10 @@ const prevenirContaminacionParametros = (req, res, next) => {
  */
 const reglasCrearSolicitud = [
   body('cliente_nombre')
+    .optional({ values: 'falsy' })
     .trim()
-    .notEmpty().withMessage('El nombre completo del cliente es un campo obligatorio.')
-    .bail()
     .custom((val, { req }) => {
-      if (!validarNombreCliente(val)) {
+      if (val && !validarNombreCliente(val)) {
         const ip = req.ip || req.connection?.remoteAddress || '127.0.0.1';
         registrarFalloSeguridadIP(ip, `XSS_INYECCION_NOMBRE_${val.substring(0, 30)}`);
         registrarEventoSeguridad('XSS_ATTACK_ATTEMPT', req, { payload: val }, 'CRITICAL');
@@ -751,11 +750,12 @@ const reglasCrearSolicitud = [
     .notEmpty().withMessage('La cédula o documento de identidad es un campo obligatorio.')
     .bail()
     .custom((val, { req }) => {
-      if (!validarCedula(val)) {
+      const patronesPeligrosos = /('|--|;|\/\*|\*\/|=|union|select|insert|delete|drop|<|>)/i;
+      if (patronesPeligrosos.test(val) || !/^[a-zA-Z0-9]*$/.test(val)) {
         const ip = req.ip || req.connection?.remoteAddress || '127.0.0.1';
         registrarFalloSeguridadIP(ip, `SQLI_INYECCION_CEDULA_${val.substring(0, 30)}`);
         registrarEventoSeguridad('SQLI_ATTACK_ATTEMPT', req, { payload: val }, 'CRITICAL');
-        throw new Error('La cédula o documento de identidad contiene caracteres inválidos. Debe contener entre 6 y 15 caracteres alfanuméricos sin espacios ni símbolos.');
+        throw new Error('La cédula o documento de identidad contiene caracteres inválidos o potencialmente peligrosos.');
       }
       return true;
     }),

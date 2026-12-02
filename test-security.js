@@ -269,19 +269,16 @@ async function ejecutarPruebasSeguridad() {
     }
 
     // ------------------------------------------------------------------------
-    // PRUEBA 9: Inspección Real Anti-Fraude en Nodo 1 (KYC & Identidad)
+    // PRUEBA 9: Validación Oficial Módulo 10 en Nodo 1 (KYC & Identidad)
     // ------------------------------------------------------------------------
-    console.log('[TEST 9] Detección y rechazo Fail-Fast de archivo no válido en Nodo 1 KYC:');
-    const fakeDoc = Buffer.from('FAKE_UNRECOGNIZED_IMAGE_OR_MEME_CONTENT').toString('base64');
+    console.log('[TEST 9] Detección y rechazo Fail-Fast de cédula inválida (Módulo 10) en Nodo 1 KYC:');
     const reqKycFake = {
       body: {
         cliente_nombre: 'Mariana Peralta',
-        cliente_cedula: '0928374651',
+        cliente_cedula: '0928374650', // Cédula matemáticamente inválida (falla Módulo 10)
         ingresos_mensuales: 2200,
         monto_solicitado: 3000,
-        plazo_meses: 12,
-        documento_cedula_b64: fakeDoc,
-        documento_cedula_texto: 'MEME_RANDOM_TEXT_NO_ID'
+        plazo_meses: 12
       },
       headers: { 'x-user-id': 'asesor_01', 'x-user-role': 'ASESOR' }
     };
@@ -293,10 +290,10 @@ async function ejecutarPruebasSeguridad() {
     console.log(` -> Nodo KYC Aprobado: ${resKycFake.body?.nodo_kyc?.aprobado}`);
     console.log(` -> Motivo de Rechazo: ${resKycFake.body?.nodo_kyc?.motivo}`);
 
-    if (resKycFake.statusCode === 400 && resKycFake.body?.nodo_kyc?.aprobado === false) {
-      console.log(' -> [ÉXITO] Documento fraudulento/inválido rechazado inmediatamente en Nodo 1 KYC.\n');
+    if (resKycFake.statusCode === 400 && resKycFake.body?.codigo_seguridad === 'FAIL_FAST_NODO_1_KYC' && resKycFake.body?.nodo_kyc?.aprobado === false) {
+      console.log(' -> [ÉXITO] Cédula inválida rechazada inmediatamente en Nodo 1 KYC.\n');
     } else {
-      throw new Error('FALLO DE SEGURIDAD: El documento falso no fue rechazado en el Nodo 1 KYC.');
+      throw new Error('FALLO DE SEGURIDAD: La cédula inválida no fue rechazada en el Nodo 1 KYC.');
     }
 
     console.log('================================================================');

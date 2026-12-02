@@ -130,20 +130,16 @@ async function ejecutarPruebas() {
     });
 
     // ------------------------------------------------------------------------
-    // CASO 6: Validación Real de Documento en Nodo 1 (KYC & Identidad)
+    // CASO 6: Validación Oficial en Nodo 1 (KYC & Identidad - Módulo 10)
     // ------------------------------------------------------------------------
-    console.log('\n[TEST 6] Probando rechazo Fail-Fast en Nodo 1 KYC con archivo falso/meme...');
-    // 6a. Archivo con Magic Bytes inválidos o texto aleatorio que no es cédula
-    const fakeDocB64 = Buffer.from('RIFF....WEBPVP8X....RANDOM_IMAGE_LANDSCAPE_MEME_WITHOUT_ID_DATA').toString('base64');
+    console.log('\n[TEST 6] Probando rechazo Fail-Fast en Nodo 1 KYC con cédula inválida (fallo Módulo 10)...');
     const req6 = {
       body: {
         cliente_nombre: 'Mariana Peralta',
-        cliente_cedula: '0928374651',
+        cliente_cedula: '0928374650', // Dígito verificador incorrecto (esperado 1)
         ingresos_mensuales: 2500,
         monto_solicitado: 3500,
-        plazo_meses: 12,
-        documento_cedula_b64: fakeDocB64,
-        documento_cedula_texto: 'FOTO DE UN PAISAJE DE MONTAÑAS'
+        plazo_meses: 12
       },
       headers: { 'x-user-id': 'CANAL_DIGITAL' }
     };
@@ -155,8 +151,8 @@ async function ejecutarPruebas() {
     console.log(` -> Nodo KYC Aprobado: ${res6.body?.nodo_kyc?.aprobado}`);
     console.log(` -> Motivo Rechazo: ${res6.body?.nodo_kyc?.motivo}`);
 
-    if (res6.statusCode !== 400 || res6.body?.nodo_kyc?.aprobado !== false) {
-      throw new Error(`Fallo en Test 6: Se esperaba rechazo HTTP 400 en Nodo 1 KYC pero se obtuvo ${res6.statusCode}`);
+    if (res6.statusCode !== 400 || res6.body?.codigo_seguridad !== 'FAIL_FAST_NODO_1_KYC' || res6.body?.nodo_kyc?.aprobado !== false) {
+      throw new Error(`Fallo en Test 6: Se esperaba rechazo HTTP 400 FAIL_FAST_NODO_1_KYC en Nodo 1 KYC pero se obtuvo ${res6.statusCode}`);
     }
 
     const solRechazadaId = res6.body?.data?.solicitud_id;
@@ -164,20 +160,18 @@ async function ejecutarPruebas() {
     if (!solRechazadaBD || solRechazadaBD.estado_actual !== 'Rechazado' || solRechazadaBD.kyc_estado !== 'Rechazado') {
       throw new Error('Fallo en Test 6: La solicitud rechazada no fue persistida correctamente en SQLite.');
     }
-    console.log(' -> [ÉXITO] Solicitud rechazada correctamente persistida en SQLite con Fail-Fast en KYC.');
+    console.log(' -> [ÉXITO] Cédula inválida rechazada correctamente en SQLite con Fail-Fast en KYC.');
 
-    // 6b. Documento sintético oficial válido con datos correctos
-    console.log('\n[TEST 6b] Probando documento sintético oficial válido (Registro Civil Ecuador)...');
-    const { generarCedulaSinteticaPDF } = require('./security.middleware');
-    const validPdfBuffer = generarCedulaSinteticaPDF('0928374651', 'Mariana Peralta');
+    // 6b. Cédula ecuatoriana válida (0931210702) SIN archivo adjunto de cédula -> debe avanzar por los 4 pasos
+    console.log('\n[TEST 6b] Probando cédula 0931210702 (sin archivo adjunto) -> avance normal por los 4 pasos...');
     const req6b = {
       body: {
-        cliente_nombre: 'Mariana Peralta',
-        cliente_cedula: '0928374651',
+        cliente_nombre: 'Sebastián Guillermo Menoscal Alvarado',
+        cliente_cedula: '0931210702',
         ingresos_mensuales: 2500,
         monto_solicitado: 3500,
         plazo_meses: 12,
-        documento_cedula_b64: validPdfBuffer.toString('base64')
+        score_crediticio: 810
       },
       headers: { 'x-user-id': 'CANAL_DIGITAL' }
     };
@@ -186,10 +180,30 @@ async function ejecutarPruebas() {
 
     console.log(` -> HTTP Code: ${res6b.statusCode}`);
     console.log(` -> Nodo KYC Aprobado: ${res6b.body?.data?.decision_bpm?.nodo_kyc?.aprobado}`);
+    console.log(` -> Estado Final BPM: ${res6b.body?.data?.solicitud?.estado_actual}`);
     if (res6b.statusCode !== 201 || res6b.body?.data?.decision_bpm?.nodo_kyc?.aprobado !== true) {
-      throw new Error('Fallo en Test 6b: Se esperaba aprobación en Nodo 1 KYC con documento oficial válido.');
+      throw new Error('Fallo en Test 6b: Se esperaba aprobación en Nodo 1 KYC y avance normal para 0931210702.');
     }
-    console.log(' -> [ÉXITO] Documento oficial verificado con éxito y flujo BPM continuado normalmente.');
+    console.log(' -> [ÉXITO] Cédula válida (0931210702) aprobada en Nodo 1 KYC y evaluada en los 4 pasos.');
+
+    // 6c. Nombre vacío -> debe disparar FAIL_FAST_NODO_1_KYC
+    console.log('\n[TEST 6c] Probando rechazo Fail-Fast en Nodo 1 KYC con nombre vacío...');
+    const req6c = {
+      body: {
+        cliente_nombre: '   ',
+        cliente_cedula: '0931210702',
+        ingresos_mensuales: 2500,
+        monto_solicitado: 3500,
+        plazo_meses: 12
+      },
+      headers: { 'x-user-id': 'CANAL_DIGITAL' }
+    };
+    const res6c = crearMockRes();
+    await crearSolicitud(req6c, res6c);
+    if (res6c.statusCode !== 400 || res6c.body?.codigo_seguridad !== 'FAIL_FAST_NODO_1_KYC') {
+      throw new Error(`Fallo en Test 6c: Se esperaba rechazo FAIL_FAST_NODO_1_KYC ante nombre vacío, obtenido ${res6c.statusCode}`);
+    }
+    console.log(' -> [ÉXITO] Nombre vacío bloqueado correctamente en Nodo 1 KYC.');
 
     console.log('\n============================================================');
     console.log('✅ TODAS LAS PRUEBAS DE CONTROLADOR Y BPM PASARON CON ÉXITO');
