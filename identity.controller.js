@@ -124,30 +124,44 @@ function formatearNombre(str) {
 }
 
 /**
- * Consulta el endpoint de catastro RUC del SRI en Línea
+ * Consulta el endpoint de catastro RUC del SRI en Línea usando la variable numeroRuc
+ * (10 dígitos + "001" para cédula, o 13 dígitos directos para RUC)
  */
-async function consultarCatastroRucSRI(cedula, headers) {
-  const ruc = `${cedula}001`;
-  const urlCatastro = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?&ruc=${ruc}`;
-  const res = await fetch(urlCatastro, {
+async function consultarCatastroRucSRI(identificacion, headers) {
+  const idClean = String(identificacion || '').trim();
+  const numeroRuc = idClean.length === 10 ? `${idClean}001` : idClean;
+  const sriUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?numeroRuc=${numeroRuc}`;
+
+  let res = await fetch(sriUrl, {
     method: 'GET',
     headers,
     signal: AbortSignal.timeout(5000)
   });
 
+  // Fallback si el servidor JAX-RS del SRI requiere el alias de query parameter `ruc`
+  if (res.status === 400) {
+    const sriFallbackUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?&ruc=${numeroRuc}`;
+    res = await fetch(sriFallbackUrl, {
+      method: 'GET',
+      headers,
+      signal: AbortSignal.timeout(5000)
+    });
+  }
+
   if (res.status !== 200) return null;
   const data = await res.json();
-  if (Array.isArray(data) && data.length > 0 && (data[0].razonSocial || data[0].nombreComercial)) {
+  if (Array.isArray(data) && data.length > 0 && data[0].razonSocial) {
     const item = data[0];
-    const razonSocial = item.razonSocial || item.nombreComercial || '';
+    const razonSocial = String(item.razonSocial).trim();
     return {
       encontradaEnSri: true,
-      nombres: formatearNombre(razonSocial),
+      numeroRuc,
+      nombres: razonSocial,
       razonSocial,
-      estado: item.estadoContribuyenteRuc || 'ACTIVO',
+      estado: item.estadoContribuyenteRuc || 'ACTIVO - SRI',
       actividad: item.actividadEconomicaPrincipal || '',
       tipoContribuyente: item.tipoContribuyente || 'PERSONA NATURAL',
-      fuente: 'API Real SRI en Línea (srienlinea.sri.gob.ec)'
+      fuente: 'API Pública SRI en Línea'
     };
   }
   return null;
@@ -156,8 +170,9 @@ async function consultarCatastroRucSRI(cedula, headers) {
 /**
  * Consulta el endpoint público del SRI de persona natural por número de identificación
  */
-async function consultarPersonaNaturalSRI(cedula, headers) {
-  const urlRegistro = `https://srienlinea.sri.gob.ec/sri-registro-civil-servicio-internet/rest/DatosRegistroCivil/obtenerDatosPorNumeroIdentificacion?numeroIdentificacion=${cedula}`;
+async function consultarPersonaNaturalSRI(identificacion, headers) {
+  const cedula10 = String(identificacion || '').trim().substring(0, 10);
+  const urlRegistro = `https://srienlinea.sri.gob.ec/sri-registro-civil-servicio-internet/rest/DatosRegistroCivil/obtenerDatosPorNumeroIdentificacion?numeroIdentificacion=${cedula10}`;
   const res = await fetch(urlRegistro, {
     method: 'GET',
     headers,
@@ -179,29 +194,29 @@ async function consultarPersonaNaturalSRI(cedula, headers) {
 
   return {
     encontradaEnSri: true,
-    nombres: formatearNombre(rawNombre),
+    nombres: rawNombre.trim(),
     razonSocial: rawNombre.trim(),
-    estado: registro.estadoCiudadano || registro.estado || 'ACTIVO - REGISTRO CIVIL',
+    estado: registro.estadoCiudadano || registro.estado || 'ACTIVO - SRI',
     actividad: registro.profesion || registro.actividad || 'Persona Natural',
     tipoContribuyente: 'PERSONA NATURAL',
-    fuente: 'API Real SRI / Registro Civil (srienlinea.sri.gob.ec)'
+    fuente: 'API Pública SRI en Línea'
   };
 }
 
 /**
- * Doble Consulta en Paralelo al SRI en Línea (RUC + Consulta Pública de Cédula)
- * @param {string} cedula - 10 dígitos de la cédula ecuatoriana
+ * Consulta en Tiempo Real al SRI en Línea (RUC 13 dígitos o Cédula 10 dígitos + "001")
+ * @param {string} identificacion - 10 o 13 dígitos de identificación ecuatoriana
  * @returns {Promise<object>} Resultado de la consulta gubernamental
  */
-async function consultarSRIEnLinea(cedula) {
+async function consultarSRIEnLinea(identificacion) {
   const defaultHeaders = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    'Accept': 'application/json, text/plain, */*'
+    'Accept': 'application/json',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
   };
 
   const [resRuc, resPersona] = await Promise.allSettled([
-    consultarCatastroRucSRI(cedula, defaultHeaders),
-    consultarPersonaNaturalSRI(cedula, defaultHeaders)
+    consultarCatastroRucSRI(identificacion, defaultHeaders),
+    consultarPersonaNaturalSRI(identificacion, defaultHeaders)
   ]);
 
   if (resRuc.status === 'fulfilled' && resRuc.value && resRuc.value.nombres) {
@@ -216,13 +231,16 @@ async function consultarSRIEnLinea(cedula) {
 }
 
 /**
- * Busca la cédula en la tabla SQLite `padron_ciudadanos` y en `PADRON_INSTITUCIONAL`
+ * Busca la cédula o RUC en la tabla SQLite `padron_ciudadanos` y en `PADRON_INSTITUCIONAL`
  */
-async function buscarEnPadronInstitucional(cedula) {
+async function buscarEnPadronInstitucional(identificacion) {
+  const idClean = String(identificacion || '').trim();
+  const cedula10 = idClean.substring(0, 10);
+
   try {
     const row = await dbGet(
-      'SELECT cedula, nombres, estado, actividad, empresa, fuente FROM padron_ciudadanos WHERE cedula = ?;',
-      [cedula]
+      'SELECT cedula, nombres, estado, actividad, empresa, fuente FROM padron_ciudadanos WHERE cedula = ? OR cedula = ? LIMIT 1;',
+      [idClean, cedula10]
     );
     if (row && row.nombres) {
       return row;
@@ -231,10 +249,10 @@ async function buscarEnPadronInstitucional(cedula) {
     // Fallback al diccionario en memoria si la base no está inicializada
   }
 
-  const mem = PADRON_INSTITUCIONAL[cedula];
+  const mem = PADRON_INSTITUCIONAL[idClean] || PADRON_INSTITUCIONAL[cedula10];
   if (mem && mem.nombres) {
     return {
-      cedula,
+      cedula: idClean,
       nombres: mem.nombres,
       estado: mem.estado || 'ACTIVO - REGISTRO CIVIL',
       actividad: mem.actividad || 'Empleado Privado',
@@ -247,34 +265,44 @@ async function buscarEnPadronInstitucional(cedula) {
 }
 
 /**
- * Validador Matemático Oficial de Cédula Ecuatoriana (Algoritmo Módulo 10)
- * @param {string} cedula - Cadena con el número de cédula
- * @returns {{ valido: boolean, codigo?: string, motivo: string }}
+ * Validador Matemático Oficial de Cédula (10 dígitos) o RUC (13 dígitos) Ecuatoriano (Módulo 10 sobre los primeros 10 dígitos)
+ * @param {string} identificacion - Cadena con 10 o 13 dígitos numéricos
+ * @returns {{ valido: boolean, codigo?: string, motivo: string, primeros10?: string }}
  */
-function validarCedulaOficial(cedula) {
-  if (typeof cedula !== 'string') {
+function validarCedulaOficial(identificacion) {
+  if (typeof identificacion !== 'string') {
     return {
       valido: false,
       codigo: 'SEC_INVALID_TYPE',
-      motivo: 'Cédula ecuatoriana inválida (formato incorrecto).'
+      motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
     };
   }
-  const c = cedula.trim();
+  const id = identificacion.trim();
 
-  if (!c || !/^\d{10}$/.test(c)) {
+  if (!id || (!/^\d{10}$/.test(id) && !/^\d{13}$/.test(id))) {
     return {
       valido: false,
       codigo: 'SEC_INVALID_LENGTH',
-      motivo: 'Cédula ecuatoriana inválida (debe contener exactamente 10 dígitos numéricos).'
+      motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
     };
   }
+
+  if (id.length === 13 && id.substring(10) === '000') {
+    return {
+      valido: false,
+      codigo: 'SEC_INVALID_ESTABLISHMENT',
+      motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
+    };
+  }
+
+  const c = id.substring(0, 10);
 
   const prov = parseInt(c.substring(0, 2), 10);
   if ((prov < 1 || prov > 24) && prov !== 30) {
     return {
       valido: false,
       codigo: 'SEC_INVALID_PROVINCE',
-      motivo: 'Cédula ecuatoriana inválida (código de provincia fuera de rango 01-24 o 30).'
+      motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
     };
   }
 
@@ -283,7 +311,7 @@ function validarCedulaOficial(cedula) {
     return {
       valido: false,
       codigo: 'SEC_INVALID_THIRD_DIGIT',
-      motivo: 'Cédula ecuatoriana inválida (tercer dígito debe ser menor a 6).'
+      motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
     };
   }
 
@@ -294,34 +322,35 @@ function validarCedulaOficial(cedula) {
     if (valor >= 10) valor -= 9;
     suma += valor;
   }
-  const digitoVerificador = (Math.ceil(suma / 10) * 10 - suma) % 10;
+  const digitoVerificador = (10 - (suma % 10)) % 10;
   if (digitoVerificador !== parseInt(c.charAt(9), 10)) {
     return {
       valido: false,
       codigo: 'SEC_INVALID_MODULO10',
-      motivo: 'Cédula ecuatoriana inválida o inexistente (fallo en verificación Módulo 10)'
+      motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10)'
     };
   }
 
   return {
     valido: true,
-    motivo: 'Cédula ecuatoriana verificada con éxito (Algoritmo Oficial Módulo 10).'
+    primeros10: c,
+    motivo: 'Identificación ecuatoriana verificada con éxito (Algoritmo Oficial Módulo 10).'
   };
 }
 
 /**
  * Controlador de Consulta de Identidad
- * Endpoint: GET /api/v1/identidad/:cedula
+ * Endpoint: GET /api/v1/identidad/:identificacion
  */
 const consultarIdentidadPorCedula = async (req, res) => {
   const t0 = process.hrtime.bigint();
-  const rawCedula = String(req.params.cedula || '').trim();
+  const identificacion = String(req.params.identificacion || req.params.cedula || '').trim();
   const getElapsedMs = () => parseFloat((Number(process.hrtime.bigint() - t0) / 1e6).toFixed(2));
 
   // --------------------------------------------------------------------------
-  // PASO 1: Validación Matemática Oficial de Cédula Ecuatoriana (Módulo 10)
+  // PASO 1: Validación Matemática Oficial Módulo 10 (10 dígitos o primeros 10 de RUC 13)
   // --------------------------------------------------------------------------
-  const mod10 = validarCedulaOficial(rawCedula);
+  const mod10 = validarCedulaOficial(identificacion);
   if (!mod10.valido) {
     return res.status(400).json({
       exito: false,
@@ -333,19 +362,22 @@ const consultarIdentidadPorCedula = async (req, res) => {
     });
   }
 
+  const numeroRuc = identificacion.length === 10 ? `${identificacion}001` : identificacion;
+  const primeros10 = mod10.primeros10;
+
   // --------------------------------------------------------------------------
   // PASO 2: Búsqueda en paralelo en Padrón SQLite y API Pública Real del SRI
   // --------------------------------------------------------------------------
   const [padronRes, sriRes] = await Promise.allSettled([
-    buscarEnPadronInstitucional(rawCedula),
-    consultarSRIEnLinea(rawCedula)
+    buscarEnPadronInstitucional(identificacion),
+    consultarSRIEnLinea(identificacion)
   ]);
 
   const padron = padronRes.status === 'fulfilled' ? padronRes.value : null;
   const resultadoSri = sriRes.status === 'fulfilled' ? sriRes.value : { encontradaEnSri: false };
 
-  // Si es una cédula institucional o caso académico preconfigurado, preservar sus datos oficiales
-  if (PADRON_INSTITUCIONAL[rawCedula] && padron) {
+  // Si es una cédula/RUC de demostración institucional preconfigurada, preservar sus datos oficiales
+  if (PADRON_INSTITUCIONAL[primeros10] && padron && identificacion.length === 10) {
     return res.status(200).json({
       exito: true,
       valida: true,
@@ -353,6 +385,7 @@ const consultarIdentidadPorCedula = async (req, res) => {
       encontrada: true,
       encontradaEnSri: false,
       encontradaEnPadron: true,
+      numeroRuc,
       nombres: padron.nombres,
       razonSocial: padron.nombres,
       estado: padron.estado,
@@ -362,7 +395,8 @@ const consultarIdentidadPorCedula = async (req, res) => {
       mensaje: `Identidad verificada en Padrón Institucional: ${padron.nombres}`,
       tiempo_consulta_ms: getElapsedMs(),
       data: {
-        cedula: rawCedula,
+        cedula: identificacion,
+        numeroRuc,
         nombres: padron.nombres,
         nombres_completos: padron.nombres,
         nombre_completo: padron.nombres,
@@ -376,7 +410,7 @@ const consultarIdentidadPorCedula = async (req, res) => {
     });
   }
 
-  // Si el SRI devuelve razonSocial / nombre público real -> guardar en padron_ciudadanos y devolverlo
+  // Si el SRI devuelve razonSocial -> guardar en caché en SQLite padron_ciudadanos y devolverlo
   if (resultadoSri && resultadoSri.encontradaEnSri && resultadoSri.nombres) {
     try {
       await dbRun(
@@ -388,12 +422,12 @@ const consultarIdentidadPorCedula = async (req, res) => {
            actividad = excluded.actividad,
            fuente = excluded.fuente;`,
         [
-          rawCedula,
+          identificacion,
           resultadoSri.nombres,
-          resultadoSri.estado || 'ACTIVO',
+          resultadoSri.estado || 'ACTIVO - SRI',
           resultadoSri.actividad || 'Contribuyente SRI',
           '',
-          resultadoSri.fuente || 'API Real SRI en Línea (srienlinea.sri.gob.ec)'
+          resultadoSri.fuente || 'API Pública SRI en Línea'
         ]
       );
     } catch (dbErr) {
@@ -407,21 +441,23 @@ const consultarIdentidadPorCedula = async (req, res) => {
       encontrada: true,
       encontradaEnSri: true,
       encontradaEnPadron: false,
+      numeroRuc,
       nombres: resultadoSri.nombres,
       razonSocial: resultadoSri.razonSocial,
-      estado: resultadoSri.estado,
-      actividad: resultadoSri.actividad,
-      fuente: resultadoSri.fuente,
+      estado: resultadoSri.estado || 'ACTIVO - SRI',
+      actividad: resultadoSri.actividad || '',
+      fuente: 'API Pública SRI en Línea',
       mensaje: `Identidad verificada exitosamente en SRI en Línea: ${resultadoSri.nombres}`,
       tiempo_consulta_ms: getElapsedMs(),
       data: {
-        cedula: rawCedula,
+        cedula: identificacion,
+        numeroRuc,
         nombres: resultadoSri.nombres,
         nombres_completos: resultadoSri.nombres,
         nombre_completo: resultadoSri.nombres,
-        estado_sri: resultadoSri.estado,
-        actividad_economica: resultadoSri.actividad,
-        fuente: resultadoSri.fuente,
+        estado_sri: resultadoSri.estado || 'ACTIVO - SRI',
+        actividad_economica: resultadoSri.actividad || '',
+        fuente: 'API Pública SRI en Línea',
         verificado_sri: true,
         verificado_registro_civil: true
       }
@@ -429,7 +465,7 @@ const consultarIdentidadPorCedula = async (req, res) => {
   }
 
   // --------------------------------------------------------------------------
-  // PASO 3: Respaldo en SQLite `padron_ciudadanos` (ej. registros ingresados manualmente)
+  // PASO 3: Respaldo en SQLite `padron_ciudadanos`
   // --------------------------------------------------------------------------
   if (padron) {
     return res.status(200).json({
@@ -439,6 +475,7 @@ const consultarIdentidadPorCedula = async (req, res) => {
       encontrada: true,
       encontradaEnSri: false,
       encontradaEnPadron: true,
+      numeroRuc,
       nombres: padron.nombres,
       razonSocial: padron.nombres,
       estado: padron.estado,
@@ -448,7 +485,8 @@ const consultarIdentidadPorCedula = async (req, res) => {
       mensaje: `Identidad verificada en Padrón SQLite: ${padron.nombres}`,
       tiempo_consulta_ms: getElapsedMs(),
       data: {
-        cedula: rawCedula,
+        cedula: identificacion,
+        numeroRuc,
         nombres: padron.nombres,
         nombres_completos: padron.nombres,
         nombre_completo: padron.nombres,
@@ -472,11 +510,13 @@ const consultarIdentidadPorCedula = async (req, res) => {
     encontrada: false,
     encontradaEnSri: false,
     encontradaEnPadron: false,
+    numeroRuc,
     nombres: '',
     mensaje: 'Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.',
     tiempo_consulta_ms: getElapsedMs(),
     data: {
-      cedula: rawCedula,
+      cedula: identificacion,
+      numeroRuc,
       nombres: '',
       nombres_completos: '',
       nombre_completo: '',

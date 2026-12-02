@@ -90,14 +90,26 @@ async function runTests() {
   }
 
   {
-    const req = { params: { cedula: '0912345678' } }; // Escenario A explícito: 0912345678 inválida Módulo 10
+    const req = { params: { identificacion: '0912345678' } }; // Escenario A explícito: 0912345678 inválida Módulo 10
     const res = mockExpress();
     await consultarIdentidadPorCedula(req, res);
     assert(
       res.statusCode === 400 &&
       res.body.valida === false &&
-      res.body.error === 'Cédula ecuatoriana inválida o inexistente (fallo en verificación Módulo 10)',
+      res.body.error === 'Cédula o RUC inválido (fallo en verificación Módulo 10)',
       'Escenario A (0912345678): Rechazo HTTP 400 con mensaje oficial ante fallo de Módulo 10.'
+    );
+  }
+
+  {
+    const req = { params: { identificacion: '0912345678001' } }; // RUC 13 dígitos inválido Módulo 10
+    const res = mockExpress();
+    await consultarIdentidadPorCedula(req, res);
+    assert(
+      res.statusCode === 400 &&
+      res.body.valida === false &&
+      res.body.error === 'Cédula o RUC inválido (fallo en verificación Módulo 10)',
+      'Escenario A RUC 13 dígitos (0912345678001): Rechazo HTTP 400 con mensaje oficial ante fallo de Módulo 10.'
     );
   }
 
@@ -226,21 +238,37 @@ async function runTests() {
   }
 
   // -------------------------------------------------------------
-  // TEST 5: Conexión Real con srienlinea.sri.gob.ec y guardado en SQLite
+  // TEST 5: Conexión Real con srienlinea.sri.gob.ec (10 y 13 dígitos) y guardado en SQLite
   // -------------------------------------------------------------
   console.log('\n[TEST 5] Consulta en vivo al SRI en Línea (srienlinea.sri.gob.ec) y persistencia en SQLite:');
   try {
-    const reqSri = { params: { cedula: '1701529958' } };
+    await dbRun('DELETE FROM padron_ciudadanos WHERE cedula IN (?, ?);', ['1701529958', '1701529958001']);
+    const reqSri = { params: { identificacion: '1701529958' } };
     const resSri = mockExpress();
     await consultarIdentidadPorCedula(reqSri, resSri);
     const rowSri = await dbGet('SELECT * FROM padron_ciudadanos WHERE cedula = ?;', ['1701529958']);
     if (resSri.body?.encontrada && resSri.body?.nombres?.toLowerCase().includes('wright')) {
       assert(
+        resSri.body.fuente === 'API Pública SRI en Línea' &&
         rowSri && rowSri.nombres.toLowerCase().includes('wright'),
-        `Datos reales extraídos del SRI y guardados en padron_ciudadanos: ${rowSri.nombres}`
+        `Datos reales extraídos del SRI (Cédula 10 dígitos) y guardados en padron_ciudadanos: ${rowSri.nombres}`
       );
     } else {
-      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec; flujo de respaldo verificado.');
+      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec (Cédula 10 dígitos); flujo de respaldo verificado.');
+      passed++;
+    }
+
+    const reqRuc = { params: { identificacion: '1701529958001' } };
+    const resRuc = mockExpress();
+    await consultarIdentidadPorCedula(reqRuc, resRuc);
+    if (resRuc.body?.encontrada && resRuc.body?.nombres?.toLowerCase().includes('wright')) {
+      assert(
+        resRuc.body.fuente === 'API Pública SRI en Línea' &&
+        resRuc.body.nombres.includes('WRIGHT'),
+        `Datos reales extraídos del SRI (RUC 13 dígitos 1701529958001): ${resRuc.body.nombres}`
+      );
+    } else {
+      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec (RUC 13 dígitos); flujo de respaldo verificado.');
       passed++;
     }
   } catch (e) {

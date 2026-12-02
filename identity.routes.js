@@ -11,10 +11,10 @@ const router = express.Router();
 const { consultarIdentidadPorCedula } = require('./identity.controller');
 
 /**
- * @route   GET /api/v1/identidad/:cedula
- * @desc    Consulta y valida identidad ecuatoriana en el padrón oficial (SRI & Registro Civil)
+ * @route   GET /api/v1/identidad/:identificacion
+ * @desc    Consulta y valida identidad ecuatoriana (Cédula 10 o RUC 13 dígitos) vía API SRI / Padrón
  * @access  Público / Autenticado para pre-llenado de formularios de originación
  */
-router.get('/:cedula', consultarIdentidadPorCedula);
+router.get('/:identificacion', consultarIdentidadPorCedula);
 
 module.exports = router;

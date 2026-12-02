@@ -22,15 +22,21 @@ const {
  * verificador = (10 - (suma % 10)) % 10.
  * Acepta cualquier cédula ecuatoriana matemáticamente válida (ej: 1719283747, 0931210702, 0928374651).
  */
-const validarCedulaEcuatoriana = (cedula) => {
-  if (typeof cedula !== 'string') {
-    return { valido: false, motivo: 'La cédula debe ser una cadena de texto.' };
+const validarCedulaEcuatoriana = (identificacion) => {
+  if (typeof identificacion !== 'string') {
+    return { valido: false, motivo: 'La identificación debe ser una cadena de texto.' };
   }
-  const c = cedula.trim();
+  const id = identificacion.trim();
 
-  if (!/^\d{10}$/.test(c)) {
-    return { valido: false, motivo: 'Cédula ecuatoriana inválida (debe contener exactamente 10 dígitos numéricos).' };
+  if (!/^\d{10}$/.test(id) && !/^\d{13}$/.test(id)) {
+    return { valido: false, motivo: 'Cédula o RUC inválido (debe contener 10 o 13 dígitos numéricos).' };
   }
+
+  if (id.length === 13 && id.substring(10) === '000') {
+    return { valido: false, motivo: 'Cédula o RUC inválido (código de establecimiento RUC 000 no válido).' };
+  }
+
+  const c = id.substring(0, 10);
 
   const prov = parseInt(c.substring(0, 2), 10);
   if ((prov < 1 || prov > 24) && prov !== 30) {
@@ -54,12 +60,12 @@ const validarCedulaEcuatoriana = (cedula) => {
   const ultimoDigito = parseInt(c.charAt(9), 10);
 
   if (verificador !== ultimoDigito) {
-    return { valido: false, motivo: 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).' };
+    return { valido: false, motivo: 'Cédula o RUC inválido (fallo en verificación Módulo 10).' };
   }
 
   return {
     valido: true,
-    motivo: 'Identidad verificada con éxito (Cédula ecuatoriana oficial Módulo 10).'
+    motivo: 'Identidad verificada con éxito (Cédula o RUC ecuatoriano oficial Módulo 10).'
   };
 };
 
