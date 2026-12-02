@@ -1401,10 +1401,11 @@
                                     <div class="flex gap-2 items-center">
                                         <input type="text" id="inp-cedula" required value="0928374651" maxlength="10"
                                             oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10); onCedulaInputChange(this.value);"
+                                            onblur="onCedulaBlur(this.value);"
                                             onkeydown="if(!['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
                                             class="input-minimal flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm outline-none font-mono transition-colors h-10 box-border"
                                             placeholder="Ej: 0928374651">
-                                        <button type="button" onclick="consultarIdentidadSRI()" class="btn-press px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-sm whitespace-nowrap h-10 box-border" title="Consultar base oficial del SRI y Registro Civil">
+                                        <button type="button" onclick="consultarIdentidadSRI(null, { force: true })" class="btn-press px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-sm whitespace-nowrap h-10 box-border" title="Consultar base oficial del SRI y Registro Civil">
                                             <i data-lucide="search" class="w-3.5 h-3.5"></i>
                                             <span>Consultar SRI</span>
                                         </button>
@@ -1540,7 +1541,7 @@
 
                             <!-- Botón de Envío -->
                             <div class="pt-2">
-                                <button type="submit" class="btn-press w-full py-3 px-5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                                <button type="submit" id="btn-submit-credit" class="btn-press w-full py-3 px-5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
                                     <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
                                     Procesar y Enrutar Solicitud (Motor Desacoplado)
                                 </button>
@@ -3349,8 +3350,15 @@
             const score = parseInt(document.getElementById('inp-score').value);
 
             // Paso 1: Validación Oficial de Identidad / KYC (Módulo 10 + Nombres Completos)
-            // No exige archivo adjunto de cédula ni restringe a cédulas específicas
+            // Bloquea el envío si la cédula no cumple Módulo 10
             const checkCedula = validarCedulaEcuatoriana(cedula);
+            if (!checkCedula.valido || state.cedulaBloqueada) {
+                const cedInput = document.getElementById('inp-cedula');
+                if (cedInput) cedInput.focus();
+                SoundFx.play('error');
+                showToast('Cédula Inválida', '✕ Cédula ecuatoriana inválida o inexistente (fallo en verificación Módulo 10)', 'danger');
+                return;
+            }
             const nombreValido = typeof nombre === 'string' && nombre.trim().length >= 2;
 
             const newId = 'SOL-' + (1003 + state.solicitudes.length);
@@ -3868,6 +3876,45 @@
             Object.assign(PADRON_CIUDADANOS_FRONTEND, extraPadron);
         } catch (e) {}
 
+        let lastConsultedCedula = '';
+
+        function setSubmitBlockedState(blocked, msg = '') {
+            state.cedulaBloqueada = blocked;
+            const btnSubmit = document.getElementById('btn-submit-credit');
+            const inputCed = document.getElementById('inp-cedula');
+            if (btnSubmit) {
+                btnSubmit.disabled = blocked;
+                btnSubmit.classList.toggle('opacity-50', blocked);
+                btnSubmit.classList.toggle('cursor-not-allowed', blocked);
+            }
+            if (inputCed) {
+                inputCed.setCustomValidity(blocked ? (msg || 'Cédula ecuatoriana inválida o inexistente (fallo en verificación Módulo 10)') : '');
+            }
+        }
+
+        function aplicarEscenarioCedulaInvalida(badge, feedback, input, nombreInput, infoContainer, options = {}, customMsg = '') {
+            const msgAlerta = '✕ Cédula ecuatoriana inválida o inexistente (fallo en verificación Módulo 10)';
+            if (badge) {
+                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300';
+                badge.textContent = '✕ Cédula Inválida';
+            }
+            if (feedback) {
+                feedback.className = 'text-[10px] text-rose-600 dark:text-rose-400 mt-1.5 font-semibold';
+                feedback.textContent = msgAlerta;
+            }
+            if (input) {
+                input.classList.remove('border-blue-500');
+                input.classList.add('border-rose-500');
+            }
+            if (nombreInput && !options.preserveFields) {
+                nombreInput.value = '';
+                nombreInput.dataset.autofilled = 'false';
+            }
+            if (infoContainer) infoContainer.classList.add('hidden');
+            setSubmitBlockedState(true, customMsg || msgAlerta);
+            SoundFx.play('error');
+        }
+
         async function consultarIdentidadSRI(cedulaInput, options = {}) {
             const cedula = (cedulaInput || document.getElementById('inp-cedula')?.value || '').trim();
             const badge = document.getElementById('cedula-status-badge');
@@ -3877,52 +3924,43 @@
             const nombreInput = document.getElementById('inp-nombre');
             const empresaInput = document.getElementById('inp-empresa');
 
-            // 1. Validación matemática Módulo 10 en cliente
-            const resMod10 = validarCedulaEcuatoriana(cedula);
-            if (!resMod10.valido) {
-                if (badge) {
-                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300';
-                    badge.textContent = '❌ Cédula No Válida (Módulo 10 Fallido)';
-                }
-                if (feedback) {
-                    feedback.className = 'text-[10px] text-rose-600 dark:text-rose-400 mt-1 font-semibold';
-                    feedback.textContent = `❌ ${resMod10.motivo}`;
-                }
-                if (input) input.classList.add('border-rose-500');
-                if (infoContainer) infoContainer.classList.add('hidden');
-                SoundFx.play('error');
-                return false;
+            if (!options.force && cedula === lastConsultedCedula && cedula.length === 10) {
+                return !state.cedulaBloqueada;
             }
+            lastConsultedCedula = cedula;
 
-            // Indicador visual de consulta en progreso
+            // Indicador breve de carga ("Validando identidad...")
             if (badge) {
                 badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300';
-                badge.textContent = '⏳ Consultando SRI en Línea...';
+                badge.textContent = '⏳ Validando identidad...';
+            }
+            if (feedback) {
+                feedback.className = 'text-[10px] text-blue-600 dark:text-blue-400 mt-1.5 font-medium';
+                feedback.textContent = 'Validando identidad...';
             }
 
             let result = null;
+            let backendReject400 = false;
             try {
-                // 2. Consulta al backend Node.js (doble consulta SRI RUC + Registro Civil + Padrón SQLite)
-                const resp = await fetch(`/api/v1/identidad/${cedula}`);
-                if (resp.ok) {
-                    result = await resp.json();
-                } else if (resp.status === 400) {
-                    const errData = await resp.json();
-                    if (badge) {
-                        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300';
-                        badge.textContent = '❌ Cédula Inválida';
+                // 1. Llamar al backend GET /api/v1/identidad/${cedula}
+                if (/^\d{10}$/.test(cedula)) {
+                    const resp = await fetch(`/api/v1/identidad/${cedula}`);
+                    if (resp.ok) {
+                        result = await resp.json();
+                    } else if (resp.status === 400) {
+                        backendReject400 = true;
+                        await resp.json().catch(() => null);
                     }
-                    if (feedback) {
-                        feedback.className = 'text-[10px] text-rose-600 dark:text-rose-400 mt-1 font-semibold';
-                        feedback.textContent = `❌ ${errData.error || 'Fallo en dígito verificador Módulo 10'}`;
-                    }
-                    if (input) input.classList.add('border-rose-500');
-                    if (infoContainer) infoContainer.classList.add('hidden');
-                    SoundFx.play('error');
-                    return false;
                 }
             } catch (e) {
                 // Entorno estático sin backend (ej. GitHub Pages)
+            }
+
+            // Escenario A: Cédula Inválida o Inexistente (HTTP 400 o fallo Módulo 10 local/offline)
+            const resMod10 = validarCedulaEcuatoriana(cedula);
+            if (backendReject400 || !resMod10.valido) {
+                aplicarEscenarioCedulaInvalida(badge, feedback, input, nombreInput, infoContainer, options);
+                return false;
             }
 
             // Fallback para GitHub Pages o entorno offline:
@@ -3948,15 +3986,16 @@
                         encontradaEnSri: false,
                         encontradaEnPadron: false,
                         nombres: '',
-                        mensaje: 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.'
+                        mensaje: 'Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.'
                     };
                 }
             }
 
             if (input) input.classList.remove('border-rose-500');
+            setSubmitBlockedState(false);
 
             if (result.encontrada && result.nombres) {
-                // Caso A: Ciudadano encontrado en SRI en Línea o Padrón Institucional Verificado
+                // Escenario B: Cédula Existente (Padrón SQLite o API Pública SRI)
                 if (nombreInput && !options.preserveFields) {
                     nombreInput.disabled = false;
                     nombreInput.readOnly = false;
@@ -3967,15 +4006,16 @@
                     empresaInput.value = result.actividad;
                 }
 
-                const esSriReal = result.encontradaEnSri || (result.fuente && result.fuente.includes('srienlinea'));
+                const fuenteTexto = result.fuente || 'Padrón Institucional Verificado (Registro Civil)';
+                const esSriReal = result.encontradaEnSri || fuenteTexto.includes('srienlinea');
 
                 if (badge) {
                     badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300';
-                    badge.textContent = esSriReal ? '✓ Verificado en SRI en Línea' : '✓ Identidad Verificada';
+                    badge.textContent = '✓ Identidad Verificada';
                 }
                 if (feedback) {
-                    feedback.className = 'text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium';
-                    feedback.textContent = `✔ ${result.fuente || 'Registro Civil del Ecuador'} • ${result.estado || 'ACTIVO'} • Módulo 10 Verificado`;
+                    feedback.className = 'text-[10px] text-emerald-600 dark:text-emerald-400 mt-1.5 font-medium';
+                    feedback.textContent = `✓ Identidad Verificada (${fuenteTexto})`;
                 }
 
                 if (infoContainer) {
@@ -3998,15 +4038,14 @@
                     showToast('Identidad Verificada', `${result.nombres} validado con éxito.`, 'success');
                 }
             } else {
-                // Caso B: Cédula válida (Módulo 10), sin registro público en SRI ni en Padrón
-                // NO se inventan nombres falsos. Se habilita el campo de nombres limpio para escritura manual.
+                // Escenario C: Cédula Válida Nueva sin RUC (Auto-Registro)
                 if (badge) {
-                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300';
+                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300';
                     badge.textContent = '✓ Cédula Válida (Módulo 10)';
                 }
                 if (feedback) {
-                    feedback.className = 'text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-medium';
-                    feedback.textContent = result.mensaje || 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.';
+                    feedback.className = 'text-[10px] text-blue-600 dark:text-amber-400 mt-1.5 font-medium';
+                    feedback.textContent = '✓ Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.';
                 }
 
                 if (nombreInput && !options.preserveFields) {
@@ -4022,12 +4061,12 @@
 
                 if (infoContainer) {
                     infoContainer.innerHTML = `
-                        <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-900 dark:text-amber-200 flex items-center justify-between shadow-2xs">
+                        <div class="p-2.5 rounded-xl bg-blue-50/70 dark:bg-amber-950/30 border border-blue-200 dark:border-amber-800 text-[11px] text-blue-900 dark:text-amber-200 flex items-center justify-between shadow-2xs">
                             <div class="flex items-center gap-2">
-                                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                                <span>${result.mensaje || 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.'}</span>
+                                <i data-lucide="info" class="w-4 h-4 text-blue-600 dark:text-amber-500 shrink-0"></i>
+                                <span>✓ Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.</span>
                             </div>
-                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200/60 dark:bg-amber-900 text-amber-800 dark:text-amber-300 shrink-0">Ingreso Manual</span>
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-blue-200/60 dark:bg-amber-900 text-blue-800 dark:text-amber-300 shrink-0">Auto-Registro</span>
                         </div>
                     `;
                     infoContainer.classList.remove('hidden');
@@ -4035,7 +4074,7 @@
                 }
 
                 SoundFx.play('click');
-                showToast('Cédula Válida (Módulo 10)', 'Complete el nombre para registrar al titular.', 'info');
+                showToast('Cédula Válida (Módulo 10)', 'Ingrese los nombres completos para registrarla en el padrón.', 'info');
             }
 
             updateLiveSimulator();
@@ -4049,18 +4088,31 @@
             if (clean.length === 10) {
                 consultarIdentidadSRI(clean);
             } else {
+                lastConsultedCedula = '';
+                setSubmitBlockedState(true, 'La cédula debe contener exactamente 10 dígitos numéricos.');
                 const badge = document.getElementById('cedula-status-badge');
                 const feedback = document.getElementById('cedula-feedback');
                 const infoContainer = document.getElementById('cedula-api-result-box');
+                if (input) input.classList.remove('border-rose-500');
                 if (badge) {
                     badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
                     badge.textContent = `${clean.length}/10 dígitos`;
                 }
                 if (feedback) {
-                    feedback.className = 'text-[10px] text-slate-400 mt-1';
+                    feedback.className = 'text-[10px] text-slate-400 mt-1.5';
                     feedback.textContent = 'Ingrese los 10 dígitos para consulta automática con el SRI / Registro Civil';
                 }
                 if (infoContainer) infoContainer.classList.add('hidden');
+            }
+        }
+
+        function onCedulaBlur(val) {
+            const clean = String(val || '').replace(/\D/g, '').slice(0, 10);
+            if (!clean) return;
+            if (clean.length < 10) {
+                consultarIdentidadSRI(clean, { force: true });
+            } else if (clean !== lastConsultedCedula) {
+                consultarIdentidadSRI(clean);
             }
         }
 

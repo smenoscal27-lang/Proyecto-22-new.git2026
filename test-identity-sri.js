@@ -90,14 +90,14 @@ async function runTests() {
   }
 
   {
-    const req = { params: { cedula: '0928374650' } };
+    const req = { params: { cedula: '0912345678' } }; // Escenario A explícito: 0912345678 inválida Módulo 10
     const res = mockExpress();
     await consultarIdentidadPorCedula(req, res);
     assert(
       res.statusCode === 400 &&
       res.body.valida === false &&
-      res.body.error === 'Cédula ecuatoriana inválida (fallo en verificación Módulo 10)',
-      'Rechazo HTTP 400 con mensaje oficial ante fallo de Módulo 10.'
+      res.body.error === 'Cédula ecuatoriana inválida o inexistente (fallo en verificación Módulo 10)',
+      'Escenario A (0912345678): Rechazo HTTP 400 con mensaje oficial ante fallo de Módulo 10.'
     );
   }
 
@@ -187,8 +187,8 @@ async function runTests() {
       res.body.valida === true &&
       res.body.encontrada === false &&
       res.body.nombres === '' &&
-      res.body.mensaje === 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.',
-      'Devuelve valida: true, encontrada: false, nombres vacío y mensaje para ingreso manual.'
+      res.body.mensaje === 'Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.',
+      'Escenario C: Devuelve valida: true, encontrada: false, nombres vacío y mensaje para auto-registro.'
     );
   }
 

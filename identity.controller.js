@@ -299,7 +299,7 @@ function validarCedulaOficial(cedula) {
     return {
       valido: false,
       codigo: 'SEC_INVALID_MODULO10',
-      motivo: 'Cédula ecuatoriana inválida (fallo en verificación Módulo 10)'
+      motivo: 'Cédula ecuatoriana inválida o inexistente (fallo en verificación Módulo 10)'
     };
   }
 
@@ -473,7 +473,7 @@ const consultarIdentidadPorCedula = async (req, res) => {
     encontradaEnSri: false,
     encontradaEnPadron: false,
     nombres: '',
-    mensaje: 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.',
+    mensaje: 'Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.',
     tiempo_consulta_ms: getElapsedMs(),
     data: {
       cedula: rawCedula,
