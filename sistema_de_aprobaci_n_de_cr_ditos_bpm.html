@@ -3975,22 +3975,38 @@
             let result = null;
             let backendReject400 = false;
             try {
-                // 1. Llamar al backend POST /api/v1/identidad con { ruc } (o respaldo GET /api/v1/identidad/${cedula})
+                // 1. Llamar al backend POST /api/v1/identidad con { ruc } (con respaldo automático a localhost:3000 si se abre desde file:// o Live Server)
                 if (/^\d{10}$/.test(cedula) || /^\d{13}$/.test(cedula)) {
                     const ruc = cedula.length === 10 ? `${cedula}001` : cedula;
-                    let resp = await fetch('/api/v1/identidad', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ ruc })
-                    });
-                    if (resp.status === 404 || resp.status === 405) {
-                        resp = await fetch(`/api/v1/identidad/${cedula}`);
-                    }
-                    if (resp.ok) {
-                        result = await resp.json();
-                    } else if (resp.status === 400) {
-                        backendReject400 = true;
-                        await resp.json().catch(() => null);
+                    const isFileOrOtherPort = (typeof window !== 'undefined') && (
+                        window.location?.protocol === 'file:' ||
+                        (window.location?.port && window.location.port !== '3000')
+                    );
+                    const apiBases = isFileOrOtherPort
+                        ? ['http://localhost:3000', 'http://127.0.0.1:3000']
+                        : ['', 'http://localhost:3000'];
+
+                    for (const base of apiBases) {
+                        try {
+                            let resp = await fetch(`${base}/api/v1/identidad`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ ruc })
+                            });
+                            if (resp.status === 404 || resp.status === 405) {
+                                resp = await fetch(`${base}/api/v1/identidad/${cedula}`);
+                            }
+                            if (resp.ok) {
+                                result = await resp.json();
+                                break;
+                            } else if (resp.status === 400) {
+                                backendReject400 = true;
+                                await resp.json().catch(() => null);
+                                break;
+                            }
+                        } catch (connErr) {
+                            // Intentar siguiente base URL disponible
+                        }
                     }
                 }
             } catch (e) {

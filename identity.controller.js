@@ -136,7 +136,7 @@ async function consultarCatastroRucSRI(identificacion, headers) {
   let res = await fetch(sriUrl, {
     method: 'GET',
     headers,
-    signal: AbortSignal.timeout(5000)
+    signal: AbortSignal.timeout(15000)
   });
 
   // Respaldo explícito en caso de respuesta 400
@@ -145,7 +145,7 @@ async function consultarCatastroRucSRI(identificacion, headers) {
     res = await fetch(sriFallbackUrl, {
       method: 'GET',
       headers,
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(15000)
     });
   }
 
@@ -170,15 +170,15 @@ async function consultarCatastroRucSRI(identificacion, headers) {
 }
 
 /**
- * Consulta el endpoint público del SRI de persona natural por número de identificación
+ * Consulta el endpoint público del SRI de persona natural por número de identificación (sin requerir RUC activo)
  */
 async function consultarPersonaNaturalSRI(identificacion, headers) {
   const cedula10 = String(identificacion || '').trim().substring(0, 10);
-  const urlRegistro = `https://srienlinea.sri.gob.ec/sri-registro-civil-servicio-internet/rest/DatosRegistroCivil/obtenerDatosPorNumeroIdentificacion?numeroIdentificacion=${cedula10}`;
-  const res = await fetch(urlRegistro, {
+  const urlPersona = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/Persona/obtenerPorTipoIdentificacion?numeroIdentificacion=${encodeURIComponent(cedula10)}&tipoIdentificacion=C`;
+  const res = await fetch(urlPersona, {
     method: 'GET',
     headers,
-    signal: AbortSignal.timeout(5000)
+    signal: AbortSignal.timeout(15000)
   });
 
   if (res.status !== 200) return null;
@@ -188,6 +188,7 @@ async function consultarPersonaNaturalSRI(identificacion, headers) {
 
   const rawNombre =
     registro.nombreCompleto ||
+    registro.razonSocial ||
     registro.nombres ||
     [registro.apellidos, registro.nombres].filter(Boolean).join(' ') ||
     '';

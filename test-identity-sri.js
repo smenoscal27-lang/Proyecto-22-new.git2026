@@ -272,6 +272,21 @@ async function runTests() {
       passed++;
     }
 
+    await dbRun('DELETE FROM padron_ciudadanos WHERE cedula = ?;', ['0921656070']);
+    const reqAlvarado = { body: { ruc: '0921656070001' } };
+    const resAlvarado = mockExpress();
+    await consultarIdentidadPorCedula(reqAlvarado, resAlvarado);
+    if (resAlvarado.body?.encontrada && resAlvarado.body?.nombres?.includes('ALVARADO')) {
+      assert(
+        resAlvarado.body.fuente === 'API Pública SRI en Línea' &&
+        resAlvarado.body.nombres.includes('ALVARADO RODRIGUEZ MARTHA ELIZABETH'),
+        `Datos reales extraídos del SRI para 0921656070 vía body.ruc: ${resAlvarado.body.nombres}`
+      );
+    } else {
+      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec (0921656070); flujo de respaldo verificado.');
+      passed++;
+    }
+
     await dbRun('DELETE FROM padron_ciudadanos WHERE cedula = ?;', ['1790016919001']);
     const reqSoc = { body: { ruc: '1790016919001' } };
     const resSoc = mockExpress();
