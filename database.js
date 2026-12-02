@@ -277,9 +277,7 @@ const initDatabase = () => {
           await dbRun(
             `INSERT INTO reglas_negocio (nombre_regla, condicion_json, accion_resultado, activo)
              VALUES (?, ?, ?, 1)
-             ON CONFLICT(nombre_regla) DO UPDATE SET
-               condicion_json = excluded.condicion_json,
-               accion_resultado = excluded.accion_resultado;`,
+             ON CONFLICT(nombre_regla) DO NOTHING;`,
             r
           );
         }

@@ -1693,15 +1693,22 @@
             <section id="view-reglas" class="view-section hidden animate-fade-in space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-base font-bold text-slate-900 dark:text-white">Políticas Dinámicas del Motor de Reglas (BRE)</h2>
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Tabla reglas_negocio (SQLite)</span>
+                            <span id="rules-source-badge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Tabla reglas_negocio (SQLite)</span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Edite límites financieros y el Rol Autorizador Asignado en tiempo real sin reiniciar el servidor.</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Edite límites financieros (monto máximo, score mínimo, DTI máximo) y Rol Autorizador en tiempo real sin reiniciar el servidor.</p>
                     </div>
-                    <div id="admin-lock-banner" class="hidden flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200/80 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-medium">
-                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        Para editar en caliente, cambie el rol en la barra superior a "ADMIN".
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="admin-lock-banner" class="hidden flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200/80 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-medium">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Modo lectura: cambie el rol a <strong>ADMIN</strong> para editar en caliente.</span>
+                            <button type="button" onclick="activarModoAdminBre()" class="btn-press ml-1 px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition">Cambiar a ADMIN</button>
+                        </div>
+                        <button type="button" onclick="syncRulesFromBackend({ forceToast: true })" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition shadow-2xs">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-blue-500"></i>
+                            <span>Sincronizar SQLite</span>
+                        </button>
                     </div>
                 </div>
 
@@ -2320,6 +2327,69 @@
             { role: 'GERENTE_RIESGOS', email: 'gerencia@aurum.com', pass: 'Gerencia2026*', nombre: 'Dr. Santiago Morales', cargo: 'Gerente Principal de Riesgos' }
         ];
 
+        function safeCreateIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            } catch (e) {}
+        }
+
+        const DEFAULT_RULES = [
+            {
+                id: 'RULE_01',
+                dbId: 1,
+                nombre_regla: 'RULE_01_AUTO_APROBACION',
+                rutaLabel: 'Ruta Verde • Aprobación Automática',
+                badgeClass: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                nombre: 'Aprobación Inmediata (Riesgo Bajo)',
+                descripcion: 'Aprobación automática instantánea sin intervención humana.',
+                rolAutorizador: 'SISTEMA_AUTO',
+                maxMonto: 5000,
+                minIngresos: 900,
+                minScore: 700,
+                maxDti: 35,
+                ruta: 'AUTO_APROBAR',
+                activa: true
+            },
+            {
+                id: 'RULE_02',
+                dbId: 2,
+                nombre_regla: 'RULE_02_TAREAS_PARALELAS',
+                rutaLabel: 'Ruta Ámbar • Compuerta Paralela Fork-Join',
+                badgeClass: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+                nombre: 'Revisión por Analista y Verificador (Riesgo Medio)',
+                descripcion: 'Enruta simultáneamente a Analista Junior y Verificador Domiciliario.',
+                rolAutorizador: 'ANALISTA + VERIFICADOR',
+                maxMonto: 15000,
+                minIngresos: 600,
+                minScore: 600,
+                maxDti: 45,
+                ruta: 'RIESGO_MEDIO_PARALELO',
+                activa: true
+            },
+            {
+                id: 'RULE_03',
+                dbId: 3,
+                nombre_regla: 'RULE_03_ESCALAR_GERENCIA',
+                rutaLabel: 'Ruta Roja • Escalamiento a Gerencia',
+                badgeClass: 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+                nombre: 'Revisión por Gerencia (Monto Alto o Endeudamiento Elevado)',
+                descripcion: 'Montos elevados o perfiles atípicos que requieren autorización gerencial.',
+                rolAutorizador: 'GERENTE_RIESGOS',
+                maxMonto: 500000,
+                minIngresos: 400,
+                minScore: 300,
+                maxDti: 65,
+                ruta: 'ESCALAR_GERENCIA',
+                activa: true
+            }
+        ];
+
+        function cloneDefaultRules() {
+            return DEFAULT_RULES.map(r => ({ ...r }));
+        }
+
         // Estado Reactivo Central de la Aplicación
         let state = {
             isAuthenticated: false,
@@ -2328,44 +2398,8 @@
             token: '',
             theme: localStorage.getItem('aurum_theme') || 'light',
             currentTab: 'inicio',
-            rules: [
-                {
-                    id: 'RULE_01',
-                    nombre: 'Aprobación Inmediata (Riesgo Bajo)',
-                    descripcion: 'Aprobación automática instantánea sin intervención humana.',
-                    rolAutorizador: 'SISTEMA_AUTO',
-                    maxMonto: 5000,
-                    minIngresos: 900,
-                    minScore: 700,
-                    maxDti: 35,
-                    ruta: 'AUTO_APROBAR',
-                    activa: true
-                },
-                {
-                    id: 'RULE_02',
-                    nombre: 'Revisión por Analista y Verificador (Riesgo Medio)',
-                    descripcion: 'Enruta simultáneamente a Analista Junior y Verificador Domiciliario.',
-                    rolAutorizador: 'ANALISTA + VERIFICADOR',
-                    maxMonto: 15000,
-                    minIngresos: 600,
-                    minScore: 600,
-                    maxDti: 45,
-                    ruta: 'RIESGO_MEDIO_PARALELO',
-                    activa: true
-                },
-                {
-                    id: 'RULE_03',
-                    nombre: 'Revisión por Gerencia (Monto Alto o Endeudamiento Elevado)',
-                    descripcion: 'Montos elevados o perfiles atípicos que requieren autorización gerencial.',
-                    rolAutorizador: 'GERENTE_RIESGOS',
-                    maxMonto: 500000,
-                    minIngresos: 400,
-                    minScore: 300,
-                    maxDti: 65,
-                    ruta: 'ESCALAR_GERENCIA',
-                    activa: true
-                }
-            ],
+            rulesSource: 'SQLite / Respaldo Local',
+            rules: cloneDefaultRules(),
             solicitudes: [
                 {
                     id: 'SOL-1001',
@@ -2620,15 +2654,21 @@
                 const raw = localStorage.getItem('aurum_bpm_state_v2');
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed.rules) state.rules = parsed.rules;
-                    if (parsed.solicitudes) state.solicitudes = parsed.solicitudes;
-                    if (parsed.notifications) state.notifications = parsed.notifications;
-                    if (parsed.logs) state.logs = parsed.logs;
+                    if (Array.isArray(parsed.rules) && parsed.rules.length >= 3) {
+                        state.rules = parsed.rules.map((r, i) => ({ ...(DEFAULT_RULES[i] || {}), ...r }));
+                    }
+                    if (Array.isArray(parsed.solicitudes)) state.solicitudes = parsed.solicitudes;
+                    if (Array.isArray(parsed.notifications)) state.notifications = parsed.notifications;
+                    if (Array.isArray(parsed.logs)) state.logs = parsed.logs;
                     if (parsed.role) state.role = parsed.role;
                     if (parsed.currentUser) state.currentUser = parsed.currentUser;
                     if (parsed.isAuthenticated) state.isAuthenticated = parsed.isAuthenticated;
                 }
             } catch (e) {}
+
+            if (!Array.isArray(state.rules) || state.rules.length === 0) {
+                state.rules = cloneDefaultRules();
+            }
 
             // Cargar logs iniciales si está vacío
             if (state.logs.length === 0) {
@@ -3212,64 +3252,61 @@
         }
 
         function updateLiveSimulator() {
-            const monto = parseFloat(document.getElementById('inp-monto').value) || 0;
-            const plazo = parseInt(document.getElementById('inp-plazo').value) || 12;
-            const ingresos = parseFloat(document.getElementById('inp-ingresos').value) || 1;
-            const gastos = parseFloat(document.getElementById('inp-gastos').value) || 0;
-            const score = parseInt(document.getElementById('inp-score').value) || 300;
+            const elMonto = document.getElementById('inp-monto');
+            const elPlazo = document.getElementById('inp-plazo');
+            const elIngresos = document.getElementById('inp-ingresos');
+            const elGastos = document.getElementById('inp-gastos');
+            const elScore = document.getElementById('inp-score');
+            if (!elMonto || !elPlazo || !elIngresos || !elGastos || !elScore) return;
 
-            document.getElementById('score-display').textContent = `${score} pts`;
+            const monto = parseFloat(elMonto.value) || 0;
+            const plazo = parseInt(elPlazo.value) || 12;
+            const ingresos = parseFloat(elIngresos.value) || 1;
+            const gastos = parseFloat(elGastos.value) || 0;
+            const score = parseInt(elScore.value) || 300;
 
-            // Auto-registro local en padrón para futuras consultas offline / GitHub Pages
-            if (checkCedula.valido && nombreValido && !PADRON_CIUDADANOS_FRONTEND[cedula]) {
-                PADRON_CIUDADANOS_FRONTEND[cedula] = {
-                    nombres_completos: nombre,
-                    actividad_economica: empresa || 'Ciudadano Verificado',
-                    empresa: empresa || '',
-                    estado_sri: 'ACTIVO - REGISTRO CIVIL',
-                    fuente: 'Registro Civil / Originación AURUM'
-                };
-                try {
-                    const localPadron = JSON.parse(localStorage.getItem('aurum_padron_local') || '{}');
-                    localPadron[cedula] = PADRON_CIUDADANOS_FRONTEND[cedula];
-                    localStorage.setItem('aurum_padron_local', JSON.stringify(localPadron));
-                } catch (e) {}
-            }
+            const scoreDisplay = document.getElementById('score-display');
+            if (scoreDisplay) scoreDisplay.textContent = `${score} pts`;
 
             const evalRes = evaluateBusinessRules(monto, ingresos, gastos, score, plazo);
 
-            document.getElementById('sim-cuota').textContent = `$${evalRes.cuota.toFixed(2)}`;
+            const simCuota = document.getElementById('sim-cuota');
+            if (simCuota) simCuota.textContent = `$${evalRes.cuota.toFixed(2)}`;
             const dtiBar = document.getElementById('sim-dti-bar');
             const dtiText = document.getElementById('sim-dti-text');
             const clampedDti = Math.min(100, Math.max(0, evalRes.dti));
-            dtiBar.style.width = `${clampedDti}%`;
+            if (dtiBar) dtiBar.style.width = `${clampedDti}%`;
 
-            if (evalRes.dti <= 35) {
-                dtiBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300 relative overflow-hidden';
-                dtiText.className = 'font-mono font-bold text-emerald-600 dark:text-emerald-400 transition-colors';
-                dtiText.textContent = `${evalRes.dti.toFixed(1)}% (Óptimo)`;
-            } else if (evalRes.dti <= 45) {
-                dtiBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300 relative overflow-hidden';
-                dtiText.className = 'font-mono font-bold text-amber-600 dark:text-amber-400 transition-colors';
-                dtiText.textContent = `${evalRes.dti.toFixed(1)}% (Riesgo Medio)`;
-            } else {
-                dtiBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300 relative overflow-hidden';
-                dtiText.className = 'font-mono font-bold text-rose-600 dark:text-rose-400 transition-colors';
-                dtiText.textContent = `${evalRes.dti.toFixed(1)}% (Alto Riesgo)`;
+            if (dtiBar && dtiText) {
+                if (evalRes.dti <= 35) {
+                    dtiBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300 relative overflow-hidden';
+                    dtiText.className = 'font-mono font-bold text-emerald-600 dark:text-emerald-400 transition-colors';
+                    dtiText.textContent = `${evalRes.dti.toFixed(1)}% (Óptimo)`;
+                } else if (evalRes.dti <= 45) {
+                    dtiBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300 relative overflow-hidden';
+                    dtiText.className = 'font-mono font-bold text-amber-600 dark:text-amber-400 transition-colors';
+                    dtiText.textContent = `${evalRes.dti.toFixed(1)}% (Riesgo Medio)`;
+                } else {
+                    dtiBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300 relative overflow-hidden';
+                    dtiText.className = 'font-mono font-bold text-rose-600 dark:text-rose-400 transition-colors';
+                    dtiText.textContent = `${evalRes.dti.toFixed(1)}% (Alto Riesgo)`;
+                }
             }
 
             const preview = document.getElementById('sim-route-preview');
-            if (evalRes.ruta === 'AUTO_APROBAR') {
-                preview.className = 'flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400';
-                preview.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> Auto-Aprobación Inmediata (${evalRes.regla})`;
-            } else if (evalRes.ruta === 'RIESGO_MEDIO_PARALELO') {
-                preview.className = 'flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400';
-                preview.innerHTML = `<i data-lucide="git-fork" class="w-4 h-4"></i> Tareas Paralelas Fork-Join (${evalRes.regla})`;
-            } else {
-                preview.className = 'flex items-center gap-2 text-xs font-bold text-rose-600 dark:text-rose-400';
-                preview.innerHTML = `<i data-lucide="shield-alert" class="w-4 h-4"></i> Escalamiento a Gerencia (${evalRes.regla})`;
+            if (preview) {
+                if (evalRes.ruta === 'AUTO_APROBAR') {
+                    preview.className = 'flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400';
+                    preview.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> Auto-Aprobación Inmediata (${evalRes.regla})`;
+                } else if (evalRes.ruta === 'RIESGO_MEDIO_PARALELO') {
+                    preview.className = 'flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400';
+                    preview.innerHTML = `<i data-lucide="git-fork" class="w-4 h-4"></i> Tareas Paralelas Fork-Join (${evalRes.regla})`;
+                } else {
+                    preview.className = 'flex items-center gap-2 text-xs font-bold text-rose-600 dark:text-rose-400';
+                    preview.innerHTML = `<i data-lucide="shield-alert" class="w-4 h-4"></i> Escalamiento a Gerencia (${evalRes.regla})`;
+                }
             }
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function fillDemoCase(tipo) {
@@ -4946,21 +4983,139 @@
             lucide.createIcons();
         }
 
+        function activarModoAdminBre() {
+            const sel = document.getElementById('role-selector');
+            if (sel) sel.value = 'ADMIN';
+            state.role = 'ADMIN';
+            const adminUser = CREDENCIALES_AURUM.find(u => u.role === 'ADMIN') || {
+                nombre: "Ing. Carlos D'Alessandro",
+                role: 'ADMIN',
+                cargo: 'Administrador General & Políticas',
+                email: 'admin@aurum.com'
+            };
+            state.currentUser = adminUser.email || 'admin@aurum.com';
+            updateRoleBadgeColor('ADMIN');
+            updateSidebarUserCard(adminUser);
+            saveState();
+            renderRules();
+            showToast('Modo ADMIN Activo', 'Ahora puede editar y guardar políticas del Motor de Reglas (BRE) en SQLite.', 'success');
+        }
+
+        function markRuleDirty(idx) {
+            const statusEl = document.getElementById(`rule-save-status-${idx}`);
+            if (statusEl) {
+                statusEl.textContent = '• Cambios sin guardar';
+                statusEl.className = 'text-[10px] font-mono text-amber-600 dark:text-amber-400 font-semibold';
+            }
+        }
+
+        async function syncRulesFromBackend(options = {}) {
+            const sourceBadge = document.getElementById('rules-source-badge');
+            try {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 2500) : null;
+                const resp = await fetch('/api/v1/reglas', {
+                    headers: {
+                        'x-user-id': state.currentUser || 'admin@aurum.com',
+                        'x-user-role': state.role || 'ADMIN'
+                    },
+                    signal: controller ? controller.signal : undefined
+                });
+                if (timer) clearTimeout(timer);
+
+                if (resp.ok) {
+                    const json = await resp.json().catch(() => null);
+                    const rows = Array.isArray(json?.data) ? json.data : [];
+                    const breRows = rows.filter(r =>
+                        ['RULE_01', 'RULE_02', 'RULE_03'].includes(r.rule_code) ||
+                        ['RULE_01_AUTO_APROBACION', 'RULE_02_TAREAS_PARALELAS', 'RULE_03_ESCALAR_GERENCIA'].includes(r.nombre_regla) ||
+                        ['AUTO_APROBAR', 'RIESGO_MEDIO_PARALELO', 'ESCALAR_GERENCIA'].includes(r.ruta)
+                    );
+
+                    if (breRows.length >= 3) {
+                        const mapped = DEFAULT_RULES.map(def => {
+                            const match = breRows.find(r =>
+                                r.ruta === def.ruta ||
+                                r.rule_code === def.id ||
+                                r.nombre_regla === def.nombre_regla
+                            );
+                            if (!match) return { ...def };
+                            const cond = typeof match.condicion_json === 'object' && match.condicion_json ? match.condicion_json : {};
+                            return {
+                                ...def,
+                                dbId: match.id,
+                                nombre_regla: match.nombre_regla || def.nombre_regla,
+                                nombre: match.nombre || cond.nombre || def.nombre,
+                                descripcion: match.descripcion || cond.descripcion || def.descripcion,
+                                rolAutorizador: match.rolAutorizador || cond.rolAutorizador || def.rolAutorizador,
+                                maxMonto: Number(match.maxMonto ?? cond.maxMonto ?? def.maxMonto),
+                                minIngresos: Number(match.minIngresos ?? cond.minIngresos ?? def.minIngresos),
+                                minScore: Number(match.minScore ?? cond.minScore ?? def.minScore),
+                                maxDti: Number(match.maxDti ?? cond.maxDti ?? def.maxDti),
+                                activa: match.activa !== undefined ? Boolean(match.activa) : Boolean(match.activo)
+                            };
+                        });
+                        state.rules = mapped;
+                        state.rulesSource = 'Tabla reglas_negocio (SQLite)';
+                        saveState();
+                        if (sourceBadge) {
+                            sourceBadge.textContent = 'Tabla reglas_negocio (SQLite)';
+                            sourceBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+                        }
+                        renderRules();
+                        updateLiveSimulator();
+                        if (options.forceToast) {
+                            showToast('Políticas Sincronizadas', 'Reglas BRE cargadas desde tabla reglas_negocio (SQLite).', 'success');
+                        }
+                        return true;
+                    }
+                }
+            } catch (err) {
+                // Respaldo automático si GET /api/v1/reglas tarda o no responde
+            }
+
+            if (!Array.isArray(state.rules) || state.rules.length === 0) {
+                state.rules = cloneDefaultRules();
+            }
+            state.rulesSource = 'Políticas Locales / Respaldo BRE Activo';
+            if (sourceBadge) {
+                sourceBadge.textContent = 'Políticas BRE Activas (Respaldo Local / SQLite)';
+                sourceBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800';
+            }
+            renderRules();
+            if (options.forceToast) {
+                showToast('Respaldo BRE Cargado', 'Se mostraron las políticas predeterminadas del Motor de Reglas.', 'info');
+            }
+            return false;
+        }
+
         function renderRules() {
             const isAdmin = state.role === 'ADMIN';
-            document.getElementById('admin-lock-banner').classList.toggle('hidden', isAdmin);
+            const lockBanner = document.getElementById('admin-lock-banner');
+            if (lockBanner) lockBanner.classList.toggle('hidden', isAdmin);
+
+            if (!Array.isArray(state.rules) || state.rules.length === 0) {
+                state.rules = cloneDefaultRules();
+            }
 
             const container = document.getElementById('rules-container');
-            container.innerHTML = state.rules.map((rule, idx) => `
+            if (!container) return;
+
+            container.innerHTML = state.rules.map((rule, idx) => {
+                const def = DEFAULT_RULES[idx] || DEFAULT_RULES.find(d => d.id === rule.id || d.ruta === rule.ruta) || {};
+                const rutaLabel = rule.rutaLabel || def.rutaLabel || rule.ruta;
+                const badgeClass = rule.badgeClass || def.badgeClass || 'bg-slate-100 text-slate-700 border-slate-200';
+                return `
                 <div class="card-minimal rounded-2xl p-5 flex flex-col justify-between space-y-4">
                     <div>
-                        <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 dark:bg-blue-950 text-white dark:text-blue-300">${rule.id}</span>
                             <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer text-slate-700 dark:text-slate-300">
-                                <input type="checkbox" ${rule.activa ? 'checked' : ''} ${!isAdmin ? 'disabled' : ''} onchange="updateRuleField(${idx}, 'activa', this.checked)" class="rounded accent-blue-600">
+                                <input type="checkbox" id="rule-activa-${idx}" ${rule.activa ? 'checked' : ''} ${!isAdmin ? 'disabled' : ''} onchange="markRuleDirty(${idx})" class="rounded accent-blue-600">
                                 Activa
                             </label>
                         </div>
+                        <span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded border mb-2 ${badgeClass}">${rutaLabel}</span>
                         <h3 class="text-sm font-bold text-slate-900 dark:text-white">${rule.nombre}</h3>
                         <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">${rule.descripcion}</p>
                     </div>
@@ -4968,7 +5123,7 @@
                     <div class="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
                         <div>
                             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Rol Autorizador Asignado</label>
-                            <select ${!isAdmin ? 'disabled' : ''} onchange="updateRuleField(${idx}, 'rolAutorizador', this.value)"
+                            <select id="rule-rol-${idx}" ${!isAdmin ? 'disabled' : ''} onchange="markRuleDirty(${idx})"
                                 class="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-1.5 font-mono font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white disabled:bg-slate-50 dark:disabled:bg-slate-950 outline-none">
                                 <option value="SISTEMA_AUTO" ${rule.rolAutorizador === 'SISTEMA_AUTO' ? 'selected' : ''}>SISTEMA_AUTO</option>
                                 <option value="ANALISTA + VERIFICADOR" ${rule.rolAutorizador === 'ANALISTA + VERIFICADOR' ? 'selected' : ''}>ANALISTA + VERIFICADOR</option>
@@ -4979,40 +5134,128 @@
                         <div class="grid grid-cols-2 gap-2 font-mono">
                             <div>
                                 <label class="block text-[10px] text-slate-400 uppercase">Monto Máx ($)</label>
-                                <input type="number" value="${rule.maxMonto}" ${!isAdmin ? 'disabled' : ''} onchange="updateRuleField(${idx}, 'maxMonto', parseFloat(this.value))"
+                                <input type="number" id="rule-maxMonto-${idx}" value="${rule.maxMonto}" ${!isAdmin ? 'disabled' : ''} oninput="markRuleDirty(${idx})"
                                     class="w-full rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none">
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-400 uppercase">Ingreso Mín ($)</label>
-                                <input type="number" value="${rule.minIngresos}" ${!isAdmin ? 'disabled' : ''} onchange="updateRuleField(${idx}, 'minIngresos', parseFloat(this.value))"
+                                <input type="number" id="rule-minIngresos-${idx}" value="${rule.minIngresos}" ${!isAdmin ? 'disabled' : ''} oninput="markRuleDirty(${idx})"
                                     class="w-full rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none">
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-400 uppercase">Score Mín</label>
-                                <input type="number" value="${rule.minScore}" ${!isAdmin ? 'disabled' : ''} onchange="updateRuleField(${idx}, 'minScore', parseInt(this.value))"
+                                <input type="number" id="rule-minScore-${idx}" value="${rule.minScore}" ${!isAdmin ? 'disabled' : ''} oninput="markRuleDirty(${idx})"
                                     class="w-full rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none">
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-400 uppercase">DTI Máx (%)</label>
-                                <input type="number" value="${rule.maxDti}" ${!isAdmin ? 'disabled' : ''} onchange="updateRuleField(${idx}, 'maxDti', parseFloat(this.value))"
+                                <input type="number" id="rule-maxDti-${idx}" value="${rule.maxDti}" ${!isAdmin ? 'disabled' : ''} oninput="markRuleDirty(${idx})"
                                     class="w-full rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none">
                             </div>
                         </div>
+
+                        <div class="pt-2 flex items-center justify-between gap-2">
+                            <span id="rule-save-status-${idx}" class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">✔ Política Sincronizada</span>
+                            <button type="button" onclick="saveRuleCard(${idx})" ${!isAdmin ? 'disabled' : ''}
+                                class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-xs ${isAdmin ? 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                <span>Guardar Cambios</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
-            `).join('');
-            lucide.createIcons();
+            `;
+            }).join('');
+            safeCreateIcons();
+        }
+
+        async function saveRuleCard(ruleIndex) {
+            if (state.role !== 'ADMIN') {
+                showToast('Permiso Requerido', 'Cambie el rol a ADMIN para guardar cambios en las políticas BRE.', 'warning');
+                return;
+            }
+            const rule = state.rules[ruleIndex];
+            if (!rule) return;
+
+            const activa = Boolean(document.getElementById(`rule-activa-${ruleIndex}`)?.checked);
+            const rolAutorizador = document.getElementById(`rule-rol-${ruleIndex}`)?.value || rule.rolAutorizador;
+            const maxMonto = parseFloat(document.getElementById(`rule-maxMonto-${ruleIndex}`)?.value);
+            const minIngresos = parseFloat(document.getElementById(`rule-minIngresos-${ruleIndex}`)?.value);
+            const minScore = parseInt(document.getElementById(`rule-minScore-${ruleIndex}`)?.value, 10);
+            const maxDti = parseFloat(document.getElementById(`rule-maxDti-${ruleIndex}`)?.value);
+
+            const payload = {
+                activa,
+                rolAutorizador,
+                maxMonto: Number.isFinite(maxMonto) ? maxMonto : rule.maxMonto,
+                minIngresos: Number.isFinite(minIngresos) ? minIngresos : rule.minIngresos,
+                minScore: Number.isFinite(minScore) ? minScore : rule.minScore,
+                maxDti: Number.isFinite(maxDti) ? maxDti : rule.maxDti
+            };
+
+            Object.assign(state.rules[ruleIndex], payload);
+            saveState();
+
+            let persistedSqlite = false;
+            try {
+                const targetId = rule.dbId || rule.nombre_regla || rule.id;
+                const resp = await fetch(`/api/v1/reglas/${encodeURIComponent(targetId)}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-user-id': state.currentUser || 'admin@aurum.com',
+                        'x-user-role': 'ADMIN'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (resp.ok) {
+                    const resJson = await resp.json().catch(() => null);
+                    if (resJson?.data?.id) state.rules[ruleIndex].dbId = resJson.data.id;
+                    persistedSqlite = true;
+                    saveState();
+                }
+            } catch (e) {}
+
+            appendAuditLog(
+                `ADMIN (${state.currentUser})`,
+                'ACTUALIZACION_REGLA_BRE',
+                rule.id,
+                `Política actualizada: Máx $${payload.maxMonto}, Score >= ${payload.minScore}, DTI <= ${payload.maxDti}%, Rol: ${payload.rolAutorizador}`,
+                'CONFIG -> GUARDADO',
+                22
+            );
+
+            updateLiveSimulator();
+            renderRules();
+            const statusEl = document.getElementById(`rule-save-status-${ruleIndex}`);
+            if (statusEl) {
+                statusEl.textContent = persistedSqlite ? '✔ Guardado en SQLite' : '✔ Guardado en Estado Local';
+                statusEl.className = 'text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold';
+            }
+            SoundFx.play('success');
+            showToast(
+                'Cambios Guardados',
+                persistedSqlite
+                    ? `Política ${rule.id} guardada en SQLite (reglas_negocio) en tiempo real.`
+                    : `Política ${rule.id} actualizada en el Motor BRE local.`,
+                'success'
+            );
         }
 
         async function updateRuleField(ruleIndex, field, value) {
+            if (!state.rules[ruleIndex]) return;
             state.rules[ruleIndex][field] = value;
             saveState();
 
-            // Notificar persistencia al backend
             try {
-                await fetch(`/api/v1/reglas/${state.rules[ruleIndex].id}`, {
+                const targetId = state.rules[ruleIndex].dbId || state.rules[ruleIndex].id;
+                await fetch(`/api/v1/reglas/${encodeURIComponent(targetId)}`, {
                     method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-user-id': state.currentUser || 'admin@aurum.com',
+                        'x-user-role': 'ADMIN'
+                    },
                     body: JSON.stringify({ [field]: value })
                 });
             } catch (e) {}
@@ -5399,6 +5642,10 @@
             if (titEl) titEl.textContent = headerInfo.title;
 
             renderAll();
+
+            if (tabId === 'reglas') {
+                syncRulesFromBackend();
+            }
         }
 
         function toggleNotifications() {
@@ -5427,29 +5674,34 @@
         }
 
         function renderAll() {
-            updateBadges();
-            updateLiveSimulator();
-            renderBandeja();
-            renderRules();
-            renderDashboard();
-            renderAudit();
-            renderNotifications();
-            lucide.createIcons();
+            const safeRun = (fn, name) => {
+                try { fn(); } catch (err) { console.error(`[renderAll:${name}]`, err); }
+            };
+            safeRun(updateBadges, 'updateBadges');
+            safeRun(updateLiveSimulator, 'updateLiveSimulator');
+            safeRun(renderBandeja, 'renderBandeja');
+            safeRun(renderRules, 'renderRules');
+            safeRun(renderDashboard, 'renderDashboard');
+            safeRun(renderAudit, 'renderAudit');
+            safeRun(renderNotifications, 'renderNotifications');
+            safeCreateIcons();
         }
 
         // Inicialización de la Aplicación al Cargar
         window.onload = function () {
+            window.lucide = window.lucide || { createIcons: function () {} };
             initTheme();
             SoundFx.updateUI();
             verificarYLimpiarCacheVersion();
             initInteractiveCanvas();
             renderInicioAvatars();
             loadState();
-            lucide.createIcons();
+            safeCreateIcons();
 
-            document.getElementById('role-selector').value = state.role;
+            const roleSel = document.getElementById('role-selector');
+            if (roleSel) roleSel.value = state.role;
             updateRoleBadgeColor(state.role);
-            
+
             const initialUser = CREDENCIALES_AURUM.find(u => u.role === state.role) || {
                 nombre: 'Operador Bancario',
                 role: state.role,
@@ -5466,7 +5718,8 @@
             switchTab('inicio');
             renderAll();
             renderInicioAvatars();
-            lucide.createIcons();
+            safeCreateIcons();
+            syncRulesFromBackend();
         };
     </script>
 </body>

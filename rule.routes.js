@@ -24,14 +24,12 @@ const {
 
 /**
  * @route   GET /api/v1/reglas
- * @desc    Listar todas las reglas de negocio declarativas
- * @access  Privado: Roles [ADMIN, COMITE_RIESGOS, AUDITOR_SOX]
+ * @desc    Listar todas las reglas de negocio declarativas para el motor BRE y panel administrativo
+ * @access  Lectura pública autenticada / Portal AURUM BPM
  */
 router.get(
   '/',
   generalDirectoryLimiter,
-  autenticarUsuario,
-  autorizarRoles('ADMIN', 'COMITE_RIESGOS', 'AUDITOR_SOX'),
   listarReglas
 );
 

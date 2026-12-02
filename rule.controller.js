@@ -33,6 +33,102 @@ const registrarAuditoriaRegla = async (accion, usuario, detalle) => {
   } catch {}
 };
 
+const DEFAULT_BRE_RULES = [
+  {
+    ruleCode: 'RULE_01',
+    nombre_regla: 'RULE_01_AUTO_APROBACION',
+    nombre: 'Aprobación Inmediata (Riesgo Bajo)',
+    descripcion: 'Aprobación automática instantánea sin intervención humana.',
+    maxMonto: 5000,
+    minIngresos: 900,
+    minScore: 700,
+    maxDti: 35,
+    rolAutorizador: 'SISTEMA_AUTO',
+    ruta: 'AUTO_APROBAR',
+    accion_resultado: 'APROBACION_DIRECTA'
+  },
+  {
+    ruleCode: 'RULE_02',
+    nombre_regla: 'RULE_02_TAREAS_PARALELAS',
+    nombre: 'Revisión por Analista y Verificador (Riesgo Medio)',
+    descripcion: 'Enruta simultáneamente a Analista Junior y Verificador Domiciliario.',
+    maxMonto: 15000,
+    minIngresos: 600,
+    minScore: 600,
+    maxDti: 45,
+    rolAutorizador: 'ANALISTA + VERIFICADOR',
+    ruta: 'RIESGO_MEDIO_PARALELO',
+    accion_resultado: 'DISPARAR_TAREAS_PARALELAS'
+  },
+  {
+    ruleCode: 'RULE_03',
+    nombre_regla: 'RULE_03_ESCALAR_GERENCIA',
+    nombre: 'Revisión por Gerencia (Monto Alto o Endeudamiento Elevado)',
+    descripcion: 'Montos elevados o perfiles atípicos que requieren autorización gerencial.',
+    maxMonto: 500000,
+    minIngresos: 400,
+    minScore: 300,
+    maxDti: 65,
+    rolAutorizador: 'GERENTE_RIESGOS',
+    ruta: 'ESCALAR_GERENCIA',
+    accion_resultado: 'REVISION_GERENCIA'
+  }
+];
+
+const ensureBreUiRules = async () => {
+  for (const r of DEFAULT_BRE_RULES) {
+    await dbRun(
+      `INSERT OR IGNORE INTO reglas_negocio (nombre_regla, condicion_json, accion_resultado, activo)
+       VALUES (?, ?, ?, 1)`,
+      [
+        r.nombre_regla,
+        JSON.stringify({
+          ruleCode: r.ruleCode,
+          nombre: r.nombre,
+          descripcion: r.descripcion,
+          maxMonto: r.maxMonto,
+          minIngresos: r.minIngresos,
+          minScore: r.minScore,
+          maxDti: r.maxDti,
+          rolAutorizador: r.rolAutorizador,
+          ruta: r.ruta
+        }),
+        r.accion_resultado
+      ]
+    );
+  }
+};
+
+const formatRuleRow = (r) => {
+  let condicionParsed = {};
+  try {
+    condicionParsed = typeof r.condicion_json === 'string'
+      ? JSON.parse(r.condicion_json)
+      : (r.condicion_json || {});
+  } catch {
+    condicionParsed = {};
+  }
+  const baseDef = DEFAULT_BRE_RULES.find(
+    d => r.nombre_regla && (r.nombre_regla === d.nombre_regla || r.nombre_regla.startsWith(d.ruleCode))
+  );
+
+  return {
+    ...r,
+    rule_code: condicionParsed.ruleCode || baseDef?.ruleCode || String(r.id),
+    nombre: condicionParsed.nombre || baseDef?.nombre || r.nombre_regla,
+    descripcion: condicionParsed.descripcion || condicionParsed.mensaje || baseDef?.descripcion || r.accion_resultado,
+    rolAutorizador: condicionParsed.rolAutorizador || baseDef?.rolAutorizador || 'SISTEMA_AUTO',
+    maxMonto: condicionParsed.maxMonto !== undefined ? Number(condicionParsed.maxMonto) : baseDef?.maxMonto,
+    minIngresos: condicionParsed.minIngresos !== undefined ? Number(condicionParsed.minIngresos) : baseDef?.minIngresos,
+    minScore: condicionParsed.minScore !== undefined ? Number(condicionParsed.minScore) : baseDef?.minScore,
+    maxDti: condicionParsed.maxDti !== undefined ? Number(condicionParsed.maxDti) : baseDef?.maxDti,
+    ruta: condicionParsed.ruta || baseDef?.ruta || r.accion_resultado,
+    condicion_json: condicionParsed,
+    activo: Boolean(r.activo),
+    activa: Boolean(r.activo)
+  };
+};
+
 /**
  * @desc    Listar todas las reglas de negocio configuradas en el motor BPM
  * @route   GET /api/v1/reglas
@@ -40,23 +136,14 @@ const registrarAuditoriaRegla = async (accion, usuario, detalle) => {
 const listarReglas = async (req, res) => {
   try {
     await seedRulesIfEmpty();
+    await ensureBreUiRules();
     const reglas = await dbAll('SELECT * FROM reglas_negocio ORDER BY id ASC');
-
-    const formateadas = reglas.map(r => {
-      let condicionParsed = r.condicion_json;
-      try {
-        condicionParsed = JSON.parse(r.condicion_json);
-      } catch {}
-      return {
-        ...r,
-        condicion_json: condicionParsed,
-        activo: Boolean(r.activo)
-      };
-    });
+    const formateadas = reglas.map(formatRuleRow);
 
     return res.status(200).json({
       exito: true,
       total: formateadas.length,
+      fuente: 'SQLite reglas_negocio',
       data: formateadas
     });
   } catch (error) {
@@ -168,11 +255,35 @@ const actualizarRegla = async (req, res) => {
     } = req.body;
     const usuarioResponsable = sanitizarTexto(req.user?.id || req.headers['x-user-id'] || 'ADMIN');
 
-    const reglaExistente = await dbGet('SELECT * FROM reglas_negocio WHERE id = ?', [id]);
+    await ensureBreUiRules();
+
+    const idStr = String(id || '').trim();
+    let reglaExistente = null;
+    if (/^\d+$/.test(idStr)) {
+      reglaExistente = await dbGet('SELECT * FROM reglas_negocio WHERE id = ?', [Number(idStr)]);
+    }
+    if (!reglaExistente) {
+      reglaExistente = await dbGet(
+        'SELECT * FROM reglas_negocio WHERE nombre_regla = ? OR nombre_regla LIKE ? LIMIT 1',
+        [idStr, `${idStr}_%`]
+      );
+    }
+    if (!reglaExistente) {
+      const todas = await dbAll('SELECT * FROM reglas_negocio ORDER BY id ASC');
+      reglaExistente = todas.find((r) => {
+        try {
+          const parsed = JSON.parse(r.condicion_json || '{}');
+          return parsed.ruleCode === idStr || parsed.ruta === idStr;
+        } catch {
+          return false;
+        }
+      }) || null;
+    }
+
     if (!reglaExistente) {
       return res.status(404).json({
         exito: false,
-        error: `No se encontró la regla con ID ${id}.`
+        error: `No se encontró la regla con identificador ${id}.`
       });
     }
 
@@ -234,7 +345,7 @@ const actualizarRegla = async (req, res) => {
       });
     }
 
-    params.push(id);
+    params.push(reglaExistente.id);
     await dbRun(`UPDATE reglas_negocio SET ${campos.join(', ')} WHERE id = ?`, params);
 
     // Auditoría inmutable de la modificación
@@ -242,21 +353,19 @@ const actualizarRegla = async (req, res) => {
       'REGLA_NEGOCIO_MODIFICADA',
       usuarioResponsable,
       {
-        regla_id: id,
+        regla_id: reglaExistente.id,
+        identificador_solicitud: id,
         nombre_regla: reglaExistente.nombre_regla,
         cambios
       }
     );
 
-    const reglaActualizada = await dbGet('SELECT * FROM reglas_negocio WHERE id = ?', [id]);
+    const reglaActualizada = await dbGet('SELECT * FROM reglas_negocio WHERE id = ?', [reglaExistente.id]);
 
     return res.status(200).json({
       exito: true,
       mensaje: 'Regla de negocio actualizada en caliente exitosamente.',
-      data: {
-        ...reglaActualizada,
-        condicion_json: JSON.parse(reglaActualizada.condicion_json)
-      }
+      data: formatRuleRow(reglaActualizada)
     });
   } catch (error) {
     console.error('[-] Error en actualizarRegla:', error);
