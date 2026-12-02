@@ -69,6 +69,9 @@ async function ejecutarResetFabrica() {
   await dbRun('DELETE FROM bitacora_auditoria;');
   await dbRun('DELETE FROM trazabilidad_auditoria;');
   await dbRun('DELETE FROM notificaciones;');
+  await dbRun('DELETE FROM padron_ciudadanos;');
+  const { syncPadronCiudadanos } = require('./identity.controller');
+  await syncPadronCiudadanos();
 
   // Reiniciar secuencias de SQLite para que los IDs comiencen desde 1
   try {

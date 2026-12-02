@@ -436,7 +436,7 @@ const initDatabase = () => {
             cedula TEXT PRIMARY KEY,
             nombres TEXT NOT NULL,
             estado TEXT NOT NULL DEFAULT 'ACTIVO - REGISTRO CIVIL',
-            actividad TEXT DEFAULT 'Empleado Privado',
+            actividad TEXT DEFAULT 'Ciudadano Verificado',
             empresa TEXT DEFAULT '',
             fuente TEXT DEFAULT 'Padrón Institucional Verificado (Registro Civil)',
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP

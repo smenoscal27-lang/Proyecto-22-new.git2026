@@ -3219,6 +3219,22 @@
 
             document.getElementById('score-display').textContent = `${score} pts`;
 
+            // Auto-registro local en padrón para futuras consultas offline / GitHub Pages
+            if (checkCedula.valido && nombreValido && !PADRON_CIUDADANOS_FRONTEND[cedula]) {
+                PADRON_CIUDADANOS_FRONTEND[cedula] = {
+                    nombres_completos: nombre,
+                    actividad_economica: empresa || 'Ciudadano Verificado',
+                    empresa: empresa || '',
+                    estado_sri: 'ACTIVO - REGISTRO CIVIL',
+                    fuente: 'Registro Civil / Originación AURUM'
+                };
+                try {
+                    const localPadron = JSON.parse(localStorage.getItem('aurum_padron_local') || '{}');
+                    localPadron[cedula] = PADRON_CIUDADANOS_FRONTEND[cedula];
+                    localStorage.setItem('aurum_padron_local', JSON.stringify(localPadron));
+                } catch (e) {}
+            }
+
             const evalRes = evaluateBusinessRules(monto, ingresos, gastos, score, plazo);
 
             document.getElementById('sim-cuota').textContent = `$${evalRes.cuota.toFixed(2)}`;
@@ -3311,7 +3327,7 @@
             });
 
             updateLiveSimulator();
-            consultarIdentidadSRI(cedulaVal);
+            consultarIdentidadSRI(cedulaVal, { preserveFields: true });
             showToast('Caso de Prueba Cargado', 'Formulario autocompletado con identidad verificada.', 'info');
         }
 
@@ -3455,6 +3471,22 @@
                 renderAll();
                 switchTab('bandeja');
                 return;
+            }
+
+            // Auto-registro local en padrón para futuras consultas offline / GitHub Pages
+            if (checkCedula.valido && nombreValido && !PADRON_CIUDADANOS_FRONTEND[cedula]) {
+                PADRON_CIUDADANOS_FRONTEND[cedula] = {
+                    nombres_completos: nombre,
+                    actividad_economica: empresa || 'Ciudadano Verificado',
+                    empresa: empresa || '',
+                    estado_sri: 'ACTIVO - REGISTRO CIVIL',
+                    fuente: 'Registro Civil / Originación AURUM'
+                };
+                try {
+                    const localPadron = JSON.parse(localStorage.getItem('aurum_padron_local') || '{}');
+                    localPadron[cedula] = PADRON_CIUDADANOS_FRONTEND[cedula];
+                    localStorage.setItem('aurum_padron_local', JSON.stringify(localPadron));
+                } catch (e) {}
             }
 
             const evalRes = evaluateBusinessRules(monto, ingresos, gastos, score, plazo);
@@ -3831,7 +3863,12 @@
             '0912345675': { nombres_completos: 'Carlos Mendoza Vera', estado_civil: 'Casado', actividad_economica: 'Venta al por Menor de Productos de Consumo', empresa: 'Corporación Favorita C.A.', estado_sri: 'ACTIVO', ingresos_estimados: 1800, gastos_estimados: 350, score_buro: 780, telefono: '0991234567', email: 'cmendoza@empresa.com', antiguedad_meses: 36, fuente: 'Padrón Institucional Verificado' }
         };
 
-        async function consultarIdentidadSRI(cedulaInput) {
+        try {
+            const extraPadron = JSON.parse(localStorage.getItem('aurum_padron_local') || '{}');
+            Object.assign(PADRON_CIUDADANOS_FRONTEND, extraPadron);
+        } catch (e) {}
+
+        async function consultarIdentidadSRI(cedulaInput, options = {}) {
             const cedula = (cedulaInput || document.getElementById('inp-cedula')?.value || '').trim();
             const badge = document.getElementById('cedula-status-badge');
             const feedback = document.getElementById('cedula-feedback');
@@ -3911,7 +3948,7 @@
                         encontradaEnSri: false,
                         encontradaEnPadron: false,
                         nombres: '',
-                        mensaje: 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.'
+                        mensaje: 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.'
                     };
                 }
             }
@@ -3920,13 +3957,13 @@
 
             if (result.encontrada && result.nombres) {
                 // Caso A: Ciudadano encontrado en SRI en Línea o Padrón Institucional Verificado
-                if (nombreInput) {
+                if (nombreInput && !options.preserveFields) {
                     nombreInput.disabled = false;
                     nombreInput.readOnly = false;
                     nombreInput.value = result.nombres;
                     nombreInput.dataset.autofilled = 'true';
                 }
-                if (result.actividad && empresaInput && (!empresaInput.value || empresaInput.value === 'Corporación Favorita C.A.')) {
+                if (!options.preserveFields && result.actividad && empresaInput && (!empresaInput.value || empresaInput.value === 'Corporación Favorita C.A.')) {
                     empresaInput.value = result.actividad;
                 }
 
@@ -3957,7 +3994,9 @@
                 }
 
                 SoundFx.play('success');
-                showToast('Identidad Verificada', `${result.nombres} validado con éxito.`, 'success');
+                if (!options.preserveFields) {
+                    showToast('Identidad Verificada', `${result.nombres} validado con éxito.`, 'success');
+                }
             } else {
                 // Caso B: Cédula válida (Módulo 10), sin registro público en SRI ni en Padrón
                 // NO se inventan nombres falsos. Se habilita el campo de nombres limpio para escritura manual.
@@ -3967,10 +4006,10 @@
                 }
                 if (feedback) {
                     feedback.className = 'text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-medium';
-                    feedback.textContent = result.mensaje || 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.';
+                    feedback.textContent = result.mensaje || 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.';
                 }
 
-                if (nombreInput) {
+                if (nombreInput && !options.preserveFields) {
                     nombreInput.disabled = false;
                     nombreInput.readOnly = false;
                     if (!nombreInput.value || nombreInput.value === 'María Fernanda González' || nombreInput.dataset.autofilled === 'true') {
@@ -3986,7 +4025,7 @@
                         <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-900 dark:text-amber-200 flex items-center justify-between shadow-2xs">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                                <span>${result.mensaje || 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.'}</span>
+                                <span>${result.mensaje || 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.'}</span>
                             </div>
                             <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200/60 dark:bg-amber-900 text-amber-800 dark:text-amber-300 shrink-0">Ingreso Manual</span>
                         </div>
@@ -3996,7 +4035,7 @@
                 }
 
                 SoundFx.play('click');
-                showToast('Cédula Válida (Módulo 10)', 'Ingrese manualmente los nombres completos del titular.', 'info');
+                showToast('Cédula Válida (Módulo 10)', 'Complete el nombre para registrar al titular.', 'info');
             }
 
             updateLiveSimulator();

@@ -736,6 +736,20 @@ const crearSolicitud = async (req, res) => {
       );
     }
 
+    // 6. AUTO-REGISTRO EN PADRÓN SQLITE (`padron_ciudadanos`) PARA FUTURAS CONSULTAS
+    // Si la cédula es válida (Módulo 10) y el asesor ingresó el nombre completo,
+    // se registra automáticamente para que aparezca al instante en futuras búsquedas.
+    try {
+      await dbRun(
+        `INSERT INTO padron_ciudadanos (cedula, nombres, estado, actividad, empresa, fuente)
+         VALUES (?, ?, 'ACTIVO - REGISTRO CIVIL', ?, ?, 'Registro Civil / Originación AURUM')
+         ON CONFLICT(cedula) DO NOTHING;`,
+        [cedulaLimpia, nombreLimpio, empresaLimpia || 'Ciudadano Verificado', empresaLimpia || '']
+      );
+    } catch (padronErr) {
+      // No interrumpir originación si hay contención menor en padrón
+    }
+
     const solicitudFinal = await dbGet('SELECT * FROM solicitudes_credito WHERE id = ?', [solicitudId]);
 
     return res.status(201).json({

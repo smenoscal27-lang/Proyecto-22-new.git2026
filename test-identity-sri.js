@@ -4,13 +4,14 @@
  * ============================================================================
  */
 
-const { initDatabase, dbGet } = require('./database');
+const { initDatabase, dbGet, dbRun } = require('./database');
 const {
   consultarIdentidadPorCedula,
   consultarSRIEnLinea,
   syncPadronCiudadanos,
   PADRON_INSTITUCIONAL
 } = require('./identity.controller');
+const { crearSolicitud } = require('./credit.controller');
 
 // Mock helper para simular req/res de Express
 function mockExpress() {
@@ -95,7 +96,7 @@ async function runTests() {
     assert(
       res.statusCode === 400 &&
       res.body.valida === false &&
-      res.body.error === 'Cédula ecuatoriana inválida (fallo en dígito verificador Módulo 10).',
+      res.body.error === 'Cédula ecuatoriana inválida (fallo en verificación Módulo 10)',
       'Rechazo HTTP 400 con mensaje oficial ante fallo de Módulo 10.'
     );
   }
@@ -153,7 +154,7 @@ async function runTests() {
       res.statusCode === 200 &&
       res.body.valida === true &&
       res.body.encontrada === true &&
-      (res.body.nombres === 'Diego Montalvo Rueda' || res.body.nombres.toLowerCase().includes('cocha')),
+      res.body.nombres === 'Diego Montalvo Rueda',
       `Caso 2 (1719283747): Verificado exitosamente [${res.body.nombres} - ${res.body.fuente}].`
     );
   }
@@ -175,8 +176,10 @@ async function runTests() {
   // TEST 3: Sin nombres falsos/aleatorios para cédulas no registradas
   // -------------------------------------------------------------
   console.log('\n[TEST 3] Cédula válida sin RUC ni padrón (Sin nombres inventados -> ingreso manual):');
+  const cedulaNueva = '0104859202'; // Válida Módulo 10 (Azuay)
+  await dbRun('DELETE FROM padron_ciudadanos WHERE cedula = ?;', [cedulaNueva]);
   {
-    const req = { params: { cedula: '0104859202' } }; // Válida Módulo 10 (Azuay)
+    const req = { params: { cedula: cedulaNueva } };
     const res = mockExpress();
     await consultarIdentidadPorCedula(req, res);
     assert(
@@ -184,25 +187,60 @@ async function runTests() {
       res.body.valida === true &&
       res.body.encontrada === false &&
       res.body.nombres === '' &&
-      res.body.mensaje === 'Cédula ecuatoriana válida (Módulo 10). Ingrese los nombres del titular.',
+      res.body.mensaje === 'Cédula válida en Registro Civil (Módulo 10). Complete el nombre para registrar al titular.',
       'Devuelve valida: true, encontrada: false, nombres vacío y mensaje para ingreso manual.'
     );
   }
 
   // -------------------------------------------------------------
-  // TEST 4: Conexión Real con srienlinea.sri.gob.ec
+  // TEST 4: Auto-registro en padron_ciudadanos al crear solicitud y persistencia de SRI
   // -------------------------------------------------------------
-  console.log('\n[TEST 4] Doble consulta en vivo al SRI en Línea (srienlinea.sri.gob.ec):');
+  console.log('\n[TEST 4] Auto-registro en padron_ciudadanos al enviar solicitud (POST /api/v1/creditos):');
+  {
+    const reqCrear = {
+      body: {
+        cliente_nombre: 'Juan Carlos Pérez Mora',
+        cliente_cedula: cedulaNueva,
+        empresa_empleadora: 'Tecnología Andina S.A.',
+        ingresos_mensuales: 2200,
+        monto_solicitado: 2500,
+        plazo_meses: 12,
+        score_crediticio: 780
+      },
+      headers: { 'x-user-id': 'usr_asesor_01', 'x-user-role': 'ASESOR' }
+    };
+    const resCrear = mockExpress();
+    await crearSolicitud(reqCrear, resCrear);
+
+    const reqReconsulta = { params: { cedula: cedulaNueva } };
+    const resReconsulta = mockExpress();
+    await consultarIdentidadPorCedula(reqReconsulta, resReconsulta);
+
+    assert(
+      resCrear.statusCode === 201 &&
+      resReconsulta.statusCode === 200 &&
+      resReconsulta.body.encontrada === true &&
+      resReconsulta.body.nombres === 'Juan Carlos Pérez Mora',
+      'Cédula y nombre ingresados manualmente quedaron guardados en padron_ciudadanos para futuras consultas.'
+    );
+  }
+
+  // -------------------------------------------------------------
+  // TEST 5: Conexión Real con srienlinea.sri.gob.ec y guardado en SQLite
+  // -------------------------------------------------------------
+  console.log('\n[TEST 5] Consulta en vivo al SRI en Línea (srienlinea.sri.gob.ec) y persistencia en SQLite:');
   try {
-    const sriData = await consultarSRIEnLinea('1701529958');
-    if (sriData.encontradaEnSri && sriData.nombres) {
+    const reqSri = { params: { cedula: '1701529958' } };
+    const resSri = mockExpress();
+    await consultarIdentidadPorCedula(reqSri, resSri);
+    const rowSri = await dbGet('SELECT * FROM padron_ciudadanos WHERE cedula = ?;', ['1701529958']);
+    if (resSri.body?.encontrada && resSri.body?.nombres?.toLowerCase().includes('wright')) {
       assert(
-        sriData.fuente.includes('srienlinea.sri.gob.ec') &&
-        sriData.nombres.toLowerCase().includes('wright'),
-        `Datos reales extraídos de SRI en Línea: ${sriData.nombres} [${sriData.estado}]`
+        rowSri && rowSri.nombres.toLowerCase().includes('wright'),
+        `Datos reales extraídos del SRI y guardados en padron_ciudadanos: ${rowSri.nombres}`
       );
     } else {
-      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec; flujo de respaldo verificado en Tests 2 y 3.');
+      console.log('  ℹ Entorno sin conexión externa a srienlinea.sri.gob.ec; flujo de respaldo verificado.');
       passed++;
     }
   } catch (e) {
