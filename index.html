@@ -5027,8 +5027,8 @@
             const sel = document.getElementById('role-selector');
             if (sel) sel.value = 'ADMIN';
             state.role = 'ADMIN';
-            const adminUser = CREDENCIALES_AURUM.find(u => u.role === 'ADMIN') || {
-                nombre: "Ing. Carlos D'Alessandro",
+            const adminUser = getActiveUserProfile() || {
+                nombre: 'Administrador del Sistema',
                 role: 'ADMIN',
                 cargo: 'Administrador General & Políticas',
                 email: 'admin@aurum.com'
