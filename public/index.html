@@ -2345,12 +2345,23 @@
             return list;
         }
 
+        let _iconRenderQueued = false;
         function safeCreateIcons() {
-            try {
-                if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
-                    lucide.createIcons();
-                }
-            } catch (e) {}
+            if (_iconRenderQueued) return;
+            _iconRenderQueued = true;
+            const run = () => {
+                _iconRenderQueued = false;
+                try {
+                    if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                        lucide.createIcons();
+                    }
+                } catch (e) {}
+            };
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(run);
+            } else {
+                setTimeout(run, 0);
+            }
         }
 
         const DEFAULT_RULES = [
@@ -3519,44 +3530,44 @@
 
         function fillDemoCase(tipo) {
             if (tipo === 'auto') {
-                document.getElementById('inp-cedula').value = '0928374651';
-                document.getElementById('inp-nombre').value = 'Sofía Salgado';
-                document.getElementById('inp-empresa').value = 'Banco Internacional S.A.';
-                document.getElementById('inp-antiguedad').value = 42;
-                document.getElementById('inp-telefono').value = '0995123498';
-                document.getElementById('inp-email').value = 'ssalgado@correo.com';
-                document.getElementById('inp-referencia').value = 'Elena Torres - 0984123987';
-                document.getElementById('inp-ingresos').value = 1600;
-                document.getElementById('inp-gastos').value = 200;
-                document.getElementById('inp-monto').value = 490;
-                document.getElementById('inp-plazo').value = '12';
-                document.getElementById('inp-score').value = 840;
-            } else if (tipo === 'paralelo') {
-                document.getElementById('inp-cedula').value = '1719283747';
-                document.getElementById('inp-nombre').value = 'Diego Montalvo';
-                document.getElementById('inp-empresa').value = 'Logística Express Ltda.';
-                document.getElementById('inp-antiguedad').value = 14;
-                document.getElementById('inp-telefono').value = '0983214567';
-                document.getElementById('inp-email').value = 'dmontalvo@correo.com';
-                document.getElementById('inp-referencia').value = 'Marco Vera - 0997654321';
-                document.getElementById('inp-ingresos').value = 1100;
-                document.getElementById('inp-gastos').value = 250;
-                document.getElementById('inp-monto').value = 1450;
-                document.getElementById('inp-plazo').value = '18';
-                document.getElementById('inp-score').value = 695;
-            } else {
-                document.getElementById('inp-cedula').value = '0912039484';
-                document.getElementById('inp-nombre').value = 'Roberto Benítez';
-                document.getElementById('inp-empresa').value = 'Constructora Andina S.A.';
-                document.getElementById('inp-antiguedad').value = 60;
+                document.getElementById('inp-cedula').value = '0921656088';
+                document.getElementById('inp-nombre').value = 'Ruth Soraida Alvarado Rodríguez';
+                document.getElementById('inp-empresa').value = 'Corporación Favorita C.A.';
+                document.getElementById('inp-antiguedad').value = 36;
                 document.getElementById('inp-telefono').value = '0992345678';
-                document.getElementById('inp-email').value = 'rbenitez@correo.com';
+                document.getElementById('inp-email').value = 'ralvarado@correo.com';
+                document.getElementById('inp-referencia').value = 'Elena Torres - 0984123987';
+                document.getElementById('inp-ingresos').value = 1800;
+                document.getElementById('inp-gastos').value = 200;
+                document.getElementById('inp-monto').value = 2500;
+                document.getElementById('inp-plazo').value = '12';
+                document.getElementById('inp-score').value = 850;
+            } else if (tipo === 'paralelo') {
+                document.getElementById('inp-cedula').value = '0924168248';
+                document.getElementById('inp-nombre').value = 'John Javier Menoscal Tumbaco';
+                document.getElementById('inp-empresa').value = 'Estudio Creativo Digital S.A.';
+                document.getElementById('inp-antiguedad').value = 24;
+                document.getElementById('inp-telefono').value = '0983214567';
+                document.getElementById('inp-email').value = 'jmenoscal@correo.com';
+                document.getElementById('inp-referencia').value = 'Marco Vera - 0997654321';
+                document.getElementById('inp-ingresos').value = 2200;
+                document.getElementById('inp-gastos').value = 350;
+                document.getElementById('inp-monto').value = 8500;
+                document.getElementById('inp-plazo').value = '24';
+                document.getElementById('inp-score').value = 680;
+            } else {
+                document.getElementById('inp-cedula').value = '0931210702';
+                document.getElementById('inp-nombre').value = 'Sebastián Guillermo Menoscal Alvarado';
+                document.getElementById('inp-empresa').value = 'Corporación Favorita C.A.';
+                document.getElementById('inp-antiguedad').value = 48;
+                document.getElementById('inp-telefono').value = '0995123498';
+                document.getElementById('inp-email').value = 'smenoscal27@gmail.com';
                 document.getElementById('inp-referencia').value = 'Jorge Ortiz - 0981239876';
                 document.getElementById('inp-ingresos').value = 3500;
-                document.getElementById('inp-gastos').value = 750;
+                document.getElementById('inp-gastos').value = 500;
                 document.getElementById('inp-monto').value = 22000;
-                document.getElementById('inp-plazo').value = '24';
-                document.getElementById('inp-score').value = 650;
+                document.getElementById('inp-plazo').value = '36';
+                document.getElementById('inp-score').value = 740;
             }
 
             const cedulaVal = document.getElementById('inp-cedula').value;
@@ -4100,10 +4111,19 @@
 
         function downloadAmortizationCSV() {
             if (!currentAmortData) return;
-            let csv = '\uFEFFMes,Saldo_Inicial,Cuota_Base,Amortizacion_Capital,Interes,Seguro_Desgravamen,Cuota_Total,Saldo_Final\n';
-            currentAmortData.tabla.forEach(r => {
-                csv += `${r.mes},${r.saldoInicial.toFixed(2)},${r.cuotaBase.toFixed(2)},${r.capital.toFixed(2)},${r.interes.toFixed(2)},${r.seguro.toFixed(2)},${r.cuotaTotal.toFixed(2)},${r.saldoFinal.toFixed(2)}\n`;
-            });
+            const csv = buildCsvContent(
+                ['Mes', 'Saldo_Inicial', 'Cuota_Base', 'Amortizacion_Capital', 'Interes', 'Seguro_Desgravamen', 'Cuota_Total', 'Saldo_Final'],
+                currentAmortData.tabla.map(r => [
+                    r.mes,
+                    r.saldoInicial.toFixed(2),
+                    r.cuotaBase.toFixed(2),
+                    r.capital.toFixed(2),
+                    r.interes.toFixed(2),
+                    r.seguro.toFixed(2),
+                    r.cuotaTotal.toFixed(2),
+                    r.saldoFinal.toFixed(2)
+                ])
+            );
             descargarArchivo(csv, `Amortizacion_Francesa_${currentAmortData.monto}USD_${currentAmortData.plazo}M.csv`, 'text/csv;charset=utf-8;');
             showToast('CSV Descargado', 'Cronograma de amortización exportado exitosamente.', 'success');
         }
@@ -4195,11 +4215,12 @@
         // SERVICIO DE IDENTIDAD: PADRÓN Y CONEXIÓN REAL SRI EN LÍNEA / REGISTRO CIVIL
         // =========================================================================
         const PADRON_CIUDADANOS_FRONTEND = {
-            '0921656088': { nombres_completos: 'Ruth Soraida Alvarado Rodríguez', estado_civil: 'Casada', actividad_economica: 'Servicios Generales / Comercio', empresa: 'Corporación Favorita C.A.', estado_sri: 'ACTIVO - REGISTRO CIVIL', ingresos_estimados: 1400, gastos_estimados: 280, score_buro: 760, telefono: '0992345678', email: 'ralvarado@correo.com', antiguedad_meses: 30, fuente: 'Padrón Institucional Verificado (Registro Civil del Ecuador)' },
-            '0931210702': { nombres_completos: 'Sebastián Guillermo Menoscal Alvarado', estado_civil: 'Soltero', actividad_economica: 'Empleado Privado / Relación de Dependencia', empresa: 'Corporación Favorita C.A.', estado_sri: 'ACTIVO - REGISTRO CIVIL', ingresos_estimados: 1200, gastos_estimados: 250, score_buro: 750, telefono: '0995123498', email: 'smenoscal27@gmail.com', antiguedad_meses: 24, fuente: 'Padrón Institucional Verificado (Registro Civil del Ecuador)' },
-            '0928374651': { nombres_completos: 'Sofía Salgado Pardo', estado_civil: 'Soltera', actividad_economica: 'Actividades de Intermediación Financiera', empresa: 'Banco Internacional S.A.', estado_sri: 'ACTIVO', ingresos_estimados: 1600, gastos_estimados: 200, score_buro: 840, telefono: '0995123498', email: 'ssalgado@correo.com', antiguedad_meses: 42, fuente: 'Padrón Institucional Verificado (Caso 1: Aprobación Directa)' },
-            '1719283747': { nombres_completos: 'Diego Montalvo Rueda', estado_civil: 'Casado', actividad_economica: 'Transporte y Distribución de Carga Terrestre', empresa: 'Logística Express Ltda.', estado_sri: 'ACTIVO', ingresos_estimados: 1100, gastos_estimados: 250, score_buro: 695, telefono: '0983214567', email: 'dmontalvo@correo.com', antiguedad_meses: 14, fuente: 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)' },
-            '0912039484': { nombres_completos: 'Roberto Benítez Mendoza', estado_civil: 'Casado', actividad_economica: 'Construcción y Obras de Ingeniería Civil', empresa: 'Constructora Andina S.A.', estado_sri: 'ACTIVO', ingresos_estimados: 2400, gastos_estimados: 750, score_buro: 650, telefono: '0992345678', email: 'rbenitez@correo.com', antiguedad_meses: 60, fuente: 'Padrón Institucional Verificado (Caso 3: Revisión de Riesgo)' },
+            '0921656088': { nombres_completos: 'Ruth Soraida Alvarado Rodríguez', estado_civil: 'Casada', actividad_economica: 'Servicios Generales / Comercio', empresa: 'Corporación Favorita C.A.', estado_sri: 'ACTIVO - REGISTRO CIVIL', ingresos_estimados: 1800, gastos_estimados: 200, score_buro: 850, telefono: '0992345678', email: 'ralvarado@correo.com', antiguedad_meses: 36, fuente: 'Padrón Institucional Verificado (Caso 1: Auto-aprobación)' },
+            '0924168248': { nombres_completos: 'John Javier Menoscal Tumbaco', estado_civil: 'Soltero', actividad_economica: 'Producción Audiovisual y Servicios Digitales', empresa: 'Estudio Creativo Digital S.A.', estado_sri: 'ACTIVO - SRI / REGISTRO CIVIL', ingresos_estimados: 2200, gastos_estimados: 350, score_buro: 680, telefono: '0983214567', email: 'jmenoscal@correo.com', antiguedad_meses: 24, fuente: 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)' },
+            '0931210702': { nombres_completos: 'Sebastián Guillermo Menoscal Alvarado', estado_civil: 'Soltero', actividad_economica: 'Tecnología e Ingeniería de Software', empresa: 'Corporación Favorita C.A.', estado_sri: 'ACTIVO - REGISTRO CIVIL', ingresos_estimados: 3500, gastos_estimados: 500, score_buro: 740, telefono: '0995123498', email: 'smenoscal27@gmail.com', antiguedad_meses: 48, fuente: 'Padrón Institucional Verificado (Caso 3: Escalar a Gerencia)' },
+            '0928374651': { nombres_completos: 'Sofía Salgado Pardo', estado_civil: 'Soltera', actividad_economica: 'Actividades de Intermediación Financiera', empresa: 'Banco Internacional S.A.', estado_sri: 'ACTIVO', ingresos_estimados: 1600, gastos_estimados: 200, score_buro: 840, telefono: '0995123498', email: 'ssalgado@correo.com', antiguedad_meses: 42, fuente: 'Padrón Institucional Verificado' },
+            '1719283747': { nombres_completos: 'Diego Montalvo Rueda', estado_civil: 'Casado', actividad_economica: 'Transporte y Distribución de Carga Terrestre', empresa: 'Logística Express Ltda.', estado_sri: 'ACTIVO', ingresos_estimados: 1100, gastos_estimados: 250, score_buro: 695, telefono: '0983214567', email: 'dmontalvo@correo.com', antiguedad_meses: 14, fuente: 'Padrón Institucional Verificado' },
+            '0912039484': { nombres_completos: 'Roberto Benítez Mendoza', estado_civil: 'Casado', actividad_economica: 'Construcción y Obras de Ingeniería Civil', empresa: 'Constructora Andina S.A.', estado_sri: 'ACTIVO', ingresos_estimados: 2400, gastos_estimados: 750, score_buro: 650, telefono: '0992345678', email: 'rbenitez@correo.com', antiguedad_meses: 60, fuente: 'Padrón Institucional Verificado' },
             '0912345675': { nombres_completos: 'Carlos Mendoza Vera', estado_civil: 'Casado', actividad_economica: 'Venta al por Menor de Productos de Consumo', empresa: 'Corporación Favorita C.A.', estado_sri: 'ACTIVO', ingresos_estimados: 1800, gastos_estimados: 350, score_buro: 780, telefono: '0991234567', email: 'cmendoza@empresa.com', antiguedad_meses: 36, fuente: 'Padrón Institucional Verificado' }
         };
 
@@ -5142,12 +5163,38 @@
         // =========================================================================
         // EXPORTACIÓN DE REPORTES EN CSV Y JSON (EXPEDIENTES Y AUDITORÍA)
         // =========================================================================
+        function escapeCsvCell(val) {
+            if (val === null || val === undefined) return '';
+            let str = typeof val === 'object' ? JSON.stringify(val) : String(val);
+            str = str.replace(/\r?\n|\r/g, ' ');
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        function buildCsvContent(headers, rows) {
+            const headerLine = headers.map(escapeCsvCell).join(';');
+            const dataLines = rows.map(r => r.map(escapeCsvCell).join(';'));
+            return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
+        }
+
         function exportSolicitudesCSV() {
-            const headers = ['ID,Titular,Cedula,Empresa,Antiguedad_Meses,Monto,Plazo,Ingresos,Gastos,Score,DTI,Estado,Ruta,Regla'];
-            const rows = state.solicitudes.map(s =>
-                `${s.id},"${s.nombre}","${s.cedula}","${s.empresa || ''}",${s.antiguedad || 12},${s.monto},${s.plazo},${s.ingresos},${s.gastos || 0},${s.score},${s.dti}%,${s.estado},${s.ruta},${s.reglaAplicada}`
-            );
-            const csv = '\uFEFF' + [headers, ...rows].join('\n');
+            const headers = ['ID', 'Titular', 'Cedula', 'Empresa', 'Antiguedad_Meses', 'Monto', 'Plazo', 'Ingresos', 'Gastos', 'Score', 'DTI', 'Estado', 'Ruta', 'Regla'];
+            const rows = state.solicitudes.map(s => [
+                s.id,
+                s.nombre,
+                s.cedula,
+                s.empresa || '',
+                s.antiguedad || 12,
+                s.monto,
+                s.plazo,
+                s.ingresos,
+                s.gastos || 0,
+                s.score,
+                `${s.dti}%`,
+                s.estado,
+                s.ruta,
+                s.reglaAplicada
+            ]);
+            const csv = buildCsvContent(headers, rows);
             descargarArchivo(csv, `Reporte_AURUM_BPM_Solicitudes_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
             showToast('Reporte CSV Generado', 'Archivo descargado exitosamente.', 'success');
         }
@@ -5164,10 +5211,19 @@
         }
 
         function exportAuditoriaCSV() {
-            let csv = '\uFEFFID,Timestamp,Responsable,Accion,Solicitud_ID,Latencia_MS,Transicion,Hash_SHA256\n';
-            state.logs.forEach(l => {
-                csv += `${l.id},"${l.timestamp}","${l.responsable}","${l.accion}",${l.solId},"${l.tiempoMs}","${l.transicion}","${l.hash}"\n`;
-            });
+            const headers = ['ID', 'Timestamp', 'Responsable', 'Accion', 'Solicitud_ID', 'Latencia_MS', 'Transicion', 'Estado_JSON', 'Hash_SHA256'];
+            const rows = state.logs.map(l => [
+                l.id,
+                l.timestamp,
+                l.responsable,
+                l.accion,
+                l.solId,
+                l.tiempoMs,
+                l.transicion,
+                l.estadoJson || '',
+                l.hash
+            ]);
+            const csv = buildCsvContent(headers, rows);
             descargarArchivo(csv, `Reporte_AURUM_Auditoria_WORM_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
             showToast('Bitácora CSV Generada', 'Auditoría forense WORM exportada exitosamente.', 'success');
         }
@@ -5874,18 +5930,25 @@
         }
 
         function exportCSVReport() {
-            const headers = ['ID,Titular,Cedula,Empresa,Antiguedad_Meses,Monto,Plazo,Ingresos,Gastos,Score,DTI,Estado,Ruta,Regla'];
-            const rows = state.solicitudes.map(s =>
-                `${s.id},"${s.nombre}","${s.cedula}","${s.empresa || ''}",${s.antiguedad || 12},${s.monto},${s.plazo},${s.ingresos},${s.gastos || 0},${s.score},${s.dti}%,${s.estado},${s.ruta},${s.reglaAplicada}`
-            );
-            const csv = '\uFEFF' + [headers, ...rows].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Reporte_AURUM_BPM_SLA_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
+            const headers = ['ID', 'Titular', 'Cedula', 'Empresa', 'Antiguedad_Meses', 'Monto', 'Plazo', 'Ingresos', 'Gastos', 'Score', 'DTI', 'Estado', 'Ruta', 'Regla'];
+            const rows = state.solicitudes.map(s => [
+                s.id,
+                s.nombre,
+                s.cedula,
+                s.empresa || '',
+                s.antiguedad || 12,
+                s.monto,
+                s.plazo,
+                s.ingresos,
+                s.gastos || 0,
+                s.score,
+                `${s.dti}%`,
+                s.estado,
+                s.ruta,
+                s.reglaAplicada
+            ]);
+            const csv = buildCsvContent(headers, rows);
+            descargarArchivo(csv, `Reporte_AURUM_BPM_SLA_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
             showToast('Reporte CSV Descargado', 'Archivo descargado con éxito para análisis ejecutivo en Excel.', 'success');
         }
 
@@ -6009,7 +6072,11 @@
         }
 
         function toggleNotifications() {
-            document.getElementById('notif-dropdown').classList.toggle('hidden');
+            const el = document.getElementById('notif-dropdown');
+            if (!el) return;
+            const willOpen = el.classList.contains('hidden');
+            el.classList.toggle('hidden');
+            if (willOpen) renderNotifications();
         }
 
         function clearNotifications() {
@@ -6175,18 +6242,22 @@
             }
         }
 
-        function renderAll() {
+        function renderAll(forceAll = false) {
             const safeRun = (fn, name) => {
                 try { fn(); } catch (err) { console.error(`[renderAll:${name}]`, err); }
             };
             safeRun(updateBadges, 'updateBadges');
-            safeRun(updateLiveSimulator, 'updateLiveSimulator');
-            safeRun(renderInicioPanel, 'renderInicioPanel');
-            safeRun(renderBandeja, 'renderBandeja');
-            safeRun(renderRules, 'renderRules');
-            safeRun(renderDashboard, 'renderDashboard');
-            safeRun(renderAudit, 'renderAudit');
-            safeRun(renderNotifications, 'renderNotifications');
+            const tab = state.currentTab || 'inicio';
+            if (forceAll || tab === 'originacion') safeRun(updateLiveSimulator, 'updateLiveSimulator');
+            if (forceAll || tab === 'inicio') safeRun(renderInicioPanel, 'renderInicioPanel');
+            if (forceAll || tab === 'bandeja') safeRun(renderBandeja, 'renderBandeja');
+            if (forceAll || tab === 'reglas') safeRun(renderRules, 'renderRules');
+            if (forceAll || tab === 'dashboard') safeRun(renderDashboard, 'renderDashboard');
+            if (forceAll || tab === 'auditoria') safeRun(renderAudit, 'renderAudit');
+            const notifEl = document.getElementById('notif-dropdown');
+            if (forceAll || (notifEl && !notifEl.classList.contains('hidden'))) {
+                safeRun(renderNotifications, 'renderNotifications');
+            }
             safeCreateIcons();
         }
 
@@ -6219,9 +6290,7 @@
                 openLandingScreen();
             }
 
-            renderAll();
-            renderInicioAvatars();
-            safeCreateIcons();
+            renderAll(true);
             syncRulesFromBackend();
         };
     </script>

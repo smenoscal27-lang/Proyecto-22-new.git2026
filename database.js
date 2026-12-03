@@ -32,11 +32,67 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
 });
 
 /**
- * Promisificación de métodos SQLite para arquitectura basada en async/await
+ * Caché de statements compilados (db.prepare) y helpers async/await
  */
-const dbRun = (sql, params = []) => {
+const statementCache = new Map();
+const MAX_CACHED_STATEMENTS = 128;
+
+const clearStatementCache = async () => {
+  if (statementCache.size === 0) return;
+  const stmts = Array.from(statementCache.values());
+  statementCache.clear();
+  await Promise.all(stmts.map(stmt => new Promise(res => {
+    try {
+      stmt.finalize(() => res());
+    } catch {
+      res();
+    }
+  })));
+};
+
+process.once('beforeExit', () => {
+  clearStatementCache().catch(() => {});
+});
+
+const originalDbClose = db.close.bind(db);
+db.close = (cb) => {
+  clearStatementCache()
+    .then(() => originalDbClose(cb))
+    .catch(() => originalDbClose(cb));
+};
+
+const getPreparedStatement = (sql) => {
+  const key = sql.trim();
+  if (statementCache.has(key)) {
+    return statementCache.get(key);
+  }
+  const stmt = db.prepare(key);
+  if (statementCache.size >= MAX_CACHED_STATEMENTS) {
+    const firstKey = statementCache.keys().next().value;
+    const oldStmt = statementCache.get(firstKey);
+    statementCache.delete(firstKey);
+    try { oldStmt.finalize(); } catch {}
+  }
+  statementCache.set(key, stmt);
+  return stmt;
+};
+
+const isCacheableSql = (sql) => {
+  const upper = String(sql || '').trim().toUpperCase();
+  return /^(SELECT|INSERT|UPDATE|DELETE)\b/.test(upper);
+};
+
+const isDdlSql = (sql) => {
+  const upper = String(sql || '').trim().toUpperCase();
+  return /^(DROP|ALTER|CREATE)\b/.test(upper);
+};
+
+const dbRun = async (sql, params = []) => {
+  if (isDdlSql(sql)) {
+    await clearStatementCache();
+  }
   return new Promise((resolve, reject) => {
-    db.run(sql, params, function (err) {
+    const handleResult = function (err) {
       if (err) {
         if (err.message && err.message.includes('VIOLACION CRITICA DE AUDITORIA')) {
           registrarEventoSeguridad('WORM_AUDIT_TAMPER_TRIGGER_BLOCKED', null, {
@@ -48,25 +104,50 @@ const dbRun = (sql, params = []) => {
         return reject(err);
       }
       resolve({ lastID: this.lastID, changes: this.changes });
-    });
+    };
+
+    if (isCacheableSql(sql)) {
+      try {
+        const stmt = getPreparedStatement(sql);
+        stmt.run(params, handleResult);
+        return;
+      } catch {}
+    }
+    db.run(sql, params, handleResult);
   });
 };
 
 const dbGet = (sql, params = []) => {
   return new Promise((resolve, reject) => {
-    db.get(sql, params, (err, row) => {
+    const handleResult = (err, row) => {
       if (err) return reject(err);
       resolve(row);
-    });
+    };
+    if (isCacheableSql(sql)) {
+      try {
+        const stmt = getPreparedStatement(sql);
+        stmt.get(params, handleResult);
+        return;
+      } catch {}
+    }
+    db.get(sql, params, handleResult);
   });
 };
 
 const dbAll = (sql, params = []) => {
   return new Promise((resolve, reject) => {
-    db.all(sql, params, (err, rows) => {
+    const handleResult = (err, rows) => {
       if (err) return reject(err);
       resolve(rows);
-    });
+    };
+    if (isCacheableSql(sql)) {
+      try {
+        const stmt = getPreparedStatement(sql);
+        stmt.all(params, handleResult);
+        return;
+      } catch {}
+    }
+    db.all(sql, params, handleResult);
   });
 };
 
@@ -187,6 +268,7 @@ const initDatabase = () => {
         // Índices para búsquedas frecuentes
         await dbRun('CREATE INDEX IF NOT EXISTS idx_solicitudes_cedula ON solicitudes_credito(cliente_cedula);');
         await dbRun('CREATE INDEX IF NOT EXISTS idx_solicitudes_estado ON solicitudes_credito(estado_actual);');
+        await dbRun('CREATE INDEX IF NOT EXISTS idx_solicitudes_created_at ON solicitudes_credito(created_at);');
 
         // Columnas defensivas adicionales
         const columnasSolicitudes = await dbAll('PRAGMA table_info(solicitudes_credito);');
@@ -335,6 +417,7 @@ const initDatabase = () => {
 
         await dbRun('CREATE INDEX IF NOT EXISTS idx_audit_logs_solicitud ON audit_logs(solicitud_id);');
         await dbRun('CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp);');
+        await dbRun('CREATE INDEX IF NOT EXISTS idx_audit_logs_accion ON audit_logs(accion);');
 
         // Triggers WORM para audit_logs
         await dbRun(`
@@ -443,11 +526,12 @@ const initDatabase = () => {
         `);
 
         const padronSeed = [
-          ['0921656088', 'Ruth Soraida Alvarado Rodríguez', 'ACTIVO - REGISTRO CIVIL', 'Servicios Generales / Comercio', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado (Registro Civil del Ecuador)'],
-          ['0931210702', 'Sebastián Guillermo Menoscal Alvarado', 'ACTIVO - REGISTRO CIVIL', 'Empleado Privado / Relación de Dependencia', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado (Registro Civil del Ecuador)'],
-          ['0928374651', 'Sofía Salgado Pardo', 'ACTIVO - REGISTRO CIVIL', 'Actividades de Intermediación Financiera', 'Banco Internacional S.A.', 'Padrón Institucional Verificado (Caso 1: Aprobación Directa)'],
-          ['1719283747', 'Diego Montalvo Rueda', 'ACTIVO - REGISTRO CIVIL', 'Transporte y Distribución de Carga Terrestre', 'Logística Express Ltda.', 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)'],
-          ['0912039484', 'Roberto Benítez Mendoza', 'ACTIVO - REGISTRO CIVIL', 'Construcción y Obras de Ingeniería Civil', 'Constructora Andina S.A.', 'Padrón Institucional Verificado (Caso 3: Revisión de Riesgo)'],
+          ['0921656088', 'Ruth Soraida Alvarado Rodríguez', 'ACTIVO - REGISTRO CIVIL', 'Servicios Generales / Comercio', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado (Caso 1: Auto-aprobación)'],
+          ['0924168248', 'John Javier Menoscal Tumbaco', 'ACTIVO - SRI / REGISTRO CIVIL', 'Producción Audiovisual y Servicios Digitales', 'Estudio Creativo Digital S.A.', 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)'],
+          ['0931210702', 'Sebastián Guillermo Menoscal Alvarado', 'ACTIVO - REGISTRO CIVIL', 'Tecnología e Ingeniería de Software', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado (Caso 3: Escalar a Gerencia)'],
+          ['0928374651', 'Sofía Salgado Pardo', 'ACTIVO - REGISTRO CIVIL', 'Actividades de Intermediación Financiera', 'Banco Internacional S.A.', 'Padrón Institucional Verificado'],
+          ['1719283747', 'Diego Montalvo Rueda', 'ACTIVO - REGISTRO CIVIL', 'Transporte y Distribución de Carga Terrestre', 'Logística Express Ltda.', 'Padrón Institucional Verificado'],
+          ['0912039484', 'Roberto Benítez Mendoza', 'ACTIVO - REGISTRO CIVIL', 'Construcción y Obras de Ingeniería Civil', 'Constructora Andina S.A.', 'Padrón Institucional Verificado'],
           ['0912345675', 'Carlos Mendoza Vera', 'ACTIVO - REGISTRO CIVIL', 'Venta al por Menor de Productos de Consumo', 'Corporación Favorita C.A.', 'Padrón Institucional Verificado']
         ];
 
@@ -455,7 +539,12 @@ const initDatabase = () => {
           await dbRun(`
             INSERT INTO padron_ciudadanos (cedula, nombres, estado, actividad, empresa, fuente)
             VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(cedula) DO NOTHING;
+            ON CONFLICT(cedula) DO UPDATE SET
+              nombres = excluded.nombres,
+              estado = excluded.estado,
+              actividad = excluded.actividad,
+              empresa = excluded.empresa,
+              fuente = excluded.fuente;
           `, p);
         }
 

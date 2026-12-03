@@ -213,6 +213,19 @@ const verificarIntegridad = async (req, res) => {
   }
 };
 
+const escapeCsvCell = (val) => {
+  if (val === null || val === undefined) return '';
+  let str = typeof val === 'object' ? JSON.stringify(val) : String(val);
+  str = str.replace(/\r?\n|\r/g, ' ');
+  return `"${str.replace(/"/g, '""')}"`;
+};
+
+const buildCsvDocument = (headers, rows) => {
+  const headerLine = headers.map(escapeCsvCell).join(';');
+  const dataLines = rows.map(row => row.map(escapeCsvCell).join(';'));
+  return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
+};
+
 /**
  * @desc    Exportar Reporte Forense y solicitudes en CSV o JSON
  * @route   GET /api/v1/auditoria/exportar
@@ -246,10 +259,20 @@ const exportarAuditoria = async (req, res) => {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename="reporte_auditoria_worm.csv"');
 
-      let csv = '\uFEFFID,TIMESTAMP,RESPONSABLE,ACCION,SOLICITUD_ID,TIEMPO_MS,TRANSICION,HASH_SHA256\n';
-      logs.forEach(l => {
-        csv += `${l.id},"${l.timestamp}","${l.responsable}","${l.accion}",${l.solicitud_id || ''},${l.tiempo_ms || 0},"${l.transicion_estado || ''}","${l.hash_sha256 || ''}"\n`;
-      });
+      const csv = buildCsvDocument(
+        ['ID', 'TIMESTAMP', 'RESPONSABLE', 'ACCION', 'SOLICITUD_ID', 'TIEMPO_MS', 'TRANSICION', 'ESTADO_JSON', 'HASH_SHA256'],
+        logs.map(l => [
+          l.id,
+          l.timestamp,
+          l.responsable,
+          l.accion,
+          l.solicitud_id || '',
+          l.tiempo_ms || 0,
+          l.transicion_estado || '',
+          l.estado_json || '',
+          l.hash_sha256 || ''
+        ])
+      );
       return res.send(csv);
     }
 
@@ -271,10 +294,24 @@ const exportarAuditoria = async (req, res) => {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="reporte_solicitudes_aurum_sla.csv"');
 
-    let csv = '\uFEFFID,CLIENTE,CEDULA,EMPRESA,INGRESOS,GASTOS,MONTO,PLAZO,SCORE,DTI,ESTADO,RIESGO,FECHA\n';
-    solicitudes.forEach(s => {
-      csv += `${s.id},"${s.cliente_nombre}","${s.cliente_cedula}","${s.empresa_empleadora || 'N/A'}",${s.ingresos_mensuales},${s.gastos_fijos || 0},${s.monto_solicitado},${s.plazo_meses},${s.score_crediticio || 700},${s.dti_ratio || 0}%,"${s.estado_actual}","${s.nivel_riesgo || ''}","${s.created_at}"\n`;
-    });
+    const csv = buildCsvDocument(
+      ['ID', 'CLIENTE', 'CEDULA', 'EMPRESA', 'INGRESOS', 'GASTOS', 'MONTO', 'PLAZO', 'SCORE', 'DTI', 'ESTADO', 'RIESGO', 'FECHA'],
+      solicitudes.map(s => [
+        s.id,
+        s.cliente_nombre,
+        s.cliente_cedula,
+        s.empresa_empleadora || 'N/A',
+        s.ingresos_mensuales,
+        s.gastos_fijos || 0,
+        s.monto_solicitado,
+        s.plazo_meses,
+        s.score_crediticio || 700,
+        `${s.dti_ratio || 0}%`,
+        s.estado_actual,
+        s.nivel_riesgo || '',
+        s.created_at
+      ])
+    );
     return res.send(csv);
   } catch (error) {
     console.error('[-] Error en exportarAuditoria:', error);

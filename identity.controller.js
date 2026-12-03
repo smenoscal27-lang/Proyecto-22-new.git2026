@@ -38,37 +38,44 @@ const PADRON_INSTITUCIONAL = {
     estado: 'ACTIVO - REGISTRO CIVIL',
     actividad: 'Servicios Generales / Comercio',
     empresa: 'Corporación Favorita C.A.',
-    fuente: 'Padrón Institucional Verificado (Registro Civil del Ecuador)'
+    fuente: 'Padrón Institucional Verificado (Caso 1: Auto-aprobación)'
+  },
+  '0924168248': {
+    nombres: 'John Javier Menoscal Tumbaco',
+    estado: 'ACTIVO - SRI / REGISTRO CIVIL',
+    actividad: 'Producción Audiovisual y Servicios Digitales',
+    empresa: 'Estudio Creativo Digital S.A.',
+    fuente: 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)'
   },
   '0931210702': {
     nombres: 'Sebastián Guillermo Menoscal Alvarado',
     estado: 'ACTIVO - REGISTRO CIVIL',
-    actividad: 'Empleado Privado / Relación de Dependencia',
+    actividad: 'Tecnología e Ingeniería de Software',
     empresa: 'Corporación Favorita C.A.',
-    fuente: 'Padrón Institucional Verificado (Registro Civil del Ecuador)'
+    fuente: 'Padrón Institucional Verificado (Caso 3: Escalar a Gerencia)'
   },
 
-  // Casos de Prueba Académicos Preconfigurados (Caso 1, Caso 2, Caso 3)
+  // Casos de compatibilidad histórica
   '0928374651': {
     nombres: 'Sofía Salgado Pardo',
     estado: 'ACTIVO - REGISTRO CIVIL',
     actividad: 'Actividades de Intermediación Financiera',
     empresa: 'Banco Internacional S.A.',
-    fuente: 'Padrón Institucional Verificado (Caso 1: Aprobación Directa)'
+    fuente: 'Padrón Institucional Verificado'
   },
   '1719283747': {
     nombres: 'Diego Montalvo Rueda',
     estado: 'ACTIVO - REGISTRO CIVIL',
     actividad: 'Transporte y Distribución de Carga Terrestre',
     empresa: 'Logística Express Ltda.',
-    fuente: 'Padrón Institucional Verificado (Caso 2: Tareas Paralelas)'
+    fuente: 'Padrón Institucional Verificado'
   },
   '0912039484': {
     nombres: 'Roberto Benítez Mendoza',
     estado: 'ACTIVO - REGISTRO CIVIL',
     actividad: 'Construcción y Obras de Ingeniería Civil',
     empresa: 'Constructora Andina S.A.',
-    fuente: 'Padrón Institucional Verificado (Caso 3: Revisión de Riesgo)'
+    fuente: 'Padrón Institucional Verificado'
   },
   '0912345675': {
     nombres: 'Carlos Mendoza Vera',
