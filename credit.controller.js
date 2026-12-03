@@ -319,6 +319,66 @@ const emitirNotificacion = async (solicitudId, tipo, destinatario, asunto, mensa
   }
 };
 
+const inferirMimeDesdeDataUrl = (dataUrl, fallback = 'application/octet-stream') => {
+  if (typeof dataUrl !== 'string') return fallback;
+  const m = dataUrl.match(/^data:([^;,]+)[;,]/i);
+  return m ? m[1].toLowerCase() : fallback;
+};
+
+const normalizarDocumentosAdjuntos = (documentosAdjuntos, docIngresosB64, docDomicilioB64, fallbackInfo) => {
+  const { cedulaLimpia, nombreLimpio, empresaLimpia, ingresosNum } = fallbackInfo;
+  let ingresosDoc = null;
+  let domicilioDoc = null;
+
+  const asignarDoc = (item, tipoForzado = null) => {
+    if (!item || typeof item !== 'object' || !item.dataUrl) return;
+    const rawTipo = String(tipoForzado || item.tipo || '').toUpperCase();
+    const mime = item.mime || item.formato || inferirMimeDesdeDataUrl(item.dataUrl, 'image/svg+xml');
+    const normalized = {
+      tipo: rawTipo === 'DOMICILIO' || rawTipo === 'LABORAL' ? 'DOMICILIO' : 'INGRESOS',
+      nombre: item.nombre || item.nombre_archivo || (rawTipo === 'DOMICILIO' ? '2. certificado_laboral_planilla' : '1. comprobante_ingresos'),
+      mime,
+      dataUrl: item.dataUrl,
+      estado: item.estado || 'Adjuntado'
+    };
+    if (normalized.tipo === 'DOMICILIO') domicilioDoc = normalized;
+    else ingresosDoc = normalized;
+  };
+
+  if (Array.isArray(documentosAdjuntos)) {
+    for (const item of documentosAdjuntos) asignarDoc(item);
+  } else if (documentosAdjuntos && typeof documentosAdjuntos === 'object') {
+    if (documentosAdjuntos.ingresos) asignarDoc(documentosAdjuntos.ingresos, 'INGRESOS');
+    if (documentosAdjuntos.domicilio) asignarDoc(documentosAdjuntos.domicilio, 'DOMICILIO');
+  }
+
+  if (!ingresosDoc && typeof docIngresosB64 === 'string' && docIngresosB64.trim()) {
+    asignarDoc({ tipo: 'INGRESOS', nombre: '1. comprobante_ingresos', dataUrl: docIngresosB64.trim() }, 'INGRESOS');
+  }
+  if (!domicilioDoc && typeof docDomicilioB64 === 'string' && docDomicilioB64.trim()) {
+    asignarDoc({ tipo: 'DOMICILIO', nombre: '2. certificado_laboral_planilla', dataUrl: docDomicilioB64.trim() }, 'DOMICILIO');
+  }
+
+  if (!ingresosDoc) {
+    ingresosDoc = {
+      tipo: 'INGRESOS',
+      nombre: '1. comprobante_ingresos.svg',
+      mime: 'image/svg+xml',
+      dataUrl: generarComprobanteIngresosSVG(cedulaLimpia, nombreLimpio, empresaLimpia, ingresosNum)
+    };
+  }
+  if (!domicilioDoc) {
+    domicilioDoc = {
+      tipo: 'DOMICILIO',
+      nombre: '2. certificado_laboral_planilla.svg',
+      mime: 'image/svg+xml',
+      dataUrl: generarPlanillaServicioSVG(cedulaLimpia, nombreLimpio, 'Av. 9 de Octubre y Malecón Simón Bolívar, Guayaquil, Ecuador')
+    };
+  }
+
+  return [ingresosDoc, domicilioDoc];
+};
+
 /**
  * @desc    Crear una nueva solicitud de crédito y evaluar reglas de negocio BPM desacopladas
  * @route   POST /api/v1/creditos
@@ -488,22 +548,12 @@ const crearSolicitud = async (req, res) => {
     const ingresosCifradosAES = cifrarAES256GCM(ingresosNum);
 
     // 3.5. PREPARACIÓN DE EXPEDIENTE DOCUMENTAL DIGITAL (2 RESPALDOS FINANCIEROS)
-    const documentosParaGuardar = Array.isArray(documentos_adjuntos) && documentos_adjuntos.length > 0
-      ? documentos_adjuntos
-      : [
-          {
-            tipo: 'INGRESOS',
-            nombre: '1. comprobante_ingresos.svg',
-            mime: 'image/svg+xml',
-            dataUrl: documento_ingresos_b64 || generarComprobanteIngresosSVG(cedulaLimpia, nombreLimpio, empresaLimpia, ingresosNum)
-          },
-          {
-            tipo: 'DOMICILIO',
-            nombre: '2. certificado_laboral_planilla.svg',
-            mime: 'image/svg+xml',
-            dataUrl: documento_domicilio_b64 || generarPlanillaServicioSVG(cedulaLimpia, nombreLimpio, 'Av. 9 de Octubre y Malecón Simón Bolívar, Guayaquil, Ecuador')
-          }
-        ];
+    const documentosParaGuardar = normalizarDocumentosAdjuntos(
+      documentos_adjuntos,
+      documento_ingresos_b64,
+      documento_domicilio_b64,
+      { cedulaLimpia, nombreLimpio, empresaLimpia, ingresosNum }
+    );
     const documentosJson = JSON.stringify(documentosParaGuardar);
 
     // Si la cédula es matemáticamente inválida o faltan los nombres completos (Fail-Fast en Nodo 1)

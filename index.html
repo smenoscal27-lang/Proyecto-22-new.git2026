@@ -1477,29 +1477,61 @@
                                         class="w-full accent-slate-900 dark:accent-blue-500 cursor-pointer">
                                 </div>
 
-                                <div>
+                                <div id="doc-upload-section">
                                     <div class="flex items-center justify-between mb-2">
-                                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">DOCUMENTOS DE RESPALDO DIGITAL</label>
-                                        <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded font-semibold">PDF / Imagen Opcional</span>
+                                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">DOCUMENTOS DE RESPALDO DIGITAL <span class="text-rose-500">*</span></label>
+                                        <span id="doc-required-badge" class="text-[10px] font-mono text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded font-semibold">PDF / Imagen Obligatorio</span>
                                     </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 cursor-pointer text-xs text-slate-700 dark:text-slate-300 transition shadow-2xs">
-                                            <span class="truncate font-medium flex items-center gap-2" id="doc-ingresos-lbl">
-                                                <i data-lucide="file-text" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                                                <span>1. Adjuntar comprobante de ingresos</span>
-                                            </span>
-                                            <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                            <input type="file" class="hidden" onchange="document.getElementById('doc-ingresos-lbl').innerHTML = '<i data-lucide=\'file-text\' class=\'w-4 h-4 text-emerald-500 shrink-0\'></i><span>✔ 1. ' + (this.files[0]?.name || 'comprobante_ingresos.pdf') + '</span>'; safeCreateIcons();">
-                                        </label>
-                                        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 cursor-pointer text-xs text-slate-700 dark:text-slate-300 transition shadow-2xs">
-                                            <span class="truncate font-medium flex items-center gap-2" id="doc-laboral-lbl">
-                                                <i data-lucide="file-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                                                <span>2. Adjuntar certificado laboral / planilla</span>
-                                            </span>
-                                            <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                            <input type="file" class="hidden" onchange="document.getElementById('doc-laboral-lbl').innerHTML = '<i data-lucide=\'file-check\' class=\'w-4 h-4 text-blue-500 shrink-0\'></i><span>✔ 2. ' + (this.files[0]?.name || 'certificado_laboral.pdf') + '</span>'; safeCreateIcons();">
-                                        </label>
+                                        <div id="doc-card-ingresos" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-2.5 space-y-2 transition shadow-2xs">
+                                            <label class="flex items-center justify-between px-1 py-0.5 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
+                                                <span class="truncate font-medium flex items-center gap-2" id="doc-ingresos-lbl">
+                                                    <i data-lucide="file-text" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                                    <span>1. Adjuntar comprobante de ingresos *</span>
+                                                </span>
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-[10px] font-bold shrink-0">
+                                                    <i data-lucide="upload" class="w-3 h-3"></i> Subir
+                                                </span>
+                                                <input type="file" id="inp-doc-ingresos" accept="image/*,.pdf,application/pdf" class="hidden" onchange="handleDocumentFileUpload('ingresos', this)">
+                                            </label>
+                                            <div id="doc-ingresos-preview" class="hidden items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    <img id="doc-ingresos-thumb" src="" alt="Vista previa ingresos" class="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 bg-white shrink-0">
+                                                    <div id="doc-ingresos-pdf-badge" class="hidden w-11 h-11 rounded-lg bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-800 flex items-center justify-center text-rose-600 dark:text-rose-400 text-[10px] font-mono font-bold shrink-0">PDF</div>
+                                                    <div class="min-w-0">
+                                                        <p id="doc-ingresos-meta" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 truncate"></p>
+                                                        <p class="text-[10px] text-slate-400">Listo para envío y visor documental</p>
+                                                    </div>
+                                                </div>
+                                                <button type="button" onclick="previewFormUploadedDoc('ingresos')" class="btn-press px-2 py-1 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-[10px] font-semibold shrink-0">Ver</button>
+                                            </div>
+                                        </div>
+
+                                        <div id="doc-card-domicilio" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-2.5 space-y-2 transition shadow-2xs">
+                                            <label class="flex items-center justify-between px-1 py-0.5 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
+                                                <span class="truncate font-medium flex items-center gap-2" id="doc-laboral-lbl">
+                                                    <i data-lucide="file-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                                    <span>2. Adjuntar certificado laboral / planilla *</span>
+                                                </span>
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-[10px] font-bold shrink-0">
+                                                    <i data-lucide="upload" class="w-3 h-3"></i> Subir
+                                                </span>
+                                                <input type="file" id="inp-doc-domicilio" accept="image/*,.pdf,application/pdf" class="hidden" onchange="handleDocumentFileUpload('domicilio', this)">
+                                            </label>
+                                            <div id="doc-domicilio-preview" class="hidden items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    <img id="doc-domicilio-thumb" src="" alt="Vista previa certificado" class="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 bg-white shrink-0">
+                                                    <div id="doc-domicilio-pdf-badge" class="hidden w-11 h-11 rounded-lg bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-800 flex items-center justify-center text-rose-600 dark:text-rose-400 text-[10px] font-mono font-bold shrink-0">PDF</div>
+                                                    <div class="min-w-0">
+                                                        <p id="doc-domicilio-meta" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 truncate"></p>
+                                                        <p class="text-[10px] text-slate-400">Listo para envío y visor documental</p>
+                                                    </div>
+                                                </div>
+                                                <button type="button" onclick="previewFormUploadedDoc('domicilio')" class="btn-press px-2 py-1 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-[10px] font-semibold shrink-0">Ver</button>
+                                            </div>
+                                        </div>
                                     </div>
+                                    <p id="doc-upload-error" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-2"></p>
                                 </div>
                             </div>
 
@@ -2389,7 +2421,8 @@
             rules: cloneDefaultRules(),
             solicitudes: [],
             notifications: [],
-            logs: []
+            logs: [],
+            uploadedDocs: { ingresos: null, domicilio: null }
         };
 
         // Generar hash SHA-256 encadenado
@@ -2453,18 +2486,215 @@
         }
 
         function saveState() {
+            const buildPayload = (slimDocs = false) => JSON.stringify({
+                rules: state.rules,
+                solicitudes: slimDocs
+                    ? state.solicitudes.map(s => ({ ...s, documentos: null }))
+                    : state.solicitudes,
+                notifications: state.notifications,
+                logs: state.logs,
+                baseRole: state.baseRole,
+                role: state.role,
+                currentUser: state.currentUser,
+                isAuthenticated: state.isAuthenticated
+            });
             try {
-                localStorage.setItem('aurum_bpm_state_v2', JSON.stringify({
-                    rules: state.rules,
-                    solicitudes: state.solicitudes,
-                    notifications: state.notifications,
-                    logs: state.logs,
-                    baseRole: state.baseRole,
-                    role: state.role,
-                    currentUser: state.currentUser,
-                    isAuthenticated: state.isAuthenticated
-                }));
-            } catch (e) {}
+                localStorage.setItem('aurum_bpm_state_v2', buildPayload(false));
+            } catch (e) {
+                try {
+                    localStorage.setItem('aurum_bpm_state_v2', buildPayload(true));
+                } catch (e2) {}
+            }
+        }
+
+        function resetUploadedDocumentsUI() {
+            state.uploadedDocs = { ingresos: null, domicilio: null };
+            state.activeDocuments = null;
+            ['ingresos', 'domicilio'].forEach(tipo => {
+                const inp = document.getElementById(`inp-doc-${tipo}`);
+                if (inp) inp.value = '';
+                const card = document.getElementById(`doc-card-${tipo}`);
+                if (card) {
+                    card.classList.remove('border-rose-500', 'border-emerald-400', 'dark:border-emerald-700');
+                    card.classList.add('border-slate-200', 'dark:border-slate-800');
+                }
+                const prev = document.getElementById(`doc-${tipo}-preview`);
+                if (prev) {
+                    prev.classList.add('hidden');
+                    prev.classList.remove('flex');
+                }
+                const thumb = document.getElementById(`doc-${tipo}-thumb`);
+                if (thumb) { thumb.src = ''; thumb.classList.remove('hidden'); }
+                const pdfBadge = document.getElementById(`doc-${tipo}-pdf-badge`);
+                if (pdfBadge) pdfBadge.classList.add('hidden');
+            });
+            const lblIng = document.getElementById('doc-ingresos-lbl');
+            if (lblIng) {
+                lblIng.innerHTML = '<i data-lucide="file-text" class="w-4 h-4 text-slate-400 shrink-0"></i><span>1. Adjuntar comprobante de ingresos *</span>';
+            }
+            const lblDom = document.getElementById('doc-laboral-lbl');
+            if (lblDom) {
+                lblDom.innerHTML = '<i data-lucide="file-check" class="w-4 h-4 text-slate-400 shrink-0"></i><span>2. Adjuntar certificado laboral / planilla *</span>';
+            }
+            const errEl = document.getElementById('doc-upload-error');
+            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+            safeCreateIcons();
+        }
+
+        function updateUploadedDocCardUI(tipo, docObj) {
+            const isIng = tipo === 'ingresos';
+            const lbl = document.getElementById(isIng ? 'doc-ingresos-lbl' : 'doc-laboral-lbl');
+            const card = document.getElementById(`doc-card-${tipo}`);
+            const prev = document.getElementById(`doc-${tipo}-preview`);
+            const thumb = document.getElementById(`doc-${tipo}-thumb`);
+            const pdfBadge = document.getElementById(`doc-${tipo}-pdf-badge`);
+            const meta = document.getElementById(`doc-${tipo}-meta`);
+            const errEl = document.getElementById('doc-upload-error');
+
+            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+            if (card) {
+                card.classList.remove('border-rose-500', 'border-slate-200', 'dark:border-slate-800');
+                card.classList.add('border-emerald-400', 'dark:border-emerald-700');
+            }
+            if (lbl) {
+                const iconName = isIng ? 'file-text' : 'file-check';
+                lbl.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-emerald-500 shrink-0"></i><span>✔ ${isIng ? '1' : '2'}. ${docObj.nombre_archivo}</span>`;
+            }
+            if (prev && docObj.dataUrl) {
+                prev.classList.remove('hidden');
+                prev.classList.add('flex');
+                const isPdf = docObj.dataUrl.startsWith('data:application/pdf');
+                if (thumb && pdfBadge) {
+                    if (isPdf) {
+                        thumb.classList.add('hidden');
+                        pdfBadge.classList.remove('hidden');
+                    } else {
+                        pdfBadge.classList.add('hidden');
+                        thumb.classList.remove('hidden');
+                        thumb.src = docObj.dataUrl;
+                    }
+                }
+                if (meta) {
+                    meta.textContent = `${docObj.nombre_archivo} • ${docObj.estado || 'Cargado'}`;
+                }
+            }
+            safeCreateIcons();
+        }
+
+        function comprimirImagenSiNecesario(file, rawDataUrl) {
+            return new Promise((resolve) => {
+                const isRaster = /^image\/(jpeg|jpg|png|webp)$/i.test(file.type || '');
+                if (!isRaster || file.size <= 350 * 1024) {
+                    return resolve(rawDataUrl);
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const maxDim = 1400;
+                        let w = img.naturalWidth || img.width;
+                        let h = img.naturalHeight || img.height;
+                        if (w > maxDim || h > maxDim) {
+                            const ratio = Math.min(maxDim / w, maxDim / h);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const outMime = file.type === 'image/png' ? 'image/jpeg' : (file.type || 'image/jpeg');
+                        resolve(canvas.toDataURL(outMime, 0.84));
+                    } catch {
+                        resolve(rawDataUrl);
+                    }
+                };
+                img.onerror = () => resolve(rawDataUrl);
+                img.src = rawDataUrl;
+            });
+        }
+
+        async function handleDocumentFileUpload(tipo, inputEl) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            const isImage = (file.type && file.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(file.name);
+            if (!isPdf && !isImage) {
+                SoundFx.play('error');
+                showToast('Formato No Admitido', 'Solo se admiten imágenes (JPG, PNG, WEBP) o archivos PDF.', 'danger');
+                inputEl.value = '';
+                return;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                SoundFx.play('error');
+                showToast('Archivo Demasiado Grande', 'El archivo no debe superar los 10 MB.', 'danger');
+                inputEl.value = '';
+                return;
+            }
+
+            const rawDataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+                reader.readAsDataURL(file);
+            }).catch(() => null);
+
+            if (!rawDataUrl) {
+                showToast('Error de Lectura', 'No fue posible leer el archivo seleccionado.', 'danger');
+                return;
+            }
+
+            const finalDataUrl = isImage ? await comprimirImagenSiNecesario(file, rawDataUrl) : rawDataUrl;
+            const sizeKB = Math.max(1, Math.round(file.size / 1024));
+            const mimeMatch = String(finalDataUrl).match(/^data:([^;,]+)[;,]/i);
+            const formatoReal = mimeMatch ? mimeMatch[1] : (file.type || 'application/octet-stream');
+
+            const docObj = {
+                titulo: tipo === 'ingresos' ? 'Comprobante de Ingresos Adjunto' : 'Certificado Laboral / Planilla Adjunta',
+                tipo,
+                nombre_archivo: file.name,
+                formato: formatoReal,
+                dataUrl: finalDataUrl,
+                estado: `Adjuntado (${sizeKB} KB)`,
+                detalle: `Archivo subido por solicitante: ${file.name}`,
+                isCustomUpload: true
+            };
+
+            state.uploadedDocs[tipo] = docObj;
+            state.activeDocuments = {
+                ingresos: state.uploadedDocs.ingresos || null,
+                domicilio: state.uploadedDocs.domicilio || null
+            };
+            updateUploadedDocCardUI(tipo, docObj);
+            SoundFx.play('checkbox');
+        }
+
+        function previewFormUploadedDoc(tipo) {
+            const doc = state.uploadedDocs?.[tipo];
+            if (!doc || !doc.dataUrl) {
+                showToast('Sin Archivo', 'Primero seleccione un archivo para previsualizarlo.', 'info');
+                return;
+            }
+            const ced = (document.getElementById('inp-cedula')?.value || '-').trim();
+            const nom = (document.getElementById('inp-nombre')?.value || 'Previsualización del Titular').trim();
+            const docsTemp = {
+                ingresos: state.uploadedDocs.ingresos || doc,
+                domicilio: state.uploadedDocs.domicilio || doc
+            };
+            activeDocViewerState = { solId: 'BORRADOR', currentTab: tipo, docs: docsTemp };
+            document.getElementById('doc-modal-sol-id').textContent = 'VISTA PREVIA';
+            document.getElementById('doc-modal-nombre').textContent = nom || 'Previsualización';
+            document.getElementById('doc-modal-cedula').textContent = ced || '-';
+            document.getElementById('doc-modal-empresa').textContent = document.getElementById('inp-empresa')?.value || '-';
+            document.getElementById('doc-modal-antiguedad').textContent = `${document.getElementById('inp-antiguedad')?.value || '-'} meses`;
+            document.getElementById('doc-modal-telefono').textContent = document.getElementById('inp-telefono')?.value || '-';
+            document.getElementById('doc-modal-referencia').textContent = document.getElementById('inp-referencia')?.value || '-';
+            document.getElementById('doc-modal-finanzas').textContent = `$${document.getElementById('inp-ingresos')?.value || '0'} / $${document.getElementById('inp-gastos')?.value || '0'}`;
+            document.getElementById('doc-modal-riesgo').textContent = `${document.getElementById('inp-score')?.value || '700'} pts`;
+            selectDocTab(tipo);
+            document.getElementById('documentos-visor-modal').classList.remove('hidden');
+            safeCreateIcons();
         }
 
         const CURRENT_APP_VERSION = '3.0.0-CLEAN-FACTORY';
@@ -2494,6 +2724,7 @@
             const infoBox = document.getElementById('cedula-api-result-box');
             if (infoBox) infoBox.classList.add('hidden');
             lastConsultedCedula = '';
+            resetUploadedDocumentsUI();
         }
 
         function verificarYLimpiarCacheVersion() {
@@ -3330,7 +3561,7 @@
 
             const cedulaVal = document.getElementById('inp-cedula').value;
             const nombreVal = document.getElementById('inp-nombre').value;
-            state.activeDocuments = generarDocumentosExpediente({
+            const demoDocs = generarDocumentosExpediente({
                 cedula: cedulaVal,
                 nombre: nombreVal,
                 empresa: document.getElementById('inp-empresa').value,
@@ -3340,10 +3571,14 @@
                 plazo: parseInt(document.getElementById('inp-plazo').value),
                 score: parseInt(document.getElementById('inp-score').value)
             });
+            state.uploadedDocs = { ingresos: demoDocs.ingresos, domicilio: demoDocs.domicilio };
+            state.activeDocuments = demoDocs;
+            updateUploadedDocCardUI('ingresos', demoDocs.ingresos);
+            updateUploadedDocCardUI('domicilio', demoDocs.domicilio);
 
             updateLiveSimulator();
             consultarIdentidadSRI(cedulaVal, { preserveFields: true });
-            showToast('Caso de Prueba Cargado', 'Formulario autocompletado con identidad verificada.', 'info');
+            showToast('Caso de Prueba Cargado', 'Formulario autocompletado con identidad verificada y documentos adjuntos.', 'info');
         }
 
         async function submitCreditApplication(e) {
@@ -3375,6 +3610,31 @@
             }
             const nombreValido = typeof nombre === 'string' && nombre.trim().length >= 2;
 
+            // Paso 1.5: Validación Obligatoria de Documentos Adjuntos (1. Ingresos y 2. Certificado Laboral / Planilla)
+            const hasDocIng = Boolean(state.uploadedDocs?.ingresos?.dataUrl);
+            const hasDocDom = Boolean(state.uploadedDocs?.domicilio?.dataUrl);
+            if (!hasDocIng || !hasDocDom) {
+                const cardIng = document.getElementById('doc-card-ingresos');
+                const cardDom = document.getElementById('doc-card-domicilio');
+                if (cardIng && !hasDocIng) cardIng.classList.add('border-rose-500');
+                if (cardDom && !hasDocDom) cardDom.classList.add('border-rose-500');
+                const errEl = document.getElementById('doc-upload-error');
+                if (errEl) {
+                    errEl.textContent = '✕ Debe adjuntar obligatoriamente los 2 documentos de respaldo (Comprobante de ingresos y Certificado laboral / planilla) antes de enviar.';
+                    errEl.classList.remove('hidden');
+                }
+                const docSection = document.getElementById('doc-upload-section');
+                if (docSection) docSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                SoundFx.play('error');
+                showToast('Documentos Obligatorios', 'Adjunta ambos archivos (imagen o PDF) antes de procesar la solicitud.', 'danger');
+                return;
+            }
+
+            const docsSnapshot = {
+                ingresos: { ...state.uploadedDocs.ingresos },
+                domicilio: { ...state.uploadedDocs.domicilio }
+            };
+
             const newId = 'SOL-' + (1003 + state.solicitudes.length);
 
             // Sincronización con Backend si está disponible
@@ -3400,7 +3660,25 @@
                         gastos_fijos: gastos,
                         monto_solicitado: monto,
                         plazo_meses: plazo,
-                        score_crediticio: score
+                        score_crediticio: score,
+                        documento_ingresos_b64: docsSnapshot.ingresos.dataUrl,
+                        documento_domicilio_b64: docsSnapshot.domicilio.dataUrl,
+                        documentos_adjuntos: [
+                            {
+                                tipo: 'INGRESOS',
+                                nombre: docsSnapshot.ingresos.nombre_archivo,
+                                mime: docsSnapshot.ingresos.formato,
+                                dataUrl: docsSnapshot.ingresos.dataUrl,
+                                estado: docsSnapshot.ingresos.estado
+                            },
+                            {
+                                tipo: 'DOMICILIO',
+                                nombre: docsSnapshot.domicilio.nombre_archivo,
+                                mime: docsSnapshot.domicilio.formato,
+                                dataUrl: docsSnapshot.domicilio.dataUrl,
+                                estado: docsSnapshot.domicilio.estado
+                            }
+                        ]
                     })
                 });
 
@@ -3461,7 +3739,7 @@
                     tiempoProc: `${elapsedMs} ms`,
                     createdAt: Date.now(),
                     tareas: [],
-                    documentos: state.activeDocuments || generarDocumentosExpediente({ cedula, nombre, empresa, ingresos, gastos, monto, plazo, score })
+                    documentos: docsSnapshot
                 };
 
                 state.solicitudes.unshift(nuevaSol);
@@ -3564,10 +3842,11 @@
                 tiempoProc: `${elapsedMs} ms`,
                 createdAt: Date.now(),
                 tareas,
-                documentos: state.activeDocuments || generarDocumentosExpediente({ cedula, nombre, empresa, ingresos, gastos, monto, plazo, score })
+                documentos: docsSnapshot
             };
 
             state.solicitudes.unshift(nuevaSol);
+            resetUploadedDocumentsUI();
 
             appendAuditLog(
                 `ASESOR (${state.role})`,
@@ -4343,36 +4622,56 @@
             return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
         }
 
-        function generarDocumentosExpediente(sol) {
-            const cedula = sol.cedula || '0928374651';
-            const nombre = sol.nombre || 'Cliente Titular';
-            const empresa = sol.empresa || 'Corporación Favorita C.A.';
-            const ingresos = sol.ingresos || 1200;
-            const direccion = sol.direccion || 'Av. 9 de Octubre y Malecón Simón Bolívar, Guayaquil';
+        function normalizarDocsObjFrontend(rawDocs, fallbackInfo) {
+            const cedula = fallbackInfo.cedula || '0928374651';
+            const nombre = fallbackInfo.nombre || 'Cliente Titular';
+            const empresa = fallbackInfo.empresa || 'Corporación Favorita C.A.';
+            const ingresos = fallbackInfo.ingresos || 1200;
+            const direccion = fallbackInfo.direccion || 'Av. 9 de Octubre y Malecón Simón Bolívar, Guayaquil';
 
-            const ingresosDoc = sol.documentos?.ingresos?.dataUrl || generarComprobanteIngresosSVG(cedula, nombre, empresa, ingresos);
-            const domicilioDoc = sol.documentos?.domicilio?.dataUrl || generarPlanillaServicioSVG(cedula, nombre, direccion);
+            let ingRaw = null;
+            let domRaw = null;
+            if (Array.isArray(rawDocs)) {
+                ingRaw = rawDocs.find(d => String(d?.tipo || '').toUpperCase() === 'INGRESOS') || rawDocs[0] || null;
+                domRaw = rawDocs.find(d => String(d?.tipo || '').toUpperCase() === 'DOMICILIO') || rawDocs[1] || null;
+            } else if (rawDocs && typeof rawDocs === 'object') {
+                ingRaw = rawDocs.ingresos || null;
+                domRaw = rawDocs.domicilio || null;
+            }
+
+            const buildSlot = (slotRaw, tipo) => {
+                const isIng = tipo === 'ingresos';
+                const dataUrl = slotRaw?.dataUrl || (isIng
+                    ? generarComprobanteIngresosSVG(cedula, nombre, empresa, ingresos)
+                    : generarPlanillaServicioSVG(cedula, nombre, direccion));
+                const mimeMatch = String(dataUrl).match(/^data:([^;,]+)[;,]/i);
+                const formato = slotRaw?.formato || slotRaw?.mime || (mimeMatch ? mimeMatch[1] : 'image/svg+xml');
+                return {
+                    titulo: slotRaw?.titulo || (isIng ? 'Rol de Pagos y Comprobante de Ingresos' : 'Certificado Laboral / Planilla de Servicios Básicos'),
+                    tipo,
+                    nombre_archivo: slotRaw?.nombre_archivo || slotRaw?.nombre || (isIng ? `comprobante_ingresos_${cedula}.svg` : `certificado_laboral_planilla_${cedula}.svg`),
+                    formato,
+                    dataUrl,
+                    estado: slotRaw?.estado || 'Conforme',
+                    detalle: slotRaw?.detalle || (isIng ? `Empresa: ${empresa} • Ingresos: ${ingresos} USD` : `Dirección: ${direccion}`),
+                    isCustomUpload: Boolean(slotRaw?.isCustomUpload || (slotRaw?.dataUrl && !String(slotRaw.dataUrl).startsWith('data:image/svg+xml')))
+                };
+            };
 
             return {
-                ingresos: {
-                    titulo: 'Rol de Pagos y Comprobante de Ingresos',
-                    tipo: 'ingresos',
-                    nombre_archivo: `comprobante_ingresos_${cedula}.svg`,
-                    formato: 'image/svg+xml',
-                    dataUrl: ingresosDoc,
-                    estado: 'Conforme',
-                    detalle: `Empresa: ${empresa} • Ingresos: ${ingresos} USD`
-                },
-                domicilio: {
-                    titulo: 'Certificado Laboral / Planilla de Servicios Básicos',
-                    tipo: 'domicilio',
-                    nombre_archivo: `certificado_laboral_planilla_${cedula}.svg`,
-                    formato: 'image/svg+xml',
-                    dataUrl: domicilioDoc,
-                    estado: 'Conforme',
-                    detalle: `Dirección: ${direccion}`
-                }
+                ingresos: buildSlot(ingRaw, 'ingresos'),
+                domicilio: buildSlot(domRaw, 'domicilio')
             };
+        }
+
+        function generarDocumentosExpediente(sol) {
+            return normalizarDocsObjFrontend(sol.documentos, {
+                cedula: sol.cedula,
+                nombre: sol.nombre,
+                empresa: sol.empresa,
+                ingresos: sol.ingresos,
+                direccion: sol.direccion
+            });
         }
 
         let activeDocViewerState = {
@@ -4381,10 +4680,10 @@
             docs: null
         };
 
-        function openDocumentosVisorModal(solId) {
-            const allowedRoles = ['ADMIN', 'ANALISTA_JUNIOR', 'VERIFICADOR', 'GERENTE_RIESGOS'];
+        async function openDocumentosVisorModal(solId) {
+            const allowedRoles = ['ASESOR', 'ADMIN', 'ANALISTA_JUNIOR', 'VERIFICADOR', 'GERENTE_RIESGOS'];
             if (!allowedRoles.includes(state.role)) {
-                showToast('Acceso Restringido', 'Solo roles de auditoría y revisión (Admin, Analista, Verificador, Gerente) pueden inspeccionar los documentos de respaldo.', 'danger');
+                showToast('Acceso Restringido', 'Solo operadores autorizados pueden inspeccionar los documentos de respaldo.', 'danger');
                 return;
             }
 
@@ -4392,6 +4691,25 @@
             if (!sol) {
                 showToast('Expediente no encontrado', `No se encontró la solicitud ${solId}.`, 'warning');
                 return;
+            }
+
+            // Si no tenemos documentos en memoria (ej. tras recarga por tamaño localStorage), consultar backend SQLite
+            if (!sol.documentos && /^SOL-\d+$/.test(String(sol.id))) {
+                const numericId = String(sol.id).replace('SOL-', '');
+                try {
+                    const resp = await fetch(`/api/v1/creditos/${numericId}/documentos`, {
+                        headers: {
+                            'x-user-id': state.currentUser || 'usr_admin_01',
+                            'x-user-role': state.role || 'ADMIN'
+                        }
+                    });
+                    if (resp.ok) {
+                        const payload = await resp.json();
+                        if (payload?.exito && payload?.data?.documentos) {
+                            sol.documentos = normalizarDocsObjFrontend(payload.data.documentos, sol);
+                        }
+                    }
+                } catch {}
             }
 
             const docs = generarDocumentosExpediente(sol);
@@ -4444,16 +4762,16 @@
                 }
             });
 
-            const doc = activeDocViewerState.docs[safeTipo];
+            const doc = activeDocViewerState.docs?.[safeTipo];
             if (!doc) return;
 
-            document.getElementById('doc-preview-title').innerHTML = `<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i> ${doc.titulo}`;
-            document.getElementById('doc-preview-badge').textContent = doc.estado;
+            document.getElementById('doc-preview-title').innerHTML = `<i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i> <span>${doc.titulo}</span> <span class="text-[11px] font-mono text-slate-400 font-normal">(${doc.nombre_archivo})</span>`;
+            document.getElementById('doc-preview-badge').textContent = doc.estado || 'Conforme';
 
             const img = document.getElementById('doc-preview-img');
             const iframe = document.getElementById('doc-preview-iframe');
 
-            if (doc.dataUrl.startsWith('data:application/pdf')) {
+            if (String(doc.dataUrl || '').startsWith('data:application/pdf')) {
                 img.classList.add('hidden');
                 iframe.classList.remove('hidden');
                 iframe.src = doc.dataUrl;
@@ -4461,6 +4779,7 @@
                 iframe.classList.add('hidden');
                 img.classList.remove('hidden');
                 img.src = doc.dataUrl;
+                img.alt = doc.nombre_archivo || 'Documento adjunto';
             }
             lucide.createIcons();
         }
@@ -4479,14 +4798,15 @@
 
         function openActiveDocInNewTab() {
             const doc = activeDocViewerState.docs?.[activeDocViewerState.currentTab];
-            if (!doc) return;
-            const w = window.open();
+            if (!doc || !doc.dataUrl) return;
+            const w = window.open('', '_blank');
             if (w) {
-                if (doc.dataUrl.startsWith('data:image/svg')) {
-                    w.document.write(`<title>${doc.titulo}</title><body style="margin:0;background:#0f172a;display:flex;align-items:center;justify-content:center;height:100vh;"><img src="${doc.dataUrl}" style="max-width:90%;max-height:90%;"></body>`);
+                if (doc.dataUrl.startsWith('data:application/pdf')) {
+                    w.document.write(`<!DOCTYPE html><html><head><title>${doc.titulo}</title></head><body style="margin:0;background:#0f172a;height:100vh;"><iframe src="${doc.dataUrl}" style="border:0;width:100%;height:100%;"></iframe></body></html>`);
                 } else {
-                    w.location.href = doc.dataUrl;
+                    w.document.write(`<!DOCTYPE html><html><head><title>${doc.titulo}</title></head><body style="margin:0;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${doc.dataUrl}" alt="${doc.nombre_archivo || ''}" style="max-width:95vw;max-height:95vh;object-fit:contain;"></body></html>`);
                 }
+                w.document.close();
             }
         }
 

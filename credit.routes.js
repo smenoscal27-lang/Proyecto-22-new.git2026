@@ -89,13 +89,13 @@ router.get(
 /**
  * @route   GET /api/v1/creditos/:id/documentos
  * @desc    Obtener documentos de respaldo y ficha para revisores (Visor de Expediente)
- * @access  Privado: Roles [ADMIN, ANALISTA_JUNIOR, VERIFICADOR, GERENTE_RIESGOS]
+ * @access  Privado: Roles [ASESOR, ADMIN, ANALISTA_JUNIOR, VERIFICADOR, GERENTE_RIESGOS]
  */
 router.get(
   '/:id/documentos',
   generalDirectoryLimiter,
   autenticarUsuario,
-  autorizarRoles('ADMIN', 'ANALISTA_JUNIOR', 'VERIFICADOR', 'GERENTE_RIESGOS'),
+  autorizarRoles('ASESOR', 'ADMIN', 'ANALISTA_JUNIOR', 'VERIFICADOR', 'GERENTE_RIESGOS'),
   obtenerDocumentosExpediente
 );
 
