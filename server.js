@@ -262,8 +262,27 @@ const posiblesRutasDist = [
 ];
 const frontendDistPath = posiblesRutasDist.find((r) => fs.existsSync(r));
 
+const NO_CACHE_HTML_HEADER = 'no-store, no-cache, must-revalidate, proxy-revalidate';
+
+function applyNoCacheHeaders(res) {
+  res.setHeader('Cache-Control', NO_CACHE_HTML_HEADER);
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+}
+
+function sendNoCacheHtml(res, filePath) {
+  applyNoCacheHeaders(res);
+  return res.sendFile(filePath);
+}
+
 if (frontendDistPath) {
-  app.use(express.static(frontendDistPath));
+  app.use(express.static(frontendDistPath, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        applyNoCacheHeaders(res);
+      }
+    }
+  }));
 }
 
 // Endpoint raíz inteligente: entrega la UI Web moderna ante navegadores y JSON ante clientes API
@@ -271,7 +290,7 @@ app.get('/', (req, res) => {
   if (req.accepts('html') && frontendDistPath) {
     const indexPath = path.join(frontendDistPath, 'index.html');
     if (fs.existsSync(indexPath)) {
-      return res.sendFile(indexPath);
+      return sendNoCacheHtml(res, indexPath);
     }
   }
 
@@ -312,7 +331,7 @@ if (frontendDistPath) {
     }
     const indexPath = path.join(frontendDistPath, 'index.html');
     if (fs.existsSync(indexPath)) {
-      return res.sendFile(indexPath);
+      return sendNoCacheHtml(res, indexPath);
     }
     next();
   });
