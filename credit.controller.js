@@ -438,14 +438,33 @@ const crearSolicitud = async (req, res) => {
       });
     }
 
-    // Sanitización
-    const nombreLimpio = sanitizarTexto(typeof cliente_nombre === 'string' ? cliente_nombre : '');
-    const cedulaLimpia = sanitizarTexto(typeof cliente_cedula === 'string' ? cliente_cedula : '');
-    const empresaLimpia = sanitizarTexto(empresa_empleadora);
-    const telefonoLimpio = sanitizarTexto(telefono_celular);
-    const referenciaLimpia = sanitizarTexto(referencia_personal);
-    const articuloLimpio = sanitizarTexto(articulo_financiar);
-    const asesorLimpio = sanitizarTexto(asesor_id || 'ASESOR_CANAL_DIGITAL');
+    // Sanitización y colapsado de espacios dobles + límite de longitud (max 80 chars)
+    const cleanField80 = (val) => sanitizarTexto(String(val || '')).replace(/\s+/g, ' ').trim().slice(0, 80);
+    const nombreLimpio = cleanField80(typeof cliente_nombre === 'string' ? cliente_nombre : '');
+    const cedulaLimpia = sanitizarTexto(typeof cliente_cedula === 'string' ? cliente_cedula : '').replace(/\D/g, '');
+    const empresaLimpia = cleanField80(empresa_empleadora);
+    const telefonoLimpio = sanitizarTexto(telefono_celular).replace(/\D/g, '');
+    const referenciaLimpia = cleanField80(referencia_personal);
+    const articuloLimpio = cleanField80(articulo_financiar);
+    const asesorLimpio = cleanField80(asesor_id || 'ASESOR_CANAL_DIGITAL');
+    const correoRaw = req.body.correo_electronico ?? req.body.email;
+    const correoLimpio = typeof correoRaw === 'string' ? cleanField80(correoRaw).toLowerCase() : '';
+
+    if (typeof cliente_nombre === 'string' && cliente_nombre.trim().length > 80) {
+      return res.status(400).json({ exito: false, error: 'El nombre completo no puede superar los 80 caracteres.' });
+    }
+    if (typeof empresa_empleadora === 'string' && empresa_empleadora.trim().length > 80) {
+      return res.status(400).json({ exito: false, error: 'La empresa empleadora no puede superar los 80 caracteres.' });
+    }
+    if (typeof referencia_personal === 'string' && referencia_personal.trim().length > 80) {
+      return res.status(400).json({ exito: false, error: 'La referencia personal no puede superar los 80 caracteres.' });
+    }
+    if (correoRaw !== undefined && (!correoLimpio || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correoLimpio))) {
+      return res.status(400).json({ exito: false, error: 'El correo electrónico ingresado no tiene un formato válido.' });
+    }
+    if (req.body.telefono_celular !== undefined && !/^09\d{8}$/.test(telefonoLimpio)) {
+      return res.status(400).json({ exito: false, error: 'El teléfono celular debe tener exactamente 10 dígitos numéricos e iniciar con 09.' });
+    }
 
     // Normalización numérica
     const parseNum = (v) => {
@@ -456,50 +475,60 @@ const crearSolicitud = async (req, res) => {
 
     const ingresosNum = parseNum(ingresos_mensuales);
     const montoNum = parseNum(monto_solicitado);
-    const gastosNum = isNaN(parseNum(gastos_fijos)) ? 200 : parseNum(gastos_fijos);
-    const plazoNum = parseInt(plazo_meses, 10);
-    const scoreNum = parseInt(score_crediticio, 10) || 750;
-    const antiguedadNum = parseInt(antiguedad_meses, 10) || 12;
+    const gastosRawProvided = req.body.gastos_fijos !== undefined;
+    const gastosNum = gastosRawProvided ? parseNum(gastos_fijos) : 200;
+    const plazoNum = Number(plazo_meses);
+    const scoreNum = req.body.score_crediticio !== undefined ? Number(score_crediticio) : 750;
+    const antiguedadRawProvided = req.body.antiguedad_meses !== undefined;
+    const antiguedadNum = antiguedadRawProvided ? Number(antiguedad_meses) : 12;
 
-    if (isNaN(ingresosNum) || ingresosNum < 100 || ingresosNum > 1000000) {
+    if (isNaN(ingresosNum) || ingresosNum < 100 || ingresosNum > 100000) {
       return res.status(400).json({
         exito: false,
-        error: 'Los ingresos mensuales deben ser un valor numérico válido entre $100 y $1,000,000 USD.'
+        error: 'Los ingresos mensuales deben ser un valor numérico válido entre $100 y $100,000 USD.'
       });
     }
 
-    if (isNaN(montoNum) || montoNum < 50 || montoNum > 500000) {
+    if (isNaN(montoNum) || montoNum < 100 || montoNum > 500000) {
       return res.status(400).json({
         exito: false,
-        error: 'El monto solicitado debe ser un valor numérico válido entre $50 y $500,000 USD.'
+        error: 'El monto solicitado debe ser un valor numérico válido entre $100 y $500,000 USD.'
       });
     }
 
-    if (isNaN(plazoNum) || plazoNum < 1 || plazoNum > 120) {
+    const PLAZOS_PERMITIDOS = [3, 6, 12, 18, 24, 36, 48, 60];
+    if (!Number.isInteger(plazoNum) || !PLAZOS_PERMITIDOS.includes(plazoNum)) {
       return res.status(400).json({
         exito: false,
-        error: 'El plazo en meses debe ser un entero entre 1 y 120 meses.'
+        error: 'El plazo debe seleccionarse entre los plazos bancarios permitidos (3, 6, 12, 18, 24, 36, 48 o 60 meses).'
       });
     }
 
-    if (isNaN(gastosNum) || gastosNum < 0 || gastosNum > 500000) {
+    if (isNaN(gastosNum) || gastosNum < 0 || gastosNum > 50000) {
       return res.status(400).json({
         exito: false,
-        error: 'Los gastos fijos deben ser un número válido mayor o igual a $0 USD.'
+        error: 'Los gastos fijos deben ser un número válido entre $0 y $50,000 USD.'
       });
     }
 
-    if (isNaN(scoreNum) || scoreNum < 300 || scoreNum > 999) {
+    if (gastosNum > ingresosNum * 1.5) {
+      return res.status(400).json({
+        exito: false,
+        error: 'Los gastos fijos no pueden superar el 150% de los ingresos mensuales declarados.'
+      });
+    }
+
+    if (!Number.isInteger(scoreNum) || scoreNum < 300 || scoreNum > 999) {
       return res.status(400).json({
         exito: false,
         error: 'El score crediticio debe ser un entero entre 300 y 999 puntos.'
       });
     }
 
-    if (isNaN(antiguedadNum) || antiguedadNum < 0 || antiguedadNum > 600) {
+    if (!Number.isInteger(antiguedadNum) || antiguedadNum < 1 || antiguedadNum > 480) {
       return res.status(400).json({
         exito: false,
-        error: 'La antigüedad laboral debe ser un entero válido mayor o igual a 0 meses.'
+        error: 'La antigüedad laboral debe ser un entero entre 1 y 480 meses (40 años máximo).'
       });
     }
 

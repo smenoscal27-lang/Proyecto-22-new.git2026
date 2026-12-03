@@ -65,7 +65,7 @@ const listarBitacora = async (req, res) => {
       data: registros.map(r => {
         let jsonParsed = r.estado_json;
         if (typeof r.estado_json === 'string') {
-          try { jsonParsed = JSON.parse(r.estado_json); } catch {}
+          try { jsonParsed = JSON.parse(r.estado_json); } catch { }
         }
         return {
           ...r,
@@ -249,7 +249,7 @@ const exportarAuditoria = async (req, res) => {
           data: logs.map(l => {
             let jsonParsed = l.estado_json;
             if (typeof l.estado_json === 'string') {
-              try { jsonParsed = JSON.parse(l.estado_json); } catch {}
+              try { jsonParsed = JSON.parse(l.estado_json); } catch { }
             }
             return { ...l, estado_json: jsonParsed };
           })

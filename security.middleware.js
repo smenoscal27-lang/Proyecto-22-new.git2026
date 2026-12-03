@@ -765,21 +765,21 @@ const reglasCrearSolicitud = [
       if (typeof val === 'string') return Number(val.replace(/[$,]/g, '').trim());
       return Number(val);
     })
-    .isFloat({ min: 100, max: 1000000 })
-    .withMessage('Los ingresos mensuales deben ser un valor numérico válido entre $100 y $1,000,000 USD.'),
+    .isFloat({ min: 100, max: 100000 })
+    .withMessage('Los ingresos mensuales deben ser un valor numérico válido entre $100 y $100,000 USD.'),
 
   body('monto_solicitado')
     .customSanitizer(val => {
       if (typeof val === 'string') return Number(val.replace(/[$,]/g, '').trim());
       return Number(val);
     })
-    .isFloat({ min: 50, max: 500000 })
-    .withMessage('El monto solicitado debe ser un valor numérico válido entre $50 y $500,000 USD.'),
+    .isFloat({ min: 100, max: 500000 })
+    .withMessage('El monto solicitado debe ser un valor numérico válido entre $100 y $500,000 USD.'),
 
   body('plazo_meses')
     .toInt()
-    .isInt({ min: 1, max: 120 })
-    .withMessage('El plazo en meses debe ser un entero entre 1 y 120 meses (máx. 10 años).'),
+    .isIn([3, 6, 12, 18, 24, 36, 48, 60])
+    .withMessage('El plazo en meses debe corresponder a un plazo bancario válido (3, 6, 12, 18, 24, 36, 48 o 60 meses).'),
 
   body('gastos_fijos')
     .optional()
@@ -787,8 +787,20 @@ const reglasCrearSolicitud = [
       if (typeof val === 'string') return Number(val.replace(/[$,]/g, '').trim());
       return Number(val);
     })
-    .isFloat({ min: 0, max: 500000 })
-    .withMessage('Los gastos fijos deben ser un número mayor o igual a $0 USD.'),
+    .isFloat({ min: 0, max: 50000 })
+    .withMessage('Los gastos fijos deben ser un valor válido entre $0 y $50,000 USD.'),
+
+  body('antiguedad_meses')
+    .optional()
+    .toInt()
+    .isInt({ min: 1, max: 480 })
+    .withMessage('La antigüedad laboral debe ser un entero entre 1 y 480 meses (40 años máximo).'),
+
+  body('telefono_celular')
+    .optional({ values: 'falsy' })
+    .trim()
+    .matches(/^09\d{8}$/)
+    .withMessage('El teléfono celular debe tener exactamente 10 dígitos numéricos e iniciar con 09.'),
 
   body('score_crediticio')
     .optional()

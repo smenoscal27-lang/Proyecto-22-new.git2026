@@ -43,29 +43,50 @@
         .animate-toast { animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         
         /* Estilos Light / Dark para tarjetas y componentes */
+        .bg-fintech-minimal {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(29, 78, 216, 0.08) 0px, transparent 48%),
+                radial-gradient(at 90% 18%, rgba(5, 150, 105, 0.06) 0px, transparent 44%),
+                radial-gradient(at 50% 95%, rgba(217, 119, 6, 0.05) 0px, transparent 48%),
+                radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+        }
+        html.dark .bg-fintech-minimal {
+            background-color: #090d16;
+            background-image:
+                radial-gradient(at 15% 12%, rgba(29, 78, 216, 0.14) 0px, transparent 45%),
+                radial-gradient(at 85% 85%, rgba(5, 150, 105, 0.09) 0px, transparent 45%),
+                radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+        }
+
         .glass-header {
-            background: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.85);
         }
         html.dark .glass-header {
-            background: rgba(13, 18, 31, 0.92);
-            border-bottom: 1px solid #1e293b;
+            background: rgba(13, 18, 31, 0.88);
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
         }
 
         .card-minimal {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.85);
+            box-shadow: 0 4px 20px -8px rgba(15, 23, 42, 0.06);
             transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .card-minimal:hover {
-            border-color: #cbd5e1;
-            box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.07);
+            border-color: rgba(29, 78, 216, 0.25);
+            box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.09);
         }
         html.dark .card-minimal {
-            background: #111827;
-            border: 1px solid #1e293b;
+            background: rgba(17, 24, 39, 0.88);
+            border: 1px solid rgba(30, 41, 59, 0.9);
             color: #f1f5f9;
         }
         html.dark .card-minimal:hover {
@@ -201,7 +222,7 @@
 
     </style>
 </head>
-<body class="relative bg-white dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-blue-100 transition-colors duration-200">
+<body class="relative bg-fintech-minimal text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-blue-100 transition-colors duration-200">
     <!-- Fondo Interactivo de Partículas y Red Concurrente (Mouse Follower) -->
     <canvas id="aurum-bg-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
@@ -213,9 +234,9 @@
     <!-- ================================================================== -->
     <!-- 0. PÁGINA DE INICIO CORPORATIVA (LANDING PAGE ANTES DEL LOGIN)     -->
     <!-- ================================================================== -->
-    <div id="landing-screen" class="min-h-screen w-full flex flex-col bg-white dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200 z-10">
+    <div id="landing-screen" class="min-h-screen w-full flex flex-col bg-fintech-minimal text-slate-900 dark:text-slate-100 transition-colors duration-200 z-10 overflow-x-hidden">
         <!-- Barra de Navegación Superior de la Landing Page -->
-        <nav class="sticky top-0 z-40 bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3.5">
+        <nav class="sticky top-0 z-40 glass-header px-4 sm:px-8 py-3.5">
             <div class="max-w-7xl mx-auto flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-slate-900 dark:bg-slate-800 border border-slate-700 flex items-center justify-center shadow-md">
@@ -296,23 +317,56 @@
                         </a>
                     </div>
 
-                    <!-- Trust Strip -->
+                    <!-- Trust Strip + Indicadores de Seguridad Activa -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
-                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
-                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Motor BRE</span>
-                            <span class="text-sm font-extrabold text-blue-600 dark:text-blue-400 font-mono">&lt; 20 ms</span>
+                        <div class="card-minimal p-3.5 rounded-2xl">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Cifrado Activo</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-white font-mono flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2 h-2 rounded-full bg-[#059669]"></span>AES-256-GCM
+                            </span>
                         </div>
-                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
-                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Identidad</span>
-                            <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">API SRI Live</span>
+                        <div class="card-minimal p-3.5 rounded-2xl">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Base Concurrente</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-[#1D4ED8] dark:text-blue-400 font-mono flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2 h-2 rounded-full bg-[#1D4ED8]"></span>SQLite WAL
+                            </span>
                         </div>
-                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
-                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Blindaje</span>
-                            <span class="text-sm font-extrabold text-purple-600 dark:text-purple-400 font-mono">WORM / AES</span>
+                        <div class="card-minimal p-3.5 rounded-2xl">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Identidad KYC</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-[#059669] dark:text-emerald-400 font-mono flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2 h-2 rounded-full bg-[#059669]"></span>SRI en Línea
+                            </span>
                         </div>
-                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
-                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Gobierno</span>
-                            <span class="text-sm font-extrabold text-amber-600 dark:text-amber-400 font-mono">RBAC Estricto</span>
+                        <div class="card-minimal p-3.5 rounded-2xl">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Inmutabilidad</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-[#D97706] dark:text-amber-400 font-mono flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2 h-2 rounded-full bg-[#D97706]"></span>WORM SHA-256
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Flujo Visual Limpio en 3 Pasos -->
+                    <div class="card-minimal rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-[#0F172A] text-white font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+                            <div>
+                                <p class="font-bold text-slate-900 dark:text-white">Identidad SRI</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Valida Cédula/RUC en vivo (Módulo 10/11).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-[#1D4ED8] text-white font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+                            <div>
+                                <p class="font-bold text-slate-900 dark:text-white">Motor BRE &amp; DTI</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Evalúa capacidad de pago y score en &lt;20 ms.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-[#059669] text-white font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+                            <div>
+                                <p class="font-bold text-slate-900 dark:text-white">Ruta BPM Segura</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Auto-aprobación, Fork-Join o Gerencia + WORM.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1084,9 +1138,9 @@
             <!-- ============================================================== -->
             <section id="view-inicio" class="view-section animate-fade-in space-y-6">
                 <!-- Hero Ejecutivo Fintech (Panel Principal) -->
-                <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-[#0f1c38] to-[#0b2a4a] text-white border border-slate-800/90 shadow-xl relative overflow-hidden">
-                    <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none"></div>
-                    <div class="absolute -bottom-24 left-1/3 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+                <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#0F172A] via-[#13254B] to-[#1D4ED8]/90 text-white border border-slate-800/90 shadow-xl relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-400/20 blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 left-1/3 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
 
                     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                         <div class="lg:col-span-8 space-y-4">
@@ -1104,18 +1158,18 @@
                             </div>
 
                             <div>
-                                <p id="inicio-welcome-user" class="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-1">Panel Principal de Operaciones Crediticias</p>
+                                <p id="inicio-welcome-user" class="text-xs font-semibold text-blue-200 uppercase tracking-wider mb-1">Panel Principal de Operaciones Crediticias</p>
                                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
                                     Centro de Control &amp; Orquestación BPM AURUM
                                 </h1>
-                                <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed max-w-2xl">
+                                <p class="text-xs sm:text-sm text-slate-200/90 mt-2 leading-relaxed max-w-2xl">
                                     Gestione la originación digital con verificación oficial SRI / Registro Civil, evaluación paramétrica instantánea en el Motor BRE, seguimiento concurrente Fork-Join y auditoría inmutable WORM.
                                 </p>
                             </div>
 
                             <!-- Acciones Principales -->
                             <div class="flex flex-wrap items-center gap-3 pt-1">
-                                <button onclick="switchTab('originacion')" class="btn-press px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-950/50 transition flex items-center gap-2">
+                                <button onclick="switchTab('originacion')" class="btn-press px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-500 border border-blue-400/30 text-white font-bold text-xs shadow-lg shadow-blue-950/50 transition flex items-center gap-2">
                                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                                     <span>Nueva Solicitud</span>
                                 </button>
@@ -1134,31 +1188,65 @@
                             </div>
                         </div>
 
-                        <!-- Tarjeta Lateral de Telemetría Rápida -->
+                        <!-- Tarjeta Lateral de Indicadores de Seguridad Activa -->
                         <div class="lg:col-span-4 grid grid-cols-2 gap-3">
-                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10">
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
                                 <span class="text-[10px] font-mono text-slate-300 uppercase block">Cifrado Activo</span>
                                 <span class="text-xs font-bold text-white flex items-center gap-1.5 mt-1">
-                                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> AES-256-GCM
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-[#059669] dark:text-emerald-400"></i> AES-256-GCM
                                 </span>
                             </div>
-                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10">
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
                                 <span class="text-[10px] font-mono text-slate-300 uppercase block">Base de Datos</span>
                                 <span class="text-xs font-bold text-white flex items-center gap-1.5 mt-1">
-                                    <i data-lucide="database" class="w-4 h-4 text-blue-400"></i> SQLite WAL
+                                    <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> SQLite WAL
                                 </span>
                             </div>
-                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10">
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
                                 <span class="text-[10px] font-mono text-slate-300 uppercase block">Consulta KYC</span>
                                 <span class="text-xs font-bold text-white flex items-center gap-1.5 mt-1">
-                                    <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i> SRI en Línea
+                                    <i data-lucide="globe" class="w-4 h-4 text-emerald-300"></i> SRI en Línea
                                 </span>
                             </div>
-                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10">
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
                                 <span class="text-[10px] font-mono text-slate-300 uppercase block">Inmutabilidad</span>
                                 <span class="text-xs font-bold text-white flex items-center gap-1.5 mt-1">
-                                    <i data-lucide="lock" class="w-4 h-4 text-purple-400"></i> WORM SHA-256
+                                    <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i> WORM SHA-256
                                 </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flujo Operativo en 3 Pasos (Estética Fintech Minimalista) -->
+                <div class="card-minimal rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-[#1D4ED8]"></span>
+                            ¿Cómo funciona el proceso de crédito en 3 pasos?
+                        </h3>
+                        <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800 font-semibold">SLA Objetivo &lt; 1.5s BRE</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-[#0F172A] text-white font-mono font-bold flex items-center justify-center shrink-0">01</span>
+                            <div>
+                                <p class="font-bold text-slate-900 dark:text-white">Validación SRI &amp; Documentos</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Verificación matemática Módulo 10/11, consulta al SRI en línea y carga obligatoria de respaldos PDF/Imagen.</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-800/60 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-[#1D4ED8] text-white font-mono font-bold flex items-center justify-center shrink-0">02</span>
+                            <div>
+                                <p class="font-bold text-slate-900 dark:text-white">Motor BRE &amp; Simulador DTI</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Evalúa en vivo monto, ingresos, gastos y buró contra políticas SQLite para asignar Ruta Verde, Ámbar o Roja.</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/60 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-xl bg-[#059669] text-white font-mono font-bold flex items-center justify-center shrink-0">03</span>
+                            <div>
+                                <p class="font-bold text-slate-900 dark:text-white">Resolución &amp; Auditoría WORM</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Auto-aprobación al instante, tareas paralelas Fork-Join o comité gerencial sellado con AES-256 y SHA-256.</p>
                             </div>
                         </div>
                     </div>
@@ -1353,7 +1441,7 @@
                             </div>
                         </div>
 
-                        <form id="credit-form" onsubmit="submitCreditApplication(event)" class="space-y-5">
+                        <form id="credit-form" onsubmit="submitCreditApplication(event)" class="space-y-5" novalidate>
                             <!-- Datos Personales y Consulta Automática SRI (Grid 2 Columnas Sin Superposición) -->
                             <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-6 items-start" style="gap: 1.5rem; align-items: start;">
                                 <!-- Columna 1 (Identificación) -->
@@ -1363,9 +1451,9 @@
                                         <span id="cedula-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0/10 dígitos</span>
                                     </div>
                                     <div class="flex gap-2 items-center">
-                                        <input type="text" id="inp-cedula" required value="" maxlength="13"
+                                        <input type="text" id="inp-cedula" inputmode="numeric" required value="" maxlength="13" minlength="10"
                                             oninput="this.value = this.value.replace(/\D/g, '').slice(0, 13); onCedulaInputChange(this.value);"
-                                            onblur="onCedulaBlur(this.value);"
+                                            onblur="onCedulaBlur(this.value); validateCreditFormFields({ touchedField: 'cedula' });"
                                             onkeydown="if(!event.ctrlKey && !event.metaKey && !event.altKey && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End','Enter'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
                                             class="input-minimal flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm outline-none font-mono transition-colors h-10 box-border"
                                             placeholder="Ingrese Cédula (10) o RUC (13)">
@@ -1375,6 +1463,7 @@
                                         </button>
                                     </div>
                                     <p id="cedula-feedback" class="text-[10px] text-slate-400 mt-1.5 font-medium">Ingrese los 10 dígitos (Cédula) o 13 dígitos (RUC) para consultar en el SRI</p>
+                                    <p id="err-cedula" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                     <div id="cedula-api-result-box" class="mt-2 hidden"></div>
                                 </div>
 
@@ -1382,87 +1471,112 @@
                                 <div class="space-y-1.5">
                                     <div class="flex items-center justify-between h-5 mb-1.5">
                                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">NOMBRES COMPLETOS DEL TITULAR</label>
-                                        <span class="text-[10px] text-slate-400 font-mono">Nombre oficial</span>
+                                        <span class="text-[10px] text-slate-400 font-mono">Máx. 80 caracteres</span>
                                     </div>
                                     <div>
-                                        <input type="text" id="inp-nombre" required value=""
-                                            oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');"
+                                        <input type="text" id="inp-nombre" required value="" maxlength="80"
+                                            oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '').replace(/\s{2,}/g, ' ').slice(0, 80); validateCreditFormFields({ touchedField: 'nombre' });"
+                                            onblur="this.value = this.value.replace(/\s{2,}/g, ' ').trim(); validateCreditFormFields({ touchedField: 'nombre' });"
                                             class="input-minimal w-full rounded-xl px-3.5 py-2.5 text-sm outline-none font-medium h-10 box-border"
                                             placeholder="Se completará automáticamente al validar con el SRI...">
                                     </div>
                                     <p class="text-[10px] text-slate-400 mt-1.5">Titular acreditado ante el Registro Civil y SRI</p>
+                                    <p id="err-nombre" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                             </div>
 
                             <!-- Información Laboral Requerida -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                                 <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Empresa Empleadora / Actividad</label>
-                                    <input type="text" id="inp-empresa" required value="" placeholder="Nombre de la empresa o actividad económica"
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Empresa Empleadora / Actividad <span class="text-[10px] font-normal text-slate-400">(máx. 80)</span></label>
+                                    <input type="text" id="inp-empresa" required value="" maxlength="80" placeholder="Nombre de la empresa o actividad económica"
+                                        oninput="this.value = this.value.replace(/\s{2,}/g, ' ').slice(0, 80); validateCreditFormFields({ touchedField: 'empresa' });"
+                                        onblur="this.value = this.value.replace(/\s{2,}/g, ' ').trim(); validateCreditFormFields({ touchedField: 'empresa' });"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-medium">
+                                    <p id="err-empresa" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Antigüedad (Meses)</label>
-                                    <input type="number" id="inp-antiguedad" required min="1" value="" placeholder="Ej: 12"
-                                        onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Antigüedad (Meses: 1-480)</label>
+                                    <input type="text" id="inp-antiguedad" inputmode="numeric" required maxlength="3" value="" placeholder="Ej: 12 (máx. 480)"
+                                        onkeydown="if(!event.ctrlKey && !event.metaKey && !event.altKey && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End','Enter'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
+                                        oninput="this.value = this.value.replace(/\D/g, '').slice(0, 3); validateCreditFormFields({ touchedField: 'antiguedad' });"
+                                        onblur="validateCreditFormFields({ touchedField: 'antiguedad' });"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-mono">
+                                    <p id="err-antiguedad" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                             </div>
 
                             <!-- Contacto y Referencia Personal Sanitizados -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                                 <div>
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Teléfono Celular (SMS - 10 Dígitos)</label>
-                                    <input type="tel" id="inp-telefono" required value="" placeholder="0990000000" maxlength="10"
-                                        oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);"
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Teléfono Celular (09XXXXXXXX)</label>
+                                    <input type="tel" id="inp-telefono" inputmode="numeric" required value="" placeholder="0990000000" maxlength="10" minlength="10"
+                                        oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10); validateCreditFormFields({ touchedField: 'telefono' });"
+                                        onblur="validateCreditFormFields({ touchedField: 'telefono' });"
                                         onkeydown="if(!event.ctrlKey && !event.metaKey && !event.altKey && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End','Enter'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-mono">
+                                    <p id="err-telefono" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Correo Electrónico</label>
-                                    <input type="email" id="inp-email" required value="" placeholder="cliente@correo.com"
+                                    <input type="email" id="inp-email" required value="" maxlength="80" placeholder="cliente@correo.com"
+                                        oninput="this.value = this.value.replace(/\s+/g, '').slice(0, 80); validateCreditFormFields({ touchedField: 'email' });"
+                                        onblur="this.value = this.value.trim().toLowerCase(); validateCreditFormFields({ touchedField: 'email' });"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none">
+                                    <p id="err-email" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Referencia Personal</label>
-                                    <input type="text" id="inp-referencia" required value=""
-                                        oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s\-\.]/g, '');"
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Referencia Personal <span class="text-[10px] font-normal text-slate-400">(máx. 80)</span></label>
+                                    <input type="text" id="inp-referencia" required value="" maxlength="80"
+                                        oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ0-9\s\-\.]/g, '').replace(/\s{2,}/g, ' ').slice(0, 80); validateCreditFormFields({ touchedField: 'referencia' });"
+                                        onblur="this.value = this.value.replace(/\s{2,}/g, ' ').trim(); validateCreditFormFields({ touchedField: 'referencia' });"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none" placeholder="Nombre - Teléfono">
+                                    <p id="err-referencia" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                             </div>
 
-                            <!-- Datos Financieros Sanitizados (Sin valores negativos ni caracteres 'e') -->
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1">
+                            <!-- Datos Financieros Sanitizados (Límites estrictos y validación en vivo) -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1 items-start">
                                 <div>
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ingresos ($)</label>
-                                    <input type="number" id="inp-ingresos" required min="100" step="10" value="" placeholder="Ej: 1500"
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ingresos ($) <span class="text-[10px] font-normal text-slate-400">100-100k</span></label>
+                                    <input type="number" id="inp-ingresos" required min="100" max="100000" step="10" value="" placeholder="Ej: 1500"
                                         onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
-                                        oninput="if(parseFloat(this.value)<0) this.value=0; updateLiveSimulator();"
+                                        oninput="if(this.value.length > 9) this.value = this.value.slice(0, 9); if(parseFloat(this.value)<0) this.value=''; updateLiveSimulator(); validateCreditFormFields({ touchedField: 'ingresos' });"
+                                        onblur="validateCreditFormFields({ touchedField: 'ingresos' });"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm font-semibold outline-none font-mono">
+                                    <p id="err-ingresos" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Gastos Fijos ($)</label>
-                                    <input type="number" id="inp-gastos" required min="0" step="10" value="" placeholder="Ej: 250"
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Gastos Fijos ($) <span class="text-[10px] font-normal text-slate-400">0-50k</span></label>
+                                    <input type="number" id="inp-gastos" required min="0" max="50000" step="10" value="" placeholder="Ej: 250"
                                         onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
-                                        oninput="if(parseFloat(this.value)<0) this.value=0; updateLiveSimulator();"
+                                        oninput="if(this.value.length > 8) this.value = this.value.slice(0, 8); if(parseFloat(this.value)<0) this.value=''; updateLiveSimulator(); validateCreditFormFields({ touchedField: 'gastos' });"
+                                        onblur="validateCreditFormFields({ touchedField: 'gastos' });"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm font-semibold outline-none font-mono">
+                                    <p id="err-gastos" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Monto ($)</label>
-                                    <input type="number" id="inp-monto" required min="50" step="10" value="" placeholder="Ej: 2000"
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Monto ($) <span class="text-[10px] font-normal text-slate-400">100-500k</span></label>
+                                    <input type="number" id="inp-monto" required min="100" max="500000" step="10" value="" placeholder="Ej: 2000"
                                         onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
-                                        oninput="if(parseFloat(this.value)<0) this.value=50; updateLiveSimulator();"
+                                        oninput="if(this.value.length > 9) this.value = this.value.slice(0, 9); if(parseFloat(this.value)<0) this.value=''; updateLiveSimulator(); validateCreditFormFields({ touchedField: 'monto' });"
+                                        onblur="validateCreditFormFields({ touchedField: 'monto' });"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm font-bold text-blue-600 dark:text-blue-400 outline-none font-mono">
+                                    <p id="err-monto" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Plazo (Meses)</label>
-                                    <select id="inp-plazo" onchange="updateLiveSimulator()" class="input-minimal w-full rounded-xl px-3 py-2 text-sm font-semibold outline-none cursor-pointer">
+                                    <select id="inp-plazo" onchange="updateLiveSimulator(); validateCreditFormFields({ touchedField: 'plazo' });" class="input-minimal w-full rounded-xl px-3 py-2 text-sm font-semibold outline-none cursor-pointer">
+                                        <option value="3">3 meses</option>
                                         <option value="6">6 meses</option>
                                         <option value="12" selected>12 meses</option>
                                         <option value="18">18 meses</option>
                                         <option value="24">24 meses</option>
                                         <option value="36">36 meses</option>
+                                        <option value="48">48 meses</option>
+                                        <option value="60">60 meses</option>
                                     </select>
+                                    <p id="err-plazo" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                             </div>
 
@@ -1536,11 +1650,12 @@
                             </div>
 
                             <!-- Botón de Envío -->
-                            <div class="pt-2">
-                                <button type="submit" id="btn-submit-credit" class="btn-press w-full py-3 px-5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <div class="pt-2 space-y-2">
+                                <button type="submit" id="btn-submit-credit" disabled class="btn-press w-full py-3 px-5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
                                     <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
                                     Procesar y Enrutar Solicitud (Motor Desacoplado)
                                 </button>
+                                <p id="form-submit-status" class="text-[11px] text-center text-slate-500 dark:text-slate-400 font-medium">Complete todos los campos válidos y adjunte los 2 documentos obligatorios para habilitar el envío.</p>
                             </div>
                         </form>
                     </div>
@@ -2679,6 +2794,7 @@
             };
             updateUploadedDocCardUI(tipo, docObj);
             SoundFx.play('checkbox');
+            validateCreditFormFields({ touchedField: 'docs' });
         }
 
         function previewFormUploadedDoc(tipo) {
@@ -2711,6 +2827,7 @@
         const CURRENT_APP_VERSION = '3.0.0-CLEAN-FACTORY';
 
         function resetCreditFormClean() {
+            touchedFormFields.clear();
             ['inp-cedula', 'inp-nombre', 'inp-empresa', 'inp-antiguedad', 'inp-telefono', 'inp-email', 'inp-referencia', 'inp-ingresos', 'inp-gastos', 'inp-monto'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
@@ -2718,6 +2835,15 @@
                     el.classList.remove('border-rose-500');
                 }
             });
+            ['cedula', 'nombre', 'empresa', 'antiguedad', 'telefono', 'email', 'referencia', 'ingresos', 'gastos', 'monto', 'plazo'].forEach(key => {
+                const errEl = document.getElementById(`err-${key}`);
+                if (errEl) {
+                    errEl.textContent = '';
+                    errEl.classList.add('hidden');
+                }
+            });
+            const plazoEl = document.getElementById('inp-plazo');
+            if (plazoEl) plazoEl.value = '12';
             const scoreEl = document.getElementById('inp-score');
             if (scoreEl) scoreEl.value = 700;
             const scoreDisp = document.getElementById('score-display');
@@ -2736,6 +2862,7 @@
             if (infoBox) infoBox.classList.add('hidden');
             lastConsultedCedula = '';
             resetUploadedDocumentsUI();
+            validateCreditFormFields();
         }
 
         function verificarYLimpiarCacheVersion() {
@@ -3588,6 +3715,8 @@
             updateUploadedDocCardUI('domicilio', demoDocs.domicilio);
 
             updateLiveSimulator();
+            state.cedulaBloqueada = false;
+            validateCreditFormFields({ forceShowAll: true });
             consultarIdentidadSRI(cedulaVal, { preserveFields: true });
             showToast('Caso de Prueba Cargado', 'Formulario autocompletado con identidad verificada y documentos adjuntos.', 'info');
         }
@@ -3596,18 +3725,25 @@
             e.preventDefault();
             const t0 = performance.now();
 
-            const nombre = document.getElementById('inp-nombre').value.trim();
+            const validationCheck = validateCreditFormFields({ forceShowAll: true });
+            if (!validationCheck.valid) {
+                SoundFx.play('error');
+                showToast('Validación de Campos', validationCheck.firstError || 'Corrija los campos resaltados antes de enviar.', 'danger');
+                return;
+            }
+
+            const nombre = document.getElementById('inp-nombre').value.replace(/\s{2,}/g, ' ').trim();
             const cedula = document.getElementById('inp-cedula').value.trim();
-            const empresa = document.getElementById('inp-empresa').value.trim();
-            const antiguedad = parseInt(document.getElementById('inp-antiguedad').value) || 12;
+            const empresa = document.getElementById('inp-empresa').value.replace(/\s{2,}/g, ' ').trim();
+            const antiguedad = parseInt(document.getElementById('inp-antiguedad').value, 10);
             const telefono = document.getElementById('inp-telefono').value.trim();
-            const email = document.getElementById('inp-email').value.trim();
-            const referencia = document.getElementById('inp-referencia').value.trim();
+            const email = document.getElementById('inp-email').value.trim().toLowerCase();
+            const referencia = document.getElementById('inp-referencia').value.replace(/\s{2,}/g, ' ').trim();
             const ingresos = parseFloat(document.getElementById('inp-ingresos').value);
             const gastos = parseFloat(document.getElementById('inp-gastos').value);
             const monto = parseFloat(document.getElementById('inp-monto').value);
-            const plazo = parseInt(document.getElementById('inp-plazo').value);
-            const score = parseInt(document.getElementById('inp-score').value);
+            const plazo = parseInt(document.getElementById('inp-plazo').value, 10);
+            const score = parseInt(document.getElementById('inp-score').value, 10);
 
             // Paso 1: Validación Oficial de Identidad / KYC (Módulo 10 + Nombres Completos)
             // Bloquea el envío si la cédula no cumple Módulo 10
@@ -3666,6 +3802,7 @@
                         empresa_empleadora: empresa,
                         antiguedad_meses: antiguedad,
                         telefono_celular: telefono,
+                        correo_electronico: email,
                         referencia_personal: referencia,
                         ingresos_mensuales: ingresos,
                         gastos_fijos: gastos,
@@ -4231,18 +4368,155 @@
 
         let lastConsultedCedula = '';
 
+        const touchedFormFields = new Set();
+        const PLAZOS_PERMITIDOS_UI = [3, 6, 12, 18, 24, 36, 48, 60];
+
+        function validateCreditFormFields(options = {}) {
+            if (options.touchedField) touchedFormFields.add(options.touchedField);
+            const forceAll = Boolean(options.forceShowAll);
+
+            const cedulaEl = document.getElementById('inp-cedula');
+            const nombreEl = document.getElementById('inp-nombre');
+            const empresaEl = document.getElementById('inp-empresa');
+            const antiguedadEl = document.getElementById('inp-antiguedad');
+            const telefonoEl = document.getElementById('inp-telefono');
+            const emailEl = document.getElementById('inp-email');
+            const referenciaEl = document.getElementById('inp-referencia');
+            const ingresosEl = document.getElementById('inp-ingresos');
+            const gastosEl = document.getElementById('inp-gastos');
+            const montoEl = document.getElementById('inp-monto');
+            const plazoEl = document.getElementById('inp-plazo');
+
+            const cedulaVal = (cedulaEl?.value || '').trim();
+            const nombreVal = (nombreEl?.value || '').replace(/\s{2,}/g, ' ').trim();
+            const empresaVal = (empresaEl?.value || '').replace(/\s{2,}/g, ' ').trim();
+            const antiguedadRaw = (antiguedadEl?.value || '').trim();
+            const antiguedadNum = /^\d+$/.test(antiguedadRaw) ? parseInt(antiguedadRaw, 10) : NaN;
+            const telefonoVal = (telefonoEl?.value || '').trim();
+            const emailVal = (emailEl?.value || '').trim();
+            const referenciaVal = (referenciaEl?.value || '').replace(/\s{2,}/g, ' ').trim();
+            const ingresosRaw = (ingresosEl?.value || '').trim();
+            const ingresosNum = ingresosRaw === '' ? NaN : parseFloat(ingresosRaw);
+            const gastosRaw = (gastosEl?.value || '').trim();
+            const gastosNum = gastosRaw === '' ? NaN : parseFloat(gastosRaw);
+            const montoRaw = (montoEl?.value || '').trim();
+            const montoNum = montoRaw === '' ? NaN : parseFloat(montoRaw);
+            const plazoNum = parseInt((plazoEl?.value || '').trim(), 10);
+
+            const errors = {};
+            const checkCed = validarCedulaEcuatoriana(cedulaVal);
+            if (!cedulaVal || (cedulaVal.length !== 10 && cedulaVal.length !== 13) || !checkCed.valido || state.cedulaBloqueada) {
+                errors.cedula = 'Ingrese una Cédula (10) o RUC (13) ecuatoriano válido (Módulo 10).';
+            }
+            if (nombreVal.length < 2 || nombreVal.length > 80) {
+                errors.nombre = 'Ingrese los nombres del titular (2 a 80 caracteres).';
+            }
+            if (empresaVal.length < 2 || empresaVal.length > 80) {
+                errors.empresa = 'Ingrese la empresa o actividad económica (2 a 80 caracteres).';
+            }
+            if (!antiguedadRaw || !/^\d{1,3}$/.test(antiguedadRaw) || isNaN(antiguedadNum) || antiguedadNum < 1 || antiguedadNum > 480) {
+                errors.antiguedad = 'Ingrese un entero entre 1 y 480 meses (máx. 40 años).';
+            }
+            if (!/^09\d{8}$/.test(telefonoVal)) {
+                errors.telefono = 'Debe iniciar con 09 y tener exactamente 10 dígitos numéricos.';
+            }
+            if (!emailVal || emailVal.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)) {
+                errors.email = 'Ingrese un correo electrónico válido (ej: cliente@correo.com).';
+            }
+            if (referenciaVal.length < 3 || referenciaVal.length > 80) {
+                errors.referencia = 'Ingrese una referencia personal válida (3 a 80 caracteres).';
+            }
+            if (isNaN(ingresosNum) || ingresosNum < 100 || ingresosNum > 100000) {
+                errors.ingresos = 'Ingresos mensuales permitidos entre $100 y $100,000.';
+            }
+            if (isNaN(gastosNum) || gastosNum < 0 || gastosNum > 50000) {
+                errors.gastos = 'Gastos fijos permitidos entre $0 y $50,000.';
+            } else if (!isNaN(ingresosNum) && ingresosNum >= 100 && gastosNum > ingresosNum * 1.5) {
+                errors.gastos = `No pueden superar el 150% de los ingresos ($${(ingresosNum * 1.5).toFixed(0)}).`;
+            }
+            if (isNaN(montoNum) || montoNum < 100 || montoNum > 500000) {
+                errors.monto = 'Monto solicitado permitido entre $100 y $500,000.';
+            }
+            if (!PLAZOS_PERMITIDOS_UI.includes(plazoNum)) {
+                errors.plazo = 'Seleccione un plazo permitido (3, 6, 12, 18, 24, 36, 48 o 60 meses).';
+            }
+
+            const fieldMap = {
+                cedula: cedulaEl,
+                nombre: nombreEl,
+                empresa: empresaEl,
+                antiguedad: antiguedadEl,
+                telefono: telefonoEl,
+                email: emailEl,
+                referencia: referenciaEl,
+                ingresos: ingresosEl,
+                gastos: gastosEl,
+                monto: montoEl,
+                plazo: plazoEl
+            };
+
+            Object.entries(fieldMap).forEach(([key, el]) => {
+                const errEl = document.getElementById(`err-${key}`);
+                const show = (touchedFormFields.has(key) || forceAll || (key === 'gastos' && touchedFormFields.has('ingresos') && gastosRaw !== '')) && Boolean(errors[key]);
+                if (errEl) {
+                    if (show && key !== 'cedula') {
+                        errEl.textContent = errors[key];
+                        errEl.classList.remove('hidden');
+                    } else if (key === 'cedula' && forceAll && errors.cedula) {
+                        errEl.textContent = errors.cedula;
+                        errEl.classList.remove('hidden');
+                    } else {
+                        errEl.textContent = '';
+                        errEl.classList.add('hidden');
+                    }
+                }
+                if (el && key !== 'cedula') {
+                    el.classList.toggle('border-rose-500', show);
+                }
+            });
+
+            const docsOk = Boolean(state.uploadedDocs?.ingresos?.dataUrl) && Boolean(state.uploadedDocs?.domicilio?.dataUrl);
+            if (!docsOk && forceAll) {
+                const errDoc = document.getElementById('doc-upload-error');
+                if (errDoc) {
+                    errDoc.textContent = '✕ Debe adjuntar obligatoriamente los 2 documentos de respaldo (Comprobante de ingresos y Certificado laboral / planilla).';
+                    errDoc.classList.remove('hidden');
+                }
+            }
+
+            const fieldErrorKeys = Object.keys(errors);
+            const allValid = fieldErrorKeys.length === 0 && docsOk && !state.cedulaBloqueada;
+            const btnSubmit = document.getElementById('btn-submit-credit');
+            if (btnSubmit) {
+                btnSubmit.disabled = !allValid;
+                btnSubmit.classList.toggle('opacity-50', !allValid);
+                btnSubmit.classList.toggle('cursor-not-allowed', !allValid);
+            }
+
+            const statusEl = document.getElementById('form-submit-status');
+            const firstError = fieldErrorKeys.length > 0
+                ? errors[fieldErrorKeys[0]]
+                : (!docsOk ? 'Adjunte los 2 documentos de respaldo obligatorios para habilitar el envío.' : '');
+            if (statusEl) {
+                if (allValid) {
+                    statusEl.className = 'text-[11px] text-center text-emerald-600 dark:text-emerald-400 font-semibold';
+                    statusEl.textContent = '✓ Formulario completo y validado. Listo para enviar al Motor BPM.';
+                } else {
+                    statusEl.className = 'text-[11px] text-center text-slate-500 dark:text-slate-400 font-medium';
+                    statusEl.textContent = firstError || 'Complete todos los campos válidos y adjunte los 2 documentos obligatorios para habilitar el envío.';
+                }
+            }
+
+            return { valid: allValid, errors, docsOk, firstError };
+        }
+
         function setSubmitBlockedState(blocked, msg = '') {
             state.cedulaBloqueada = blocked;
-            const btnSubmit = document.getElementById('btn-submit-credit');
             const inputCed = document.getElementById('inp-cedula');
-            if (btnSubmit) {
-                btnSubmit.disabled = blocked;
-                btnSubmit.classList.toggle('opacity-50', blocked);
-                btnSubmit.classList.toggle('cursor-not-allowed', blocked);
-            }
             if (inputCed) {
                 inputCed.setCustomValidity(blocked ? (msg || 'Cédula o RUC inválido (fallo en verificación Módulo 10)') : '');
             }
+            validateCreditFormFields();
         }
 
         function aplicarEscenarioCedulaInvalida(badge, feedback, input, nombreInput, infoContainer, options = {}, customMsg = '') {
@@ -4457,6 +4731,7 @@
             }
 
             updateLiveSimulator();
+            validateCreditFormFields();
             return true;
         }
 
@@ -4484,6 +4759,7 @@
                     feedback.textContent = `Ingrese 10 dígitos (Cédula) o 13 dígitos (${tipoDoc}) para consultar con el SRI`;
                 }
                 if (infoContainer) infoContainer.classList.add('hidden');
+                validateCreditFormFields({ touchedField: 'cedula' });
             }
         }
 
@@ -6291,6 +6567,7 @@
             }
 
             renderAll(true);
+            validateCreditFormFields();
             syncRulesFromBackend();
         };
     </script>
