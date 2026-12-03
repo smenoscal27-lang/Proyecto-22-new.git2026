@@ -3995,16 +3995,17 @@
             let result = null;
             let backendReject400 = false;
             try {
-                // 1. Llamar al backend POST /api/v1/identidad con { ruc } (con respaldo automático a localhost:3000 si se abre desde file:// o Live Server)
+                // 1. Llamar al backend POST /api/v1/identidad con { ruc } (primero mismo origen HTTP/HTTPS, luego respaldos locales)
                 if (/^\d{10}$/.test(cedula) || /^\d{13}$/.test(cedula)) {
                     const ruc = cedula.length === 10 ? `${cedula}001` : cedula;
-                    const isFileOrOtherPort = (typeof window !== 'undefined') && (
-                        window.location?.protocol === 'file:' ||
-                        (window.location?.port && window.location.port !== '3000')
-                    );
-                    const apiBases = isFileOrOtherPort
-                        ? ['http://localhost:3000', 'http://127.0.0.1:3000']
-                        : ['', 'http://localhost:3000'];
+                    const proto = (typeof window !== 'undefined' && window.location?.protocol) || '';
+                    const isHttpOrigin = proto === 'http:' || proto === 'https:';
+                    const isHttpsOrigin = proto === 'https:';
+                    const apiBases = isHttpOrigin
+                        ? (isHttpsOrigin
+                            ? ['', 'https://localhost:3443', 'https://127.0.0.1:3443']
+                            : ['', 'http://localhost:3000', 'http://127.0.0.1:3000', 'https://localhost:3443'])
+                        : ['http://localhost:3000', 'http://127.0.0.1:3000', 'https://localhost:3443'];
 
                     for (const base of apiBases) {
                         try {
@@ -4025,12 +4026,12 @@
                                 break;
                             }
                         } catch (connErr) {
-                            // Intentar siguiente base URL disponible
+                            console.warn('[Identidad SRI] Intento fallido en base:', base || '(mismo origen)', connErr?.message || connErr);
                         }
                     }
                 }
             } catch (e) {
-                // Entorno estático sin backend (ej. GitHub Pages)
+                console.warn('[Identidad SRI] Error inesperado:', e);
             }
 
             // Escenario A: Cédula o RUC Inválido (HTTP 400 o fallo Módulo 10 local/offline)

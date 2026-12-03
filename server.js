@@ -80,19 +80,23 @@ app.use(
           "http://127.0.0.1:3000",
           "https://127.0.0.1:3443",
           "http://localhost:5173",
-          "ws://localhost:5173"
+          "ws://localhost:5173",
+          "https://srienlinea.sri.gob.ec"
         ],
         frameAncestors: ["'none'"], // Bloquea framing a nivel CSP
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
-        formAction: ["'self'"]
+        formAction: ["'self'"],
+        upgradeInsecureRequests: null
       }
     },
-    hsts: {
-      maxAge: 31536000, // 1 año de transporte seguro estricto
-      includeSubDomains: true,
-      preload: true
-    },
+    hsts: NODE_ENV === 'production'
+      ? {
+          maxAge: 31536000,
+          includeSubDomains: true,
+          preload: true
+        }
+      : false,
     frameguard: {
       action: 'deny' // Cabecera X-Frame-Options: DENY (Anti-Clickjacking bancario)
     },
