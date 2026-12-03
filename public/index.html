@@ -262,139 +262,203 @@
             </div>
         </nav>
 
-        <!-- Hero Section -->
-        <section id="landing-about" class="max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-16 flex flex-col items-center text-center">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-[11px] font-semibold mb-6">
-                <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
-                SISTEMA BANCARIO DE ORIGINACIÓN Y EVALUACIÓN AUTOMATIZADA
-            </div>
-            
-            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight max-w-4xl">
-                Plataforma inteligente de originación y aprobación de créditos con validación de identidad en tiempo real, evaluación automatizada de riesgo y trazabilidad bancaria.
-            </h1>
-            
-            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-5 max-w-2xl leading-relaxed">
-                Optimiza la concesión de créditos comerciales y de consumo. Integra consulta automática de identidad tipo SRI/Registro Civil (Módulo 10 sin adjuntos), motor de reglas de negocio en milisegundos, orquestación concurrente Fork-Join con cortocircuito fail-fast y bitácora forense inmutable WORM.
-            </p>
+        <!-- Hero Section Moderno (Fintech Executive Split) -->
+        <section id="landing-about" class="max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Columna Izquierda: Propuesta de Valor & CTAs -->
+                <div class="lg:col-span-7 space-y-6 text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200/80 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-[11px] font-mono font-bold shadow-2xs">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-ping"></span>
+                        AURUM CORE v3 • ORIGINACIÓN BANCARIA INTELIGENTE
+                    </div>
 
-            <!-- Botones CTA Principales -->
-            <div class="flex flex-wrap items-center justify-center gap-3.5 mt-8">
-                <button type="button" onclick="openLoginScreen()" class="btn-press px-6 py-3 rounded-2xl bg-slate-900 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold text-sm transition shadow-lg flex items-center gap-2">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span>Ingresar a la Plataforma</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-                <a href="#landing-simulator" class="btn-press px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-800 dark:text-slate-100 font-semibold text-sm transition flex items-center gap-2">
-                    <i data-lucide="calculator" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-                    <span>Simulador Financiero en Vivo</span>
-                </a>
-            </div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.12]">
+                        Originación y Aprobación de Créditos en{' '}
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500">
+                            Tiempo Real
+                        </span>
+                    </h1>
 
-            <!-- Barra de Métricas y SLAs en Vivo -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full mt-12 text-left">
-                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-                    <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold">Latencia Decisional</span>
-                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1 font-mono">&lt; 20 ms</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Evaluación crediticia instantánea en memoria</p>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        Plataforma bancaria desacoplada con consulta oficial en línea al SRI por Cédula o RUC, evaluación paramétrica DTI en milisegundos, orquestación paralela Fork-Join y auditoría criptográfica inmutable (WORM + SHA-256).
+                    </p>
+
+                    <!-- Botones CTA Principales -->
+                    <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                        <button type="button" onclick="openLoginScreen()" class="btn-press px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-sm transition shadow-lg shadow-slate-900/15 dark:shadow-blue-950/40 flex items-center gap-2.5">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            <span>Ingresar al Sistema</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <a href="#landing-simulator" class="btn-press px-6 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-400 text-slate-800 dark:text-slate-100 font-semibold text-sm transition flex items-center gap-2 shadow-xs">
+                            <i data-lucide="calculator" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                            <span>Simulador Financiero</span>
+                        </a>
+                    </div>
+
+                    <!-- Trust Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
+                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Motor BRE</span>
+                            <span class="text-sm font-extrabold text-blue-600 dark:text-blue-400 font-mono">&lt; 20 ms</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Identidad</span>
+                            <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">API SRI Live</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Blindaje</span>
+                            <span class="text-sm font-extrabold text-purple-600 dark:text-purple-400 font-mono">WORM / AES</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800">
+                            <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold block">Gobierno</span>
+                            <span class="text-sm font-extrabold text-amber-600 dark:text-amber-400 font-mono">RBAC Estricto</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-                    <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold">Validación de Identidad</span>
-                    <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 font-mono">100% Online</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Consulta SRI / Registro Civil sin archivos</p>
-                </div>
-                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-                    <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold">Seguridad Criptográfica</span>
-                    <div class="text-2xl font-extrabold text-purple-600 dark:text-purple-400 mt-1 font-mono">WORM / AES</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Triggers SQLite inmutables y SHA-256</p>
-                </div>
-                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-                    <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold">Segregación Funcional</span>
-                    <div class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 font-mono">5 Roles BPM</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Control de acceso estricto RBAC bancario</p>
+
+                <!-- Columna Derecha: Tarjeta Interactiva de Arquitectura BPM en Vivo -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-3xl p-6 bg-gradient-to-br from-slate-900 via-[#0f1c38] to-[#0a2540] text-white border border-slate-800 shadow-2xl relative overflow-hidden space-y-4">
+                        <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-blue-500/20 blur-3xl pointer-events-none"></div>
+                        <div class="absolute -bottom-20 -left-16 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+
+                        <div class="relative z-10 flex items-center justify-between border-b border-white/10 pb-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span class="text-xs font-mono font-bold tracking-wider uppercase text-slate-200">Flujo BPM Automatizado</span>
+                            </div>
+                            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-blue-200 border border-white/15">SQLite WAL</span>
+                        </div>
+
+                        <div class="relative z-10 space-y-2.5 text-xs">
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center font-mono font-bold text-emerald-300">01</span>
+                                    <div>
+                                        <div class="font-bold text-white">Validación SRI &amp; Módulo 10/11</div>
+                                        <div class="text-[11px] text-slate-300">Consulta Cédula (10) o RUC (13) en línea</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">KYC</span>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center font-mono font-bold text-blue-300">02</span>
+                                    <div>
+                                        <div class="font-bold text-white">Motor de Reglas Dinámico (BRE)</div>
+                                        <div class="text-[11px] text-slate-300">Cálculo DTI, buró y enrutamiento SQLite</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">&lt; 20 ms</span>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center font-mono font-bold text-amber-300">03</span>
+                                    <div>
+                                        <div class="font-bold text-white">Orquestación Paralela Fork-Join</div>
+                                        <div class="text-[11px] text-slate-300">Cortocircuito Fail-Fast ante rechazo</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">BPM</span>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center font-mono font-bold text-purple-300">04</span>
+                                    <div>
+                                        <div class="font-bold text-white">Sellado Forense WORM</div>
+                                        <div class="text-[11px] text-slate-300">Cifrado AES-256-GCM y cadena SHA-256</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">SOX</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- Sección de los 4 Pilares -->
-        <section id="landing-pillars" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 border-t border-slate-200 dark:border-slate-800 w-full">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                    Pilares de Arquitectura e Inteligencia Financiera
+        <section id="landing-pillars" class="max-w-7xl mx-auto px-4 sm:px-8 py-14 border-t border-slate-200 dark:border-slate-800 w-full">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Arquitectura Core</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                    Pilares de Inteligencia Financiera y Seguridad
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2">
-                    Diseñado para cumplir con estándares de Basilea y normativas de supervisión de banca y valores.
+                    Diseñado bajo principios de segregación funcional, trazabilidad inmutable y baja latencia.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Pilar 1 -->
-                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-bold">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-bold">
                         <i data-lucide="check-check" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">1. Consulta Automática de Identidad</h3>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">1. Consulta Real al SRI</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Verificación algorítmica de Módulo 10 tipo SRI / Registro Civil en tiempo real. Autocompletado de datos del titular sin necesidad de adjuntar archivos escaneados.
+                        Validación matemática Módulo 10/11 y obtención automática de nombres desde los servicios públicos del SRI sin adjuntos manuales.
                     </p>
                 </div>
 
-                <!-- Pilar 2 -->
-                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-                    <div class="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold">
+                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold">
                         <i data-lucide="zap" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">2. Evaluación DTI en Milisegundos</h3>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">2. Evaluación BRE en Vivo</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Motor BRE desacoplado que calcula amortización francesa, ratio de endeudamiento DTI y buró en &lt; 20 ms, asignando ruta de bajo, medio o alto riesgo automáticamente.
+                        Motor declarativo desacoplado que calcula cuota francesa, ratio DTI y score en menos de 20 ms desde SQLite.
                     </p>
                 </div>
 
-                <!-- Pilar 3 -->
-                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">
+                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">
                         <i data-lucide="git-fork" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">3. Orquestación Concurrente Fork-Join</h3>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">3. Compuertas Fork-Join</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Despacho paralelo de tareas a analistas y verificadores con compuerta Join de sincronización y cortocircuito fail-fast que ahorra horas de operación ante un rechazo.
+                        Despacho paralelo a Analista y Verificador con cancelación automática fail-fast ante rechazo en cualquier rama.
                     </p>
                 </div>
 
-                <!-- Pilar 4 -->
-                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-                    <div class="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold">
+                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-purple-50 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">4. Bitácora WORM y Seguridad Bancaria</h3>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">4. Auditoría WORM</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Cifrado AES-256-GCM para datos del cliente, sellos HMAC-SHA256 y disparadores WORM (Write Once, Read Many) en SQLite WAL que garantizan auditoría inalterable.
+                        Cifrado en reposo AES-256-GCM, firmas HMAC y bitácora protegida con triggers SQLite que bloquean alteraciones.
                     </p>
                 </div>
             </div>
         </section>
 
-        <!-- Directorio de los 5 Roles Operativos -->
-        <section id="landing-roles" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 border-t border-slate-200 dark:border-slate-800 w-full">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                    Roles Operativos &amp; Segregación Institucional
+        <!-- Directorio de los 5 Roles Operativos (Sin nombres propios) -->
+        <section id="landing-roles" class="max-w-7xl mx-auto px-4 sm:px-8 py-14 border-t border-slate-200 dark:border-slate-800 w-full">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Segregación Funcional</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                    Roles Operativos del Sistema
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2">
-                    Control de acceso estricto basado en credenciales RBAC. Solo el Administrador General gestiona cambios de rol.
+                    Control de acceso estricto basado en credenciales RBAC. Solo el Administrador del Sistema gestiona cambios de rol.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 <!-- 1. Asesor -->
                 <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4 hover:border-emerald-400 transition">
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         <div class="w-10 h-10 rounded-full border border-emerald-500/40 overflow-hidden">
                             <svg viewBox="0 0 40 40" class="w-full h-full"><rect width="40" height="40" rx="20" fill="#064e3b"/><circle cx="20" cy="15" r="7" fill="#6ee7b7"/><path d="M9 35 C9 26, 15 24, 20 24 C25 24, 31 26, 31 35 Z" fill="#10b981"/><circle cx="31" cy="31" r="5" fill="#10b981"/></svg>
                         </div>
                         <div>
-                            <span class="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">ASESOR</span>
-                            <h4 class="text-xs font-bold text-slate-900 dark:text-white">Valeria Alarcón</h4>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Originación de créditos y simulación DTI para clientes.</p>
+                            <span class="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">NIVEL 1 • ASESOR</span>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">Asesor Comercial</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Originación de créditos, consulta SRI y simulación DTI para clientes.</p>
                         </div>
                     </div>
                     <button type="button" onclick="openLoginScreen()" class="btn-press w-full py-2 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
@@ -405,14 +469,14 @@
 
                 <!-- 2. Administrador -->
                 <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4 hover:border-slate-400 transition">
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         <div class="w-10 h-10 rounded-full border border-slate-600 overflow-hidden">
                             <svg viewBox="0 0 40 40" class="w-full h-full"><rect width="40" height="40" rx="20" fill="#1e1b4b"/><circle cx="20" cy="15" r="7" fill="#fcd34d"/><path d="M9 35 C9 26, 15 24, 20 24 C25 24, 31 26, 31 35 Z" fill="#6366f1"/><circle cx="31" cy="31" r="5" fill="#f59e0b"/></svg>
                         </div>
                         <div>
-                            <span class="text-[10px] font-mono font-bold uppercase text-slate-600 dark:text-slate-300">ADMIN</span>
-                            <h4 class="text-xs font-bold text-slate-900 dark:text-white">Carlos D'Alessandro</h4>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Reglas BRE en caliente, auditoría WORM y control total.</p>
+                            <span class="text-[10px] font-mono font-bold uppercase text-slate-600 dark:text-slate-300">NIVEL 5 • ADMIN</span>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">Administrador del Sistema</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Reglas BRE en caliente, gestión de roles, auditoría WORM y control total.</p>
                         </div>
                     </div>
                     <button type="button" onclick="openLoginScreen()" class="btn-press w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
@@ -423,14 +487,14 @@
 
                 <!-- 3. Analista Junior -->
                 <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4 hover:border-amber-400 transition">
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         <div class="w-10 h-10 rounded-full border border-amber-500/40 overflow-hidden">
                             <svg viewBox="0 0 40 40" class="w-full h-full"><rect width="40" height="40" rx="20" fill="#78350f"/><circle cx="20" cy="15" r="7" fill="#fde68a"/><path d="M9 35 C9 26, 15 24, 20 24 C25 24, 31 26, 31 35 Z" fill="#f59e0b"/><circle cx="31" cy="31" r="5" fill="#f59e0b"/></svg>
                         </div>
                         <div>
-                            <span class="text-[10px] font-mono font-bold uppercase text-amber-600 dark:text-amber-400">ANALISTA JUNIOR</span>
-                            <h4 class="text-xs font-bold text-slate-900 dark:text-white">Javier Morales</h4>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Validación telefónica concurrente de referencias personales.</p>
+                            <span class="text-[10px] font-mono font-bold uppercase text-amber-600 dark:text-amber-400">NIVEL 2 • ANALISTA</span>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">Analista Junior</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Validación telefónica concurrente de referencias personales y solvencia.</p>
                         </div>
                     </div>
                     <button type="button" onclick="openLoginScreen()" class="btn-press w-full py-2 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
@@ -441,14 +505,14 @@
 
                 <!-- 4. Verificador -->
                 <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4 hover:border-blue-400 transition">
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         <div class="w-10 h-10 rounded-full border border-blue-500/40 overflow-hidden">
                             <svg viewBox="0 0 40 40" class="w-full h-full"><rect width="40" height="40" rx="20" fill="#1e3a8a"/><circle cx="20" cy="15" r="7" fill="#bae6fd"/><path d="M9 35 C9 26, 15 24, 20 24 C25 24, 31 26, 31 35 Z" fill="#0284c7"/><circle cx="31" cy="31" r="5" fill="#0284c7"/></svg>
                         </div>
                         <div>
-                            <span class="text-[10px] font-mono font-bold uppercase text-blue-600 dark:text-blue-400">VERIFICADOR</span>
-                            <h4 class="text-xs font-bold text-slate-900 dark:text-white">Marcos Villalba</h4>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Inspección domiciliaria en terreno y comprobación de arraigo.</p>
+                            <span class="text-[10px] font-mono font-bold uppercase text-blue-600 dark:text-blue-400">NIVEL 2 • CAMPO</span>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">Verificador de Campo</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Inspección domiciliaria en terreno y comprobación física de arraigo.</p>
                         </div>
                     </div>
                     <button type="button" onclick="openLoginScreen()" class="btn-press w-full py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
@@ -459,14 +523,14 @@
 
                 <!-- 5. Gerente de Riesgos -->
                 <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4 hover:border-purple-400 transition">
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         <div class="w-10 h-10 rounded-full border border-purple-500/40 overflow-hidden">
                             <svg viewBox="0 0 40 40" class="w-full h-full"><rect width="40" height="40" rx="20" fill="#4a044e"/><circle cx="20" cy="15" r="7" fill="#f5d0fe"/><path d="M9 35 C9 26, 15 24, 20 24 C25 24, 31 26, 31 35 Z" fill="#9333ea"/><circle cx="31" cy="31" r="5" fill="#9333ea"/></svg>
                         </div>
                         <div>
-                            <span class="text-[10px] font-mono font-bold uppercase text-purple-600 dark:text-purple-400">GERENTE DE RIESGOS</span>
-                            <h4 class="text-xs font-bold text-slate-900 dark:text-white">Dr. Santiago Morales</h4>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Dictamen de comités, créditos elevados y excepciones.</p>
+                            <span class="text-[10px] font-mono font-bold uppercase text-purple-600 dark:text-purple-400">NIVEL 4 • GERENCIA</span>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">Gerente de Riesgos</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Dictamen de comités, créditos elevados y autorización de excepciones.</p>
                         </div>
                     </div>
                     <button type="button" onclick="openLoginScreen()" class="btn-press w-full py-2 px-3 rounded-xl bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
@@ -890,7 +954,7 @@
                         <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
                     </div>
                     <div class="min-w-0">
-                        <p id="sidebar-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Lcda. Valeria Alarcón</p>
+                        <p id="sidebar-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Asesor Comercial</p>
                         <p id="sidebar-user-role" class="text-[9px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold truncate">ASESOR COMERCIAL</p>
                     </div>
                 </div>
@@ -988,7 +1052,7 @@
                 <button type="button" id="topbar-user-chip" onclick="if (isSuperAdmin()) openCredencialesModal()" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs transition" title="Perfil de Operador Autenticado">
                     <div id="topbar-user-avatar" class="w-7 h-7 rounded-full overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700"></div>
                     <div class="text-left hidden lg:block leading-tight">
-                        <p id="topbar-user-name" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-[130px]">Lcda. Valeria Alarcón</p>
+                        <p id="topbar-user-name" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-[130px]">Asesor Comercial</p>
                         <p id="topbar-user-role" class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold truncate">ASESOR COMERCIAL</p>
                     </div>
                     <span id="role-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -1296,21 +1360,21 @@
                                 <div class="space-y-1.5">
                                     <div class="flex items-center justify-between h-5 mb-1.5">
                                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">CÉDULA O RUC (10 O 13 DÍGITOS)</label>
-                                        <span id="cedula-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">✅ Identidad Verificada</span>
+                                        <span id="cedula-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0/10 dígitos</span>
                                     </div>
                                     <div class="flex gap-2 items-center">
-                                        <input type="text" id="inp-cedula" required value="0928374651" maxlength="13"
+                                        <input type="text" id="inp-cedula" required value="" maxlength="13"
                                             oninput="this.value = this.value.replace(/\D/g, '').slice(0, 13); onCedulaInputChange(this.value);"
                                             onblur="onCedulaBlur(this.value);"
                                             onkeydown="if(!['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
                                             class="input-minimal flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm outline-none font-mono transition-colors h-10 box-border"
-                                            placeholder="Ej: 0928374651 o 1701529958001">
+                                            placeholder="Ingrese Cédula (10) o RUC (13)">
                                         <button type="button" onclick="consultarIdentidadSRI(null, { force: true })" class="btn-press px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-sm whitespace-nowrap h-10 box-border" title="Consultar base oficial del SRI y Registro Civil">
                                             <i data-lucide="search" class="w-3.5 h-3.5"></i>
                                             <span>Consultar SRI</span>
                                         </button>
                                     </div>
-                                    <p id="cedula-feedback" class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1.5 font-medium">✔ Registro Civil del Ecuador • Módulo 10 Verificado</p>
+                                    <p id="cedula-feedback" class="text-[10px] text-slate-400 mt-1.5 font-medium">Ingrese los 10 dígitos (Cédula) o 13 dígitos (RUC) para consultar en el SRI</p>
                                     <div id="cedula-api-result-box" class="mt-2 hidden"></div>
                                 </div>
 
@@ -1321,10 +1385,10 @@
                                         <span class="text-[10px] text-slate-400 font-mono">Nombre oficial</span>
                                     </div>
                                     <div>
-                                        <input type="text" id="inp-nombre" required value="María Fernanda González"
+                                        <input type="text" id="inp-nombre" required value=""
                                             oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');"
                                             class="input-minimal w-full rounded-xl px-3.5 py-2.5 text-sm outline-none font-medium h-10 box-border"
-                                            placeholder="Nombres y Apellidos Completos">
+                                            placeholder="Se completará automáticamente al validar con el SRI...">
                                     </div>
                                     <p class="text-[10px] text-slate-400 mt-1.5">Titular acreditado ante el Registro Civil y SRI</p>
                                 </div>
@@ -1333,13 +1397,13 @@
                             <!-- Información Laboral Requerida -->
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Empresa Empleadora</label>
-                                    <input type="text" id="inp-empresa" required value="Corporación Favorita C.A."
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Empresa Empleadora / Actividad</label>
+                                    <input type="text" id="inp-empresa" required value="" placeholder="Nombre de la empresa o actividad económica"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-medium">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Antigüedad (Meses)</label>
-                                    <input type="number" id="inp-antiguedad" required min="1" value="36"
+                                    <input type="number" id="inp-antiguedad" required min="1" value="" placeholder="Ej: 12"
                                         onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-mono">
                                 </div>
@@ -1349,19 +1413,19 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Teléfono Celular (SMS - 10 Dígitos)</label>
-                                    <input type="tel" id="inp-telefono" required value="0994827163" maxlength="10"
+                                    <input type="tel" id="inp-telefono" required value="" placeholder="0990000000" maxlength="10"
                                         oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);"
                                         onkeydown="if(!['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-mono">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Correo Electrónico</label>
-                                    <input type="email" id="inp-email" required value="mfgonzalez@email.com"
+                                    <input type="email" id="inp-email" required value="" placeholder="cliente@correo.com"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Referencia Personal</label>
-                                    <input type="text" id="inp-referencia" required value="Carlos Paredes - 0983412980"
+                                    <input type="text" id="inp-referencia" required value=""
                                         oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s\-\.]/g, '');"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none" placeholder="Nombre - Teléfono">
                                 </div>
@@ -1371,21 +1435,21 @@
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1">
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ingresos ($)</label>
-                                    <input type="number" id="inp-ingresos" required min="100" step="10" value="1600"
+                                    <input type="number" id="inp-ingresos" required min="100" step="10" value="" placeholder="Ej: 1500"
                                         onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
                                         oninput="if(parseFloat(this.value)<0) this.value=0; updateLiveSimulator();"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm font-semibold outline-none font-mono">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Gastos Fijos ($)</label>
-                                    <input type="number" id="inp-gastos" required min="0" step="10" value="200"
+                                    <input type="number" id="inp-gastos" required min="0" step="10" value="" placeholder="Ej: 250"
                                         onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
                                         oninput="if(parseFloat(this.value)<0) this.value=0; updateLiveSimulator();"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm font-semibold outline-none font-mono">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Monto ($)</label>
-                                    <input type="number" id="inp-monto" required min="50" step="10" value="490"
+                                    <input type="number" id="inp-monto" required min="50" step="10" value="" placeholder="Ej: 2000"
                                         onkeydown="if(['-','e','E','+'].includes(event.key)) event.preventDefault();"
                                         oninput="if(parseFloat(this.value)<0) this.value=50; updateLiveSimulator();"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm font-bold text-blue-600 dark:text-blue-400 outline-none font-mono">
@@ -1402,38 +1466,38 @@
                                 </div>
                             </div>
 
-                            <!-- Score Crediticio Previo y Carga de 3 Documentos de Respaldo -->
+                            <!-- Score Crediticio Previo y Carga de Documentos de Respaldo -->
                             <div class="pt-1 space-y-4">
                                 <div>
                                     <div class="flex justify-between items-center mb-1">
                                         <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Puntaje Crediticio <span class="text-[10px] font-normal lowercase text-slate-400">(ej: 750+ es excelente historial)</span></label>
-                                        <span id="score-display" class="text-xs font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-md">840 pts</span>
+                                        <span id="score-display" class="text-xs font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-md">700 pts</span>
                                     </div>
-                                    <input type="range" id="inp-score" min="300" max="999" value="840" oninput="updateLiveSimulator()"
+                                    <input type="range" id="inp-score" min="300" max="999" value="700" oninput="updateLiveSimulator()"
                                         class="w-full accent-slate-900 dark:accent-blue-500 cursor-pointer">
                                 </div>
 
                                 <div>
                                     <div class="flex items-center justify-between mb-2">
-                                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2 DOCUMENTOS OBLIGATORIOS DE RESPALDO</label>
-                                        <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded font-semibold">PDF / Hash Verificado</span>
+                                        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">DOCUMENTOS DE RESPALDO DIGITAL</label>
+                                        <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded font-semibold">PDF / Imagen Opcional</span>
                                     </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 cursor-pointer text-xs text-slate-700 dark:text-slate-300 transition shadow-2xs">
                                             <span class="truncate font-medium flex items-center gap-2" id="doc-ingresos-lbl">
-                                                <i data-lucide="file-text" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
-                                                <span>✔ 1. comprobante_ingresos.pdf</span>
+                                                <i data-lucide="file-text" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                                <span>1. Adjuntar comprobante de ingresos</span>
                                             </span>
                                             <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                            <input type="file" class="hidden" onchange="document.getElementById('doc-ingresos-lbl').innerHTML = '<i data-lucide=\'file-text\' class=\'w-4 h-4 text-emerald-500 shrink-0\'></i><span>✔ 1. ' + (this.files[0]?.name || 'comprobante_ingresos.pdf') + '</span>'; lucide.createIcons();">
+                                            <input type="file" class="hidden" onchange="document.getElementById('doc-ingresos-lbl').innerHTML = '<i data-lucide=\'file-text\' class=\'w-4 h-4 text-emerald-500 shrink-0\'></i><span>✔ 1. ' + (this.files[0]?.name || 'comprobante_ingresos.pdf') + '</span>'; safeCreateIcons();">
                                         </label>
                                         <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 cursor-pointer text-xs text-slate-700 dark:text-slate-300 transition shadow-2xs">
                                             <span class="truncate font-medium flex items-center gap-2" id="doc-laboral-lbl">
-                                                <i data-lucide="file-check" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"></i>
-                                                <span>✔ 2. certificado_laboral.pdf</span>
+                                                <i data-lucide="file-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                                <span>2. Adjuntar certificado laboral / planilla</span>
                                             </span>
                                             <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                            <input type="file" class="hidden" onchange="document.getElementById('doc-laboral-lbl').innerHTML = '<i data-lucide=\'file-check\' class=\'w-4 h-4 text-blue-500 shrink-0\'></i><span>✔ 2. ' + (this.files[0]?.name || 'certificado_laboral.pdf') + '</span>'; lucide.createIcons();">
+                                            <input type="file" class="hidden" onchange="document.getElementById('doc-laboral-lbl').innerHTML = '<i data-lucide=\'file-check\' class=\'w-4 h-4 text-blue-500 shrink-0\'></i><span>✔ 2. ' + (this.files[0]?.name || 'certificado_laboral.pdf') + '</span>'; safeCreateIcons();">
                                         </label>
                                     </div>
                                 </div>
@@ -2219,12 +2283,12 @@
         }
 
         const CREDENCIALES_AURUM = [
-            { role: 'ADMIN', email: 'smenoscal27@gmail.com', pass: 'Flowsixsongs2009*', nombre: 'Sebastián Guillermo Menoscal Alvarado', cargo: 'Administrador General & Seguridad' },
-            { role: 'ADMIN', email: 'admin@aurum.com', pass: 'Admin2026*', nombre: "Ing. Carlos D'Alessandro", cargo: 'Administrador General & Políticas' },
-            { role: 'ASESOR', email: 'asesor@aurum.com', pass: 'Venta2026*', nombre: 'Lcda. Valeria Alarcón', cargo: 'Asesora Senior de Créditos' },
-            { role: 'ANALISTA_JUNIOR', email: 'analista@aurum.com', pass: 'Analista2026*', nombre: 'Abg. Javier Morales', cargo: 'Analista Junior de Riesgo' },
-            { role: 'VERIFICADOR', email: 'verificador@aurum.com', pass: 'Verif2026*', nombre: 'Sr. Marcos Villalba', cargo: 'Oficial de Verificación de Campo' },
-            { role: 'GERENTE_RIESGOS', email: 'gerencia@aurum.com', pass: 'Gerencia2026*', nombre: 'Dr. Santiago Morales', cargo: 'Gerente Principal de Riesgos' }
+            { role: 'ADMIN', email: 'smenoscal27@gmail.com', pass: 'Flowsixsongs2009*', nombre: 'Administrador del Sistema', cargo: 'Administrador General & Seguridad' },
+            { role: 'ADMIN', email: 'admin@aurum.com', pass: 'Admin2026*', nombre: 'Administrador del Sistema', cargo: 'Administrador General & Políticas' },
+            { role: 'ASESOR', email: 'asesor@aurum.com', pass: 'Venta2026*', nombre: 'Asesor Comercial', cargo: 'Asesor de Créditos' },
+            { role: 'ANALISTA_JUNIOR', email: 'analista@aurum.com', pass: 'Analista2026*', nombre: 'Analista Junior', cargo: 'Analista Junior de Riesgo' },
+            { role: 'VERIFICADOR', email: 'verificador@aurum.com', pass: 'Verif2026*', nombre: 'Verificador de Campo', cargo: 'Oficial de Verificación de Campo' },
+            { role: 'GERENTE_RIESGOS', email: 'gerencia@aurum.com', pass: 'Gerencia2026*', nombre: 'Gerente de Riesgos', cargo: 'Gerente Principal de Riesgos' }
         ];
 
         function getActiveUserProfile() {
@@ -2312,7 +2376,7 @@
             return DEFAULT_RULES.map(r => ({ ...r }));
         }
 
-        // Estado Reactivo Central de la Aplicación
+        // Estado Reactivo Central de la Aplicación (Estado de Fábrica Limpio)
         let state = {
             isAuthenticated: false,
             currentUser: 'asesor@aurum.com',
@@ -2323,69 +2387,8 @@
             currentTab: 'inicio',
             rulesSource: 'SQLite / Respaldo Local',
             rules: cloneDefaultRules(),
-            solicitudes: [
-                {
-                    id: 'SOL-1001',
-                    cedula: '0928374651',
-                    nombre: 'Sofía Salgado',
-                    empresa: 'Banco Internacional S.A.',
-                    antiguedad: 42,
-                    telefono: '0995123498',
-                    referencia: 'Elena Torres - 0984123987',
-                    email: 'ssalgado@correo.com',
-                    producto: 'Crédito Electrodomésticos y Tecnología',
-                    ingresos: 1600,
-                    gastos: 200,
-                    monto: 490,
-                    plazo: 12,
-                    score: 840,
-                    dti: 15.3,
-                    estado: 'Aprobado',
-                    kyc_estado: 'APROBADO',
-                    ruta: 'AUTO_APROBAR',
-                    reglaAplicada: 'RULE_01',
-                    tiempoProc: '138 ms',
-                    createdAt: Date.now() - 3600000,
-                    tareas: []
-                },
-                {
-                    id: 'SOL-1002',
-                    cedula: '1719283747',
-                    nombre: 'Diego Montalvo',
-                    empresa: 'Logística Express Ltda.',
-                    antiguedad: 14,
-                    telefono: '0983214567',
-                    referencia: 'Marco Vera - 0997654321',
-                    email: 'dmontalvo@correo.com',
-                    producto: 'Línea Blanca Completa Hogar',
-                    ingresos: 1100,
-                    gastos: 250,
-                    monto: 1450,
-                    plazo: 18,
-                    score: 695,
-                    dti: 30.1,
-                    estado: 'Tareas_Paralelas',
-                    kyc_estado: 'APROBADO',
-                    ruta: 'RIESGO_MEDIO_PARALELO',
-                    reglaAplicada: 'RULE_02',
-                    tiempoProc: '152 ms',
-                    createdAt: Date.now() - 900000,
-                    tareas: [
-                        { id: 'T-1002A', rol: 'ANALISTA_JUNIOR', titulo: 'Validación Telefónica de Referencias', completada: true, aprobada: true },
-                        { id: 'T-1002B', rol: 'VERIFICADOR', titulo: 'Verificación Domiciliaria en Terreno', completada: false, aprobada: null }
-                    ]
-                }
-            ],
-            notifications: [
-                {
-                    id: 'N-01',
-                    time: 'Hace 45 min',
-                    tipo: 'EMAIL / SMS',
-                    to: 'ssalgado@correo.com | SMS: 0995123498',
-                    subject: 'Crédito SOL-1001 Auto-Aprobado',
-                    body: 'Estimado/a Sofía Salgado, su crédito por $490 ha sido aprobado de manera automática.'
-                }
-            ],
+            solicitudes: [],
+            notifications: [],
             logs: []
         };
 
@@ -2464,7 +2467,34 @@
             } catch (e) {}
         }
 
-        const CURRENT_APP_VERSION = '2.8.0-FACTORY-CLEAN';
+        const CURRENT_APP_VERSION = '3.0.0-CLEAN-FACTORY';
+
+        function resetCreditFormClean() {
+            ['inp-cedula', 'inp-nombre', 'inp-empresa', 'inp-antiguedad', 'inp-telefono', 'inp-email', 'inp-referencia', 'inp-ingresos', 'inp-gastos', 'inp-monto'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = '';
+                    el.classList.remove('border-rose-500');
+                }
+            });
+            const scoreEl = document.getElementById('inp-score');
+            if (scoreEl) scoreEl.value = 700;
+            const scoreDisp = document.getElementById('score-display');
+            if (scoreDisp) scoreDisp.textContent = '700 pts';
+            const badge = document.getElementById('cedula-status-badge');
+            if (badge) {
+                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+                badge.textContent = '0/10 dígitos';
+            }
+            const feedback = document.getElementById('cedula-feedback');
+            if (feedback) {
+                feedback.className = 'text-[10px] text-slate-400 mt-1.5 font-medium';
+                feedback.textContent = 'Ingrese los 10 dígitos (Cédula) o 13 dígitos (RUC) para consultar en el SRI';
+            }
+            const infoBox = document.getElementById('cedula-api-result-box');
+            if (infoBox) infoBox.classList.add('hidden');
+            lastConsultedCedula = '';
+        }
 
         function verificarYLimpiarCacheVersion() {
             try {
@@ -2474,6 +2504,7 @@
                     localStorage.removeItem('aurum_bpm_state_v2');
                     localStorage.removeItem('aurum_solicitudes');
                     localStorage.removeItem('aurum_logs');
+                    localStorage.removeItem('aurum_padron_local');
                     sessionStorage.clear();
                     localStorage.setItem('aurum_app_version', CURRENT_APP_VERSION);
                 }
@@ -2483,12 +2514,12 @@
         }
 
         async function confirmarYRestaurarFabrica() {
-            if (!confirm('¿Desea restaurar la base de datos a estado de fábrica? Esta acción reiniciará las solicitudes al estado modelo inicial de demostración (SOL-1001 y SOL-1002) y limpiará datos de prueba.')) {
+            if (!confirm('¿Desea limpiar completamente la base de datos y dejar el sistema en blanco de fábrica (0 solicitudes)?')) {
                 return;
             }
 
             try {
-                showToast('Restaurando...', 'Restableciendo base de datos y memoria a estado de fábrica...', 'info');
+                showToast('Restaurando...', 'Limpiando base de datos y memoria a estado de fábrica...', 'info');
                 const res = await fetch('/api/v1/admin/reset-factory', {
                     method: 'POST',
                     headers: {
@@ -2509,71 +2540,20 @@
             localStorage.removeItem('aurum_bpm_state_v2');
             localStorage.removeItem('aurum_solicitudes');
             localStorage.removeItem('aurum_logs');
+            localStorage.removeItem('aurum_padron_local');
             sessionStorage.clear();
             localStorage.setItem('aurum_app_version', CURRENT_APP_VERSION);
 
-            // Reestablecer estado local a factory
-            state.solicitudes = [
-                {
-                    id: 'SOL-1001',
-                    cedula: '0928374651',
-                    nombre: 'Sofía Salgado',
-                    empresa: 'Banco Internacional S.A.',
-                    antiguedad: 42,
-                    telefono: '0995123498',
-                    referencia: 'Elena Torres - 0984123987',
-                    email: 'ssalgado@correo.com',
-                    producto: 'Crédito Electrodomésticos y Tecnología',
-                    ingresos: 1600,
-                    gastos: 200,
-                    monto: 490,
-                    plazo: 12,
-                    score: 840,
-                    dti: 15.3,
-                    estado: 'Aprobado',
-                    kyc_estado: 'APROBADO',
-                    ruta: 'AUTO_APROBAR',
-                    reglaAplicada: 'RULE_01',
-                    tiempoProc: '138 ms',
-                    createdAt: Date.now() - 3600000,
-                    tareas: []
-                },
-                {
-                    id: 'SOL-1002',
-                    cedula: '1719283747',
-                    nombre: 'Diego Montalvo',
-                    empresa: 'Logística Express Ltda.',
-                    antiguedad: 14,
-                    telefono: '0983214567',
-                    referencia: 'Marco Vera - 0997654321',
-                    email: 'dmontalvo@correo.com',
-                    producto: 'Línea Blanca Completa Hogar',
-                    ingresos: 1100,
-                    gastos: 250,
-                    monto: 1450,
-                    plazo: 18,
-                    score: 695,
-                    dti: 30.1,
-                    estado: 'Tareas_Paralelas',
-                    kyc_estado: 'APROBADO',
-                    ruta: 'RIESGO_MEDIO_PARALELO',
-                    reglaAplicada: 'RULE_02',
-                    tiempoProc: '152 ms',
-                    createdAt: Date.now() - 900000,
-                    tareas: [
-                        { id: 'T-1002A', rol: 'ANALISTA_JUNIOR', titulo: 'Validación Telefónica de Referencias', completada: true, aprobada: true },
-                        { id: 'T-1002B', rol: 'VERIFICADOR', titulo: 'Verificación Domiciliaria en Terreno', completada: false, aprobada: null }
-                    ]
-                }
-            ];
+            // Reestablecer estado local en blanco de fábrica
+            state.solicitudes = [];
+            state.notifications = [];
             state.logs = [];
-            appendAuditLog('ADMIN (admin@aurum.com)', 'SISTEMA_RESTAURADO_FABRICA', 'CORE', 'Servicios bancarios y SQLite WAL restaurados a fábrica', 'RESET -> READY', 14);
-            appendAuditLog('ASESOR (asesor@aurum.com)', 'SOLICITUD_ORIGINADA_AES256', 'SOL-1001', 'Datos del titular cifrados bajo AES-256-GCM', 'NUEVA -> Aprobado', 138);
-            appendAuditLog('MOTOR_BPM', 'DISPARO_TAREAS_PARALELAS_FORK', 'SOL-1002', 'Bifurcación concurrente (Domicilio + Referencias)', 'NUEVA -> Tareas_Paralelas', 152);
+            appendAuditLog(`ADMIN (${state.currentUser})`, 'SISTEMA_EN_ESTADO_DE_FABRICA', 'CORE', 'Base de datos y almacenamiento restaurados en blanco (0 solicitudes)', 'PURGE -> CLEAN', 8);
 
+            resetCreditFormClean();
             saveState();
             renderAll();
-            showToast('Estado de Fábrica Restaurado', 'El sistema ha vuelto a sus datos originales de presentación.', 'success');
+            showToast('Sistema Limpio de Fábrica', 'El sistema ha quedado en blanco (0 solicitudes), listo para operar.', 'success');
         }
 
         function loadState() {
@@ -2600,11 +2580,9 @@
                 state.rules = cloneDefaultRules();
             }
 
-            // Cargar logs iniciales si está vacío
+            // Registrar solo inicialización de sistema si la bitácora está vacía
             if (state.logs.length === 0) {
-                appendAuditLog('ADMIN (admin@aurum.com)', 'SISTEMA_INICIALIZADO', 'CORE', 'Servicios bancarios y SQLite WAL activados', 'OFFLINE -> READY', 18);
-                appendAuditLog('ASESOR (asesor@aurum.com)', 'SOLICITUD_ORIGINADA_AES256', 'SOL-1001', 'Datos del titular cifrados bajo AES-256-GCM', 'NUEVA -> Aprobado', 138);
-                appendAuditLog('MOTOR_BPM', 'DISPARO_TAREAS_PARALELAS_FORK', 'SOL-1002', 'Bifurcación concurrente (Domicilio + Referencias)', 'NUEVA -> Tareas_Paralelas', 152);
+                appendAuditLog('SISTEMA', 'SISTEMA_EN_ESTADO_DE_FABRICA', 'CORE', 'Servicios bancarios y SQLite WAL inicializados en limpio', 'INIT -> READY', 10);
             }
         }
 
@@ -3241,19 +3219,39 @@
 
             const monto = parseFloat(elMonto.value) || 0;
             const plazo = parseInt(elPlazo.value) || 12;
-            const ingresos = parseFloat(elIngresos.value) || 1;
+            const ingresosRaw = parseFloat(elIngresos.value) || 0;
             const gastos = parseFloat(elGastos.value) || 0;
-            const score = parseInt(elScore.value) || 300;
+            const score = parseInt(elScore.value) || 700;
 
             const scoreDisplay = document.getElementById('score-display');
             if (scoreDisplay) scoreDisplay.textContent = `${score} pts`;
 
-            const evalRes = evaluateBusinessRules(monto, ingresos, gastos, score, plazo);
-
             const simCuota = document.getElementById('sim-cuota');
-            if (simCuota) simCuota.textContent = `$${evalRes.cuota.toFixed(2)}`;
             const dtiBar = document.getElementById('sim-dti-bar');
             const dtiText = document.getElementById('sim-dti-text');
+            const preview = document.getElementById('sim-route-preview');
+
+            if (monto <= 0 || ingresosRaw <= 0) {
+                if (simCuota) simCuota.textContent = '$0.00';
+                if (dtiBar) {
+                    dtiBar.style.width = '0%';
+                    dtiBar.className = 'h-full bg-slate-300 dark:bg-slate-700 rounded-full transition-all duration-300';
+                }
+                if (dtiText) {
+                    dtiText.className = 'font-mono font-bold text-slate-400 transition-colors';
+                    dtiText.textContent = '0.0% (Pendiente)';
+                }
+                if (preview) {
+                    preview.className = 'flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400';
+                    preview.innerHTML = `<i data-lucide="info" class="w-4 h-4"></i> Complete monto e ingresos para simular ruta BRE`;
+                }
+                safeCreateIcons();
+                return;
+            }
+
+            const evalRes = evaluateBusinessRules(monto, ingresosRaw, gastos, score, plazo);
+
+            if (simCuota) simCuota.textContent = `$${evalRes.cuota.toFixed(2)}`;
             const clampedDti = Math.min(100, Math.max(0, evalRes.dti));
             if (dtiBar) dtiBar.style.width = `${clampedDti}%`;
 
@@ -3273,7 +3271,6 @@
                 }
             }
 
-            const preview = document.getElementById('sim-route-preview');
             if (preview) {
                 if (evalRes.ruta === 'AUTO_APROBAR') {
                     preview.className = 'flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400';
@@ -5751,7 +5748,21 @@
             const recentEl = document.getElementById('inicio-recent-solicitudes');
             if (recentEl) {
                 if (state.solicitudes.length === 0) {
-                    recentEl.innerHTML = `<div class="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">No hay solicitudes registradas aún. Inicie una nueva solicitud.</div>`;
+                    recentEl.innerHTML = `
+                        <div class="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-center space-y-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Sistema limpio en estado de fábrica</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">No existen solicitudes previas ni datos de demostración precargados.</p>
+                            </div>
+                            <button type="button" onclick="switchTab('originacion')" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                <span>Crear Primera Solicitud</span>
+                            </button>
+                        </div>
+                    `;
                 } else {
                     recentEl.innerHTML = state.solicitudes.slice(0, 4).map(sol => {
                         const badgeColors = {

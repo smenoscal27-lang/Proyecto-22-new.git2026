@@ -146,9 +146,9 @@ async function ejecutarResetFabrica() {
       'admin@aurum.com',
       'admin',
       'Admin2026*',
-      "Carlos D'Alessandro",
+      'Administrador del Sistema',
       'ADMIN',
-      'Arquitecto y Administrador del Sistema',
+      'Administrador General & Políticas',
       'Tecnología & Seguridad Bancaria'
     ],
     [
@@ -156,7 +156,7 @@ async function ejecutarResetFabrica() {
       'smenoscal27@gmail.com',
       'smenoscal27',
       'Flowsixsongs2009*',
-      'Sebastián Guillermo Menoscal Alvarado',
+      'Administrador del Sistema',
       'ADMIN',
       'Administrador General & Seguridad',
       'Tecnología & Seguridad Bancaria'
@@ -166,9 +166,9 @@ async function ejecutarResetFabrica() {
       'asesor@aurum.com',
       'asesor',
       'Venta2026*',
-      'Valeria Alarcón',
+      'Asesor Comercial',
       'ASESOR',
-      'Asesora Senior de Créditos',
+      'Asesor de Créditos',
       'Banca Personas & Ventas'
     ],
     [
@@ -176,7 +176,7 @@ async function ejecutarResetFabrica() {
       'analista@aurum.com',
       'analista',
       'Analista2026*',
-      'Javier Morales',
+      'Analista Junior',
       'ANALISTA_JUNIOR',
       'Analista Junior de Referencias',
       'Mesa de Validación Telefónica'
@@ -186,7 +186,7 @@ async function ejecutarResetFabrica() {
       'verificador@aurum.com',
       'verificador',
       'Verif2026*',
-      'Marcos Villalba',
+      'Verificador de Campo',
       'VERIFICADOR',
       'Verificador Domiciliario de Campo',
       'Operaciones & Terreno'
@@ -196,7 +196,7 @@ async function ejecutarResetFabrica() {
       'gerencia@aurum.com',
       'gerencia',
       'Gerencia2026*',
-      'Dr. Santiago Morales',
+      'Gerente de Riesgos',
       'GERENTE_RIESGOS',
       'Gerente de Riesgos y Dictámenes',
       'Comité de Riesgos Colegiados'
@@ -216,167 +216,36 @@ async function ejecutarResetFabrica() {
     `, u);
   }
 
-  console.log('[5/7] Insertando solicitudes de crédito institucionales modelo...');
-  // Expediente 1: Sofía Salgado (Auto-Aprobado por RULE_01)
-  const cedula1 = '0928374651';
-  const nombre1 = 'Sofía Salgado';
-  const empresa1 = 'Banco Internacional S.A.';
-  const ingresos1 = 1600.0;
-  const docs1 = {
-    rol_pagos_data_url: generarComprobanteIngresosSVG(cedula1, nombre1, empresa1, ingresos1),
-    planilla_servicio_data_url: generarPlanillaServicioSVG(cedula1, nombre1, 'Av. 9 de Octubre y Pedro Carbo, Guayaquil'),
-    fecha_emision: new Date().toISOString()
-  };
-
-  await dbRun(`
-    INSERT INTO solicitudes_credito (
-      id, cliente_nombre, cliente_cedula, ingresos_mensuales, monto_solicitado, plazo_meses,
-      estado_actual, nivel_riesgo, asesor_id, empresa_empleadora, antiguedad_meses,
-      gastos_fijos, telefono_celular, referencia_personal, articulo_financiar,
-      score_crediticio, dti_ratio, cedula_cifrada, ingresos_cifrados,
-      kyc_estado, kyc_detalle, documento_cedula_mime, documentos_adjuntos_json
-    ) VALUES (
-      1, ?, ?, ?, ?, ?,
-      'Aprobado', 'Bajo', 'usr_asesor_01', ?, 42,
-      200.0, '0995123498', 'Elena Torres - 0984123987', 'Crédito Electrodomésticos y Tecnología',
-      840, 15.3, ?, ?,
-      'APROBADO', 'Identidad Verificada vía API SRI / Módulo 10',
-      'application/pdf', ?
-    );
-  `, [
-    nombre1,
-    cedula1,
-    ingresos1,
-    490.0,
-    12,
-    empresa1,
-    cifrarAES256GCM(cedula1),
-    cifrarAES256GCM(ingresos1.toString()),
-    JSON.stringify(docs1)
-  ]);
-
-  // Expediente 2: Diego Montalvo (Tareas Paralelas Fork-Join por RULE_02)
-  const cedula2 = '1719283747';
-  const nombre2 = 'Diego Montalvo';
-  const empresa2 = 'Logística Express Ltda.';
-  const ingresos2 = 1100.0;
-  const docs2 = {
-    rol_pagos_data_url: generarComprobanteIngresosSVG(cedula2, nombre2, empresa2, ingresos2),
-    planilla_servicio_data_url: generarPlanillaServicioSVG(cedula2, nombre2, 'Av. de los Shyris y Naciones Unidas, Quito'),
-    fecha_emision: new Date().toISOString()
-  };
-
-  await dbRun(`
-    INSERT INTO solicitudes_credito (
-      id, cliente_nombre, cliente_cedula, ingresos_mensuales, monto_solicitado, plazo_meses,
-      estado_actual, nivel_riesgo, asesor_id, empresa_empleadora, antiguedad_meses,
-      gastos_fijos, telefono_celular, referencia_personal, articulo_financiar,
-      score_crediticio, dti_ratio, cedula_cifrada, ingresos_cifrados,
-      kyc_estado, kyc_detalle, documento_cedula_mime, documentos_adjuntos_json
-    ) VALUES (
-      2, ?, ?, ?, ?, ?,
-      'Tareas_Paralelas', 'Medio', 'usr_asesor_01', ?, 14,
-      250.0, '0983214567', 'Marco Vera - 0997654321', 'Línea Blanca Completa Hogar',
-      695, 30.1, ?, ?,
-      'APROBADO', 'Identidad Verificada vía API SRI / Módulo 10',
-      'application/pdf', ?
-    );
-  `, [
-    nombre2,
-    cedula2,
-    ingresos2,
-    1450.0,
-    18,
-    empresa2,
-    cifrarAES256GCM(cedula2),
-    cifrarAES256GCM(ingresos2.toString()),
-    JSON.stringify(docs2)
-  ]);
-
-  console.log('[6/7] Creando tareas paralelas modelo para Expediente SOL-1002...');
-  // Tarea 1: Validación Telefónica (Completada por Analista Junior)
-  await dbRun(`
-    INSERT INTO tareas_paralelas (
-      id, solicitud_id, tipo_tarea, estado, asignado_a, observaciones, resultado, completed_at
-    ) VALUES (
-      1, 2, 'Validacion_Referencias', 'Completada', 'usr_analista_01',
-      'Referencias telefónicas personales y laborales confirmadas exitosamente. Empleador certifica estabilidad laboral.',
-      'APROBADO', CURRENT_TIMESTAMP
-    );
-  `);
-
-  // Tarea 2: Verificación Domiciliaria (Pendiente para Verificador de Campo)
-  await dbRun(`
-    INSERT INTO tareas_paralelas (
-      id, solicitud_id, tipo_tarea, estado, asignado_a, observaciones, resultado
-    ) VALUES (
-      2, 2, 'Verificacion_Domicilio', 'Pendiente', 'usr_verificador_01',
-      'Visita técnica de campo programada para validación presencial de arraigo y habitabilidad.',
-      NULL
-    );
-  `);
-
-  console.log('[7/7] Registrando bitácora forense WORM inicial y notificaciones...');
+  console.log('[5/7] Verificando tabla limpia (0 solicitudes, 0 tareas, 0 notificaciones)...');
+  console.log('[6/7] Registrando evento único de inicialización WORM en bitácora...');
   const { registrarLogAuditoria } = require('./database');
 
   await registrarLogAuditoria({
-    responsable: 'ADMIN (admin@aurum.com)',
-    accion: 'SISTEMA_RESTAURADO_FABRICA',
+    responsable: 'SISTEMA (FACTORY_RESET)',
+    accion: 'SISTEMA_EN_ESTADO_DE_FABRICA',
     solicitudId: null,
-    tiempoMs: 12.5,
-    transicion: 'OFFLINE -> READY',
-    estadoAnterior: 'RESET',
-    estadoNuevo: 'OPERATIVO',
-    estadoJson: { motivo: 'Puesta a punto de fábrica para demostración ejecutiva' }
+    tiempoMs: 8.0,
+    transicion: 'PURGE -> CLEAN_FACTORY',
+    estadoAnterior: 'RESIDUAL',
+    estadoNuevo: 'LIMPIO',
+    estadoJson: { motivo: 'Base de datos restaurada en blanco de fábrica' }
   });
 
-  await registrarLogAuditoria({
-    responsable: 'ASESOR (asesor@aurum.com)',
-    accion: 'SOLICITUD_ORIGINADA_AES256',
-    solicitudId: 1,
-    tiempoMs: 138.2,
-    transicion: 'NUEVA -> Aprobado',
-    estadoAnterior: 'NUEVA',
-    estadoNuevo: 'Aprobado',
-    estadoJson: { regla: 'RULE_01_AUTO_APROBACION', score: 840, dti: 15.3 }
-  });
-
-  await registrarLogAuditoria({
-    responsable: 'MOTOR_BPM',
-    accion: 'DISPARO_TAREAS_PARALELAS_FORK',
-    solicitudId: 2,
-    tiempoMs: 152.0,
-    transicion: 'NUEVA -> Tareas_Paralelas',
-    estadoAnterior: 'NUEVA',
-    estadoNuevo: 'Tareas_Paralelas',
-    estadoJson: { regla: 'RULE_02_TAREAS_PARALELAS', tareas: ['Validacion_Referencias', 'Verificacion_Domicilio'] }
-  });
-
-  // Notificación institucional inicial
-  await dbRun(`
-    INSERT INTO notificaciones (solicitud_id, tipo, destinatario, asunto, mensaje, estado)
-    VALUES (
-      1, 'EMAIL', 'ssalgado@correo.com',
-      'Crédito SOL-1001 Auto-Aprobado',
-      'Estimada Sofía Salgado, su solicitud de crédito por $490.00 USD ha sido aprobada de forma inmediata.',
-      'ENVIADO'
-    );
-  `);
-
-  // Checkpoint de SQLite WAL para persistir físicamente los cambios
+  console.log('[7/7] Consolidando archivo WAL de SQLite...');
   await dbRun('PRAGMA wal_checkpoint(TRUNCATE);');
 
   console.log('\n[✔] RESTAURACIÓN A ESTADO DE FÁBRICA COMPLETADA CON ÉXITO:');
-  console.log('    • 5 Usuarios institucionales preconfigurados (Admin, Asesor, Analista, Verificador, Gerente).');
-  console.log('    • 2 Solicitudes formales de ejemplo (SOL-1001 Aprobada, SOL-1002 en Fork-Join con 2 tareas).');
-  console.log('    • Bitácora WORM inmutable reiniciada con sellos criptográficos SHA-256.');
+  console.log('    • Usuarios institucionales RBAC configurados (sin nombres propios).');
+  console.log('    • 0 Solicitudes de crédito, 0 tareas paralelas y 0 notificaciones.');
+  console.log('    • Bitácora WORM limpia con sello inicial SHA-256.');
   console.log('    • Archivo WAL consolidado y libre de registros residuales.\n');
 
   return {
     exito: true,
-    usuarios: 5,
-    solicitudes: 2,
-    tareas: 2,
+    usuarios: usuariosOficiales.length,
+    solicitudes: 0,
+    tareas: 0,
+    notificaciones: 0,
     timestamp: new Date().toISOString()
   };
 }

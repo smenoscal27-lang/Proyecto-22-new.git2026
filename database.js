@@ -129,12 +129,12 @@ const initDatabase = () => {
 
         // Poblado/Actualización de los 5 usuarios oficiales de la rúbrica AURUM
         const usuariosOficiales = [
-          ['usr_admin_01', 'admin@aurum.com', 'admin', 'Admin2026*', 'Carlos D\'Alessandro', 'ADMIN', 'Arquitecto y Administrador del Sistema', 'Tecnología & Seguridad Bancaria'],
-          ['usr_admin_02', 'smenoscal27@gmail.com', 'smenoscal27', 'Flowsixsongs2009*', 'Sebastián Guillermo Menoscal Alvarado', 'ADMIN', 'Administrador General & Seguridad', 'Tecnología & Seguridad Bancaria'],
-          ['usr_asesor_01', 'asesor@aurum.com', 'asesor', 'Venta2026*', 'Valeria Alarcón', 'ASESOR', 'Asesora Senior de Créditos', 'Banca Personas & Ventas'],
-          ['usr_analista_01', 'analista@aurum.com', 'analista', 'Analista2026*', 'Javier Morales', 'ANALISTA_JUNIOR', 'Analista Junior de Referencias', 'Mesa de Validación Telefónica'],
-          ['usr_verificador_01', 'verificador@aurum.com', 'verificador', 'Verif2026*', 'Marcos Villalba', 'VERIFICADOR', 'Verificador Domiciliario de Campo', 'Operaciones & Terreno'],
-          ['usr_gerente_01', 'gerencia@aurum.com', 'gerencia', 'Gerencia2026*', 'Dr. Santiago Morales', 'GERENTE_RIESGOS', 'Gerente de Riesgos y Dictámenes', 'Comité de Riesgos Colegiados']
+          ['usr_admin_01', 'admin@aurum.com', 'admin', 'Admin2026*', 'Administrador del Sistema', 'ADMIN', 'Administrador General & Políticas', 'Tecnología & Seguridad Bancaria'],
+          ['usr_admin_02', 'smenoscal27@gmail.com', 'smenoscal27', 'Flowsixsongs2009*', 'Administrador del Sistema', 'ADMIN', 'Administrador General & Seguridad', 'Tecnología & Seguridad Bancaria'],
+          ['usr_asesor_01', 'asesor@aurum.com', 'asesor', 'Venta2026*', 'Asesor Comercial', 'ASESOR', 'Asesor de Créditos', 'Banca Personas & Ventas'],
+          ['usr_analista_01', 'analista@aurum.com', 'analista', 'Analista2026*', 'Analista Junior', 'ANALISTA_JUNIOR', 'Analista Junior de Referencias', 'Mesa de Validación Telefónica'],
+          ['usr_verificador_01', 'verificador@aurum.com', 'verificador', 'Verif2026*', 'Verificador de Campo', 'VERIFICADOR', 'Verificador Domiciliario de Campo', 'Operaciones & Terreno'],
+          ['usr_gerente_01', 'gerencia@aurum.com', 'gerencia', 'Gerencia2026*', 'Gerente de Riesgos', 'GERENTE_RIESGOS', 'Gerente de Riesgos y Dictámenes', 'Comité de Riesgos Colegiados']
         ];
 
         for (const u of usuariosOficiales) {
