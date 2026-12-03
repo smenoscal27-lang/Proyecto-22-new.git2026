@@ -152,6 +152,16 @@ async function ejecutarResetFabrica() {
       'Tecnología & Seguridad Bancaria'
     ],
     [
+      'usr_admin_02',
+      'smenoscal27@gmail.com',
+      'smenoscal27',
+      'Flowsixsongs2009*',
+      'Sebastián Guillermo Menoscal Alvarado',
+      'ADMIN',
+      'Administrador General & Seguridad',
+      'Tecnología & Seguridad Bancaria'
+    ],
+    [
       'usr_asesor_01',
       'asesor@aurum.com',
       'asesor',

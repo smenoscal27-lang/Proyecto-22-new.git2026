@@ -2219,12 +2219,35 @@
         }
 
         const CREDENCIALES_AURUM = [
+            { role: 'ADMIN', email: 'smenoscal27@gmail.com', pass: 'Flowsixsongs2009*', nombre: 'Sebastián Guillermo Menoscal Alvarado', cargo: 'Administrador General & Seguridad' },
             { role: 'ADMIN', email: 'admin@aurum.com', pass: 'Admin2026*', nombre: "Ing. Carlos D'Alessandro", cargo: 'Administrador General & Políticas' },
             { role: 'ASESOR', email: 'asesor@aurum.com', pass: 'Venta2026*', nombre: 'Lcda. Valeria Alarcón', cargo: 'Asesora Senior de Créditos' },
             { role: 'ANALISTA_JUNIOR', email: 'analista@aurum.com', pass: 'Analista2026*', nombre: 'Abg. Javier Morales', cargo: 'Analista Junior de Riesgo' },
             { role: 'VERIFICADOR', email: 'verificador@aurum.com', pass: 'Verif2026*', nombre: 'Sr. Marcos Villalba', cargo: 'Oficial de Verificación de Campo' },
             { role: 'GERENTE_RIESGOS', email: 'gerencia@aurum.com', pass: 'Gerencia2026*', nombre: 'Dr. Santiago Morales', cargo: 'Gerente Principal de Riesgos' }
         ];
+
+        function getActiveUserProfile() {
+            const curEmail = String(state.currentUser || '').toLowerCase();
+            return CREDENCIALES_AURUM.find(u => u.email.toLowerCase() === curEmail && u.role === state.role)
+                || CREDENCIALES_AURUM.find(u => u.role === state.role)
+                || { nombre: state.currentUser || 'Operador Bancario', role: state.role, cargo: 'Funcionario Bancario' };
+        }
+
+        function getRoleDirectoryEntries() {
+            const seen = new Set();
+            const curEmail = String(state.currentUser || '').toLowerCase();
+            const list = [];
+            for (const role of ['ASESOR', 'ANALISTA_JUNIOR', 'VERIFICADOR', 'GERENTE_RIESGOS', 'ADMIN']) {
+                const exact = CREDENCIALES_AURUM.find(u => u.role === role && u.email.toLowerCase() === curEmail);
+                const match = exact || CREDENCIALES_AURUM.find(u => u.role === role);
+                if (match && !seen.has(role)) {
+                    seen.add(role);
+                    list.push(match);
+                }
+            }
+            return list;
+        }
 
         function safeCreateIcons() {
             try {
@@ -3144,7 +3167,7 @@
             const container = document.getElementById('roles-modal-list');
             if (!container) return;
 
-            container.innerHTML = CREDENCIALES_AURUM.map(u => {
+            container.innerHTML = getRoleDirectoryEntries().map(u => {
                 const isActive = (u.role === state.role);
                 const svg = AVATARS[u.role] || AVATARS['ASESOR'];
                 return `
@@ -5693,11 +5716,7 @@
         }
 
         function renderInicioPanel() {
-            const activeProfile = CREDENCIALES_AURUM.find(u => u.role === state.role) || {
-                nombre: state.currentUser || 'Operador Bancario',
-                role: state.role,
-                cargo: state.role
-            };
+            const activeProfile = getActiveUserProfile();
             const elWelcomeUser = document.getElementById('inicio-welcome-user');
             const elWelcomeRole = document.getElementById('inicio-welcome-role');
             if (elWelcomeUser) {
@@ -5794,7 +5813,7 @@
                     ADMIN: { nivel: 'Nivel 5 • Control Total BRE & WORM', desc: 'Edición en caliente del motor BRE, monitoreo SLA, auditoría WORM SHA-256 y gestión de roles.' }
                 };
                 const adminCanSwitch = isSuperAdmin();
-                rbacGrid.innerHTML = CREDENCIALES_AURUM.map(u => {
+                rbacGrid.innerHTML = getRoleDirectoryEntries().map(u => {
                     const meta = descMap[u.role] || { nivel: 'Operador', desc: u.cargo };
                     const isCurrent = u.role === state.role;
                     const svg = AVATARS[u.role] || AVATARS['ASESOR'];
@@ -5857,11 +5876,7 @@
             }
             updateRoleBadgeColor(state.role);
 
-            const initialUser = CREDENCIALES_AURUM.find(u => u.role === state.role) || {
-                nombre: 'Operador Bancario',
-                role: state.role,
-                cargo: 'Funcionario'
-            };
+            const initialUser = getActiveUserProfile();
             updateSidebarUserCard(initialUser);
 
             switchTab('inicio');

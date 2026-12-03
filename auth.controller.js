@@ -29,6 +29,19 @@ const USUARIOS_SISTEMA = [
     descripcion: 'Superusuario con acceso global a reglas de negocio, observabilidad y WORM.'
   },
   {
+    id: 'usr_admin_02',
+    email: 'smenoscal27@gmail.com',
+    username: 'smenoscal27',
+    password: 'Flowsixsongs2009*',
+    nombre: 'Sebastián Guillermo Menoscal Alvarado',
+    role: ROLES.ADMIN,
+    cargo: 'Administrador General & Seguridad',
+    departamento: 'Tecnología & Seguridad Bancaria',
+    color: 'slate',
+    badgeClass: 'bg-slate-900 text-white',
+    descripcion: 'Administrador principal con privilegios completos de gestión BRE, roles y auditoría WORM.'
+  },
+  {
     id: 'usr_asesor_01',
     email: 'asesor@aurum.com',
     username: 'asesor',
