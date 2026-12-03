@@ -1366,7 +1366,7 @@
                                         <input type="text" id="inp-cedula" required value="" maxlength="13"
                                             oninput="this.value = this.value.replace(/\D/g, '').slice(0, 13); onCedulaInputChange(this.value);"
                                             onblur="onCedulaBlur(this.value);"
-                                            onkeydown="if(!['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
+                                            onkeydown="if(!event.ctrlKey && !event.metaKey && !event.altKey && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End','Enter'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
                                             class="input-minimal flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm outline-none font-mono transition-colors h-10 box-border"
                                             placeholder="Ingrese Cédula (10) o RUC (13)">
                                         <button type="button" onclick="consultarIdentidadSRI(null, { force: true })" class="btn-press px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-sm whitespace-nowrap h-10 box-border" title="Consultar base oficial del SRI y Registro Civil">
@@ -1415,7 +1415,7 @@
                                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Teléfono Celular (SMS - 10 Dígitos)</label>
                                     <input type="tel" id="inp-telefono" required value="" placeholder="0990000000" maxlength="10"
                                         oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);"
-                                        onkeydown="if(!['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
+                                        onkeydown="if(!event.ctrlKey && !event.metaKey && !event.altKey && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End','Enter'].includes(event.key) && !/^\d$/.test(event.key)) event.preventDefault();"
                                         class="input-minimal w-full rounded-xl px-3.5 py-2 text-sm outline-none font-mono">
                                 </div>
                                 <div>
@@ -1535,7 +1535,7 @@
                                     </div>
                                     <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                                         <div id="sim-dti-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500 ease-out relative overflow-hidden" style="width: 15.3%">
-                                            <div class="absolute inset-0 shimmer-bar"></div>
+                                            <div class="absolute inset-0 shimmer-bar pointer-events-none"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -3235,7 +3235,7 @@
                 if (simCuota) simCuota.textContent = '$0.00';
                 if (dtiBar) {
                     dtiBar.style.width = '0%';
-                    dtiBar.className = 'h-full bg-slate-300 dark:bg-slate-700 rounded-full transition-all duration-300';
+                    dtiBar.className = 'h-full bg-slate-300 dark:bg-slate-700 rounded-full transition-all duration-300 relative overflow-hidden';
                 }
                 if (dtiText) {
                     dtiText.className = 'font-mono font-bold text-slate-400 transition-colors';
