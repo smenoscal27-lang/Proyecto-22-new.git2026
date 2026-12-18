@@ -15,7 +15,7 @@
  */
 
 const { validarCedula } = require('./security.middleware');
-const { dbGet, dbRun } = require('./database');
+const { dbGet, dbAll, dbRun } = require('./database');
 
 /**
  * ============================================================================
@@ -246,11 +246,12 @@ async function consultarSRIEnLinea(identificacion) {
 async function buscarEnPadronInstitucional(identificacion) {
   const idClean = String(identificacion || '').trim();
   const cedula10 = idClean.substring(0, 10);
+  const ruc13 = idClean.length === 10 ? `${idClean}001` : idClean;
 
   try {
     const row = await dbGet(
-      'SELECT cedula, nombres, estado, actividad, empresa, fuente FROM padron_ciudadanos WHERE cedula = ? OR cedula = ? LIMIT 1;',
-      [idClean, cedula10]
+      'SELECT cedula, nombres, estado, actividad, empresa, fuente FROM padron_ciudadanos WHERE cedula = ? OR cedula = ? OR cedula = ? LIMIT 1;',
+      [idClean, cedula10, ruc13]
     );
     if (row && row.nombres) {
       return row;
@@ -272,6 +273,53 @@ async function buscarEnPadronInstitucional(identificacion) {
   }
 
   return null;
+}
+
+/**
+ * Helper para guardar automáticamente una identidad verificada o ingresada en `padron_ciudadanos`
+ */
+async function upsertPadronCiudadano({ cedula, primeros10, nombres, estado, actividad, empresa, fuente, preserveSri = true }) {
+  const nombreLimpio = String(nombres || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const idPrincipal = String(cedula || '').trim();
+  if (!idPrincipal || nombreLimpio.length < 2) return;
+
+  const idsAGuardar = [idPrincipal];
+  if (primeros10 && primeros10 !== idPrincipal && /^\d{10}$/.test(primeros10)) {
+    const tercer = parseInt(primeros10.charAt(2), 10);
+    if (tercer < 6 && !PADRON_INSTITUCIONAL[primeros10]) {
+      idsAGuardar.push(primeros10);
+    }
+  }
+
+  for (const idItem of idsAGuardar) {
+    const updateClause = preserveSri
+      ? `ON CONFLICT(cedula) DO UPDATE SET
+           nombres = CASE WHEN padron_ciudadanos.fuente LIKE 'API Pública SRI%' AND excluded.fuente NOT LIKE 'API Pública SRI%' THEN padron_ciudadanos.nombres ELSE excluded.nombres END,
+           estado = CASE WHEN padron_ciudadanos.fuente LIKE 'API Pública SRI%' AND excluded.fuente NOT LIKE 'API Pública SRI%' THEN padron_ciudadanos.estado ELSE excluded.estado END,
+           actividad = CASE WHEN excluded.actividad != '' THEN excluded.actividad ELSE padron_ciudadanos.actividad END,
+           empresa = CASE WHEN excluded.empresa != '' THEN excluded.empresa ELSE padron_ciudadanos.empresa END,
+           fuente = CASE WHEN padron_ciudadanos.fuente LIKE 'API Pública SRI%' AND excluded.fuente NOT LIKE 'API Pública SRI%' THEN padron_ciudadanos.fuente ELSE excluded.fuente END;`
+      : `ON CONFLICT(cedula) DO UPDATE SET
+           nombres = excluded.nombres,
+           estado = excluded.estado,
+           actividad = excluded.actividad,
+           empresa = CASE WHEN excluded.empresa != '' THEN excluded.empresa ELSE padron_ciudadanos.empresa END,
+           fuente = excluded.fuente;`;
+
+    await dbRun(
+      `INSERT INTO padron_ciudadanos (cedula, nombres, estado, actividad, empresa, fuente)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ${updateClause}`,
+      [
+        idItem,
+        nombreLimpio,
+        estado || 'ACTIVO - REGISTRO CIVIL',
+        actividad || 'Ciudadano Verificado',
+        empresa || '',
+        fuente || 'Auto-guardado AURUM'
+      ]
+    );
+  }
 }
 
 /**
@@ -484,29 +532,18 @@ const consultarIdentidadPorCedula = async (req, res) => {
     });
   }
 
-  // Si el SRI devuelve razonSocial -> guardar en caché en SQLite padron_ciudadanos y devolverlo
+  // Si el SRI devuelve razonSocial -> guardar automáticamente en SQLite padron_ciudadanos y devolverlo
   if (resultadoSri && resultadoSri.encontradaEnSri && resultadoSri.nombres) {
-    try {
-      await dbRun(
-        `INSERT INTO padron_ciudadanos (cedula, nombres, estado, actividad, empresa, fuente)
-         VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(cedula) DO UPDATE SET
-           nombres = excluded.nombres,
-           estado = excluded.estado,
-           actividad = excluded.actividad,
-           fuente = excluded.fuente;`,
-        [
-          identificacion,
-          resultadoSri.nombres,
-          resultadoSri.estado || 'ACTIVO - SRI',
-          resultadoSri.actividad || 'Contribuyente SRI',
-          '',
-          resultadoSri.fuente || 'API Pública SRI en Línea'
-        ]
-      );
-    } catch (dbErr) {
-      // No bloquear respuesta si la tabla aún no fue inicializada en test aislado
-    }
+    await upsertPadronCiudadano({
+      cedula: identificacion,
+      primeros10,
+      nombres: resultadoSri.nombres,
+      estado: resultadoSri.estado || 'ACTIVO - SRI',
+      actividad: resultadoSri.actividad || 'Contribuyente SRI',
+      empresa: '',
+      fuente: resultadoSri.fuente || 'API Pública SRI en Línea',
+      preserveSri: false
+    }).catch(() => {});
 
     return res.status(200).json({
       exito: true,
@@ -515,6 +552,8 @@ const consultarIdentidadPorCedula = async (req, res) => {
       encontrada: true,
       encontradaEnSri: true,
       encontradaEnPadron: false,
+      cedula: primeros10,
+      ruc: numeroRuc,
       numeroRuc,
       nombres: resultadoSri.nombres,
       razonSocial: resultadoSri.razonSocial,
@@ -524,7 +563,9 @@ const consultarIdentidadPorCedula = async (req, res) => {
       mensaje: `Identidad verificada exitosamente en SRI en Línea: ${resultadoSri.nombres}`,
       tiempo_consulta_ms: getElapsedMs(),
       data: {
-        cedula: identificacion,
+        cedula: primeros10,
+        identificacion,
+        ruc: numeroRuc,
         numeroRuc,
         nombres: resultadoSri.nombres,
         nombres_completos: resultadoSri.nombres,
@@ -603,9 +644,108 @@ const consultarIdentidadPorCedula = async (req, res) => {
   });
 };
 
+/**
+ * Auto-guarda una cédula/RUC válida (Módulo 10/11) junto con su nombre real en `padron_ciudadanos`
+ * @route POST /api/v1/identidad/guardar
+ */
+const guardarCiudadanoPadron = async (req, res) => {
+  try {
+    const identificacion = String(
+      req.body?.cedula ||
+      req.body?.identificacion ||
+      req.body?.ruc ||
+      ''
+    ).trim();
+    const mod10 = validarCedulaOficial(identificacion);
+    if (!mod10.valido) {
+      return res.status(400).json({
+        exito: false,
+        error: mod10.motivo || 'Cédula o RUC inválido (fallo en verificación Módulo 10).'
+      });
+    }
+
+    const rawNombres = String(req.body?.nombres || req.body?.nombre || req.body?.razonSocial || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+    const patronesPeligro = /(<|>|;|--|'|"|union\s+select|drop\s+table)/i;
+    if (
+      rawNombres.length < 2 ||
+      patronesPeligro.test(rawNombres) ||
+      !/^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ0-9\s\.\-&]+$/.test(rawNombres)
+    ) {
+      return res.status(400).json({
+        exito: false,
+        error: 'Ingrese los nombres completos reales válidos (2 a 80 caracteres).'
+      });
+    }
+
+    const empresa = String(req.body?.empresa || '').replace(/[<>;'"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const ruc = identificacion.length === 10 ? `${identificacion}001` : identificacion;
+
+    await upsertPadronCiudadano({
+      cedula: identificacion,
+      primeros10: mod10.primeros10,
+      nombres: rawNombres,
+      estado: 'ACTIVO - REGISTRO CIVIL',
+      actividad: empresa || 'Ciudadano Verificado',
+      empresa,
+      fuente: 'Auto-guardado AURUM (Padrón SQLite)',
+      preserveSri: true
+    });
+
+    return res.status(200).json({
+      exito: true,
+      mensaje: 'Nombre y cédula guardados automáticamente en el padrón.',
+      data: {
+        cedula: mod10.primeros10,
+        ruc,
+        nombres: rawNombres,
+        empresa
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({
+      exito: false,
+      error: 'No se pudo auto-guardar la identidad en el padrón.'
+    });
+  }
+};
+
+/**
+ * Lista las personas (cédulas y nombres) auto-guardadas en `padron_ciudadanos`
+ * @route GET /api/v1/identidad/padron/lista
+ */
+const listarPadronGuardado = async (req, res) => {
+  try {
+    const rows = await dbAll(
+      `SELECT cedula, nombres, estado, actividad, empresa, fuente, created_at
+       FROM padron_ciudadanos
+       ORDER BY created_at DESC, nombres ASC
+       LIMIT 200;`
+    );
+    return res.status(200).json({
+      exito: true,
+      total: rows.length,
+      data: rows.map(r => ({
+        ...r,
+        ruc: r.cedula.length === 10 ? `${r.cedula}001` : r.cedula
+      }))
+    });
+  } catch (err) {
+    return res.status(500).json({
+      exito: false,
+      error: 'No se pudo consultar el padrón guardado.'
+    });
+  }
+};
+
 module.exports = {
   consultarIdentidadPorCedula,
   consultarSRIEnLinea,
+  guardarCiudadanoPadron,
+  listarPadronGuardado,
+  upsertPadronCiudadano,
   syncPadronCiudadanos,
   buscarEnPadronInstitucional,
   validarCedula,

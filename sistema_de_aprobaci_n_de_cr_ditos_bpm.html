@@ -1427,8 +1427,12 @@
                                 <h2 class="text-base font-bold text-slate-900 dark:text-white">Nueva Solicitud de Crédito de Consumo</h2>
                                 <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Captura digital completa con cifrado en reposo AES-256-GCM</p>
                             </div>
-                            <!-- Botones de Relleno Rápido (Defensa Técnica) -->
+                            <!-- Botones de Relleno Rápido (Defensa Técnica) y Padrón Auto-Guardado -->
                             <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="openPadronGuardadoModal()" class="btn-press text-[11px] px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 font-semibold border border-blue-200/80 dark:border-blue-800/70 transition flex items-center gap-1" title="Ver cédulas y nombres guardados automáticamente">
+                                    <i data-lucide="users" class="w-3 h-3"></i>
+                                    <span>Padrón Guardado</span>
+                                </button>
                                 <button type="button" onclick="fillDemoCase('auto')" class="btn-press text-[11px] px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 font-medium border border-emerald-200/70 dark:border-emerald-800/70 transition">
                                     Caso 1: Auto-aprobación
                                 </button>
@@ -1475,12 +1479,15 @@
                                     </div>
                                     <div>
                                         <input type="text" id="inp-nombre" required value="" maxlength="80"
-                                            oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '').replace(/\s{2,}/g, ' ').slice(0, 80); validateCreditFormFields({ touchedField: 'nombre' });"
-                                            onblur="this.value = this.value.replace(/\s{2,}/g, ' ').trim(); validateCreditFormFields({ touchedField: 'nombre' });"
+                                            oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ0-9\s\.\-&]/g, '').replace(/\s{2,}/g, ' ').slice(0, 80); validateCreditFormFields({ touchedField: 'nombre' }); scheduleAutoSaveIdentidad();"
+                                            onblur="this.value = this.value.replace(/\s{2,}/g, ' ').trim(); validateCreditFormFields({ touchedField: 'nombre' }); autoGuardarIdentidadEnPadron();"
                                             class="input-minimal w-full rounded-xl px-3.5 py-2.5 text-sm outline-none font-medium h-10 box-border"
                                             placeholder="Se completará automáticamente al validar con el SRI...">
                                     </div>
-                                    <p class="text-[10px] text-slate-400 mt-1.5">Titular acreditado ante el Registro Civil y SRI</p>
+                                    <div class="flex items-center justify-between gap-2 mt-1.5">
+                                        <p class="text-[10px] text-slate-400">Titular acreditado ante el Registro Civil y SRI</p>
+                                        <span id="nombre-autosave-status" class="hidden text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0"></span>
+                                    </div>
                                     <p id="err-nombre" class="hidden text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
                                 </div>
                             </div>
@@ -2130,6 +2137,34 @@
         </div>
     </div>
 
+
+    <!-- Modal 5B: Padrón Auto-Guardado (Cédulas, RUCs y Nombres Reales) -->
+    <div id="padron-guardado-modal" class="hidden fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full max-h-[85vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-in">
+            <div class="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Padrón Auto-Guardado de Personas</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Cédulas, RUCs y nombres verificados por SRI o guardados automáticamente</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePadronGuardadoModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40">
+                <input type="text" id="padron-search-input" oninput="renderPadronGuardadoList(this.value)" placeholder="Buscar por cédula, RUC o nombre real..." class="input-minimal w-full rounded-xl px-3.5 py-2 text-xs outline-none">
+            </div>
+            <div id="padron-guardado-list" class="p-4 overflow-y-auto space-y-2 flex-1 text-xs"></div>
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-950/30">
+                <span id="padron-guardado-count" class="text-[11px] text-slate-500 font-mono">0 registros</span>
+                <button type="button" onclick="closePadronGuardadoModal()" class="btn-press px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Cerrar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal 6: Visor de Expediente Documental del Solicitante (RBAC: Admin, Analista, Verificador, Gerente) -->
     <div id="documentos-visor-modal" class="hidden fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -2860,6 +2895,8 @@
             }
             const infoBox = document.getElementById('cedula-api-result-box');
             if (infoBox) infoBox.classList.add('hidden');
+            const autosaveBadge = document.getElementById('nombre-autosave-status');
+            if (autosaveBadge) { autosaveBadge.textContent = ''; autosaveBadge.classList.add('hidden'); }
             lastConsultedCedula = '';
             resetUploadedDocumentsUI();
             validateCreditFormFields();
@@ -3923,18 +3960,13 @@
 
             // Auto-registro local en padrón para futuras consultas offline / GitHub Pages
             if (checkCedula.valido && nombreValido && !PADRON_CIUDADANOS_FRONTEND[cedula]) {
-                PADRON_CIUDADANOS_FRONTEND[cedula] = {
-                    nombres_completos: nombre,
-                    actividad_economica: empresa || 'Ciudadano Verificado',
+                guardarEnPadronFrontendLocal(cedula, {
+                    nombres: nombre,
+                    actividad: empresa || 'Ciudadano Verificado',
                     empresa: empresa || '',
-                    estado_sri: 'ACTIVO - REGISTRO CIVIL',
+                    estado: 'ACTIVO - REGISTRO CIVIL',
                     fuente: 'Registro Civil / Originación AURUM'
-                };
-                try {
-                    const localPadron = JSON.parse(localStorage.getItem('aurum_padron_local') || '{}');
-                    localPadron[cedula] = PADRON_CIUDADANOS_FRONTEND[cedula];
-                    localStorage.setItem('aurum_padron_local', JSON.stringify(localPadron));
-                } catch (e) {}
+                });
             }
 
             const evalRes = evaluateBusinessRules(monto, ingresos, gastos, score, plazo);
@@ -4542,6 +4574,233 @@
             SoundFx.play('error');
         }
 
+        let autoSaveIdentidadTimer = null;
+        let padronDirectoryCache = [];
+
+        function guardarEnPadronFrontendLocal(identificacion, datos) {
+            if (!identificacion || !datos || !datos.nombres) return;
+            const cleanId = String(identificacion).trim();
+            const cedula10 = cleanId.substring(0, 10);
+            const ruc13 = cleanId.length === 10 ? `${cleanId}001` : cleanId;
+            const registro = {
+                nombres_completos: datos.nombres,
+                actividad_economica: datos.actividad || datos.empresa || 'Ciudadano Verificado',
+                empresa: datos.empresa || '',
+                estado_sri: datos.estado || 'ACTIVO - REGISTRO CIVIL',
+                ruc: ruc13,
+                fuente: datos.fuente || 'Auto-guardado AURUM'
+            };
+            PADRON_CIUDADANOS_FRONTEND[cleanId] = registro;
+            if (cedula10.length === 10 && parseInt(cedula10.charAt(2), 10) < 6 && !PADRON_CIUDADANOS_FRONTEND[cedula10]) {
+                PADRON_CIUDADANOS_FRONTEND[cedula10] = registro;
+            }
+            try {
+                const localPadron = JSON.parse(localStorage.getItem('aurum_padron_local') || '{}');
+                localPadron[cleanId] = registro;
+                if (cedula10.length === 10 && parseInt(cedula10.charAt(2), 10) < 6 && !localPadron[cedula10]) {
+                    localPadron[cedula10] = registro;
+                }
+                localStorage.setItem('aurum_padron_local', JSON.stringify(localPadron));
+            } catch (e) {}
+        }
+
+        function updateNombreAutoSaveBadge(text, ok = true) {
+            const el = document.getElementById('nombre-autosave-status');
+            if (!el) return;
+            if (!text) {
+                el.textContent = '';
+                el.classList.add('hidden');
+                return;
+            }
+            el.className = `text-[10px] font-semibold shrink-0 ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}`;
+            el.textContent = text;
+            el.classList.remove('hidden');
+        }
+
+        function scheduleAutoSaveIdentidad() {
+            if (autoSaveIdentidadTimer) clearTimeout(autoSaveIdentidadTimer);
+            autoSaveIdentidadTimer = setTimeout(() => {
+                autoGuardarIdentidadEnPadron();
+            }, 600);
+        }
+
+        async function autoGuardarIdentidadEnPadron() {
+            const cedula = (document.getElementById('inp-cedula')?.value || '').trim();
+            const nombres = (document.getElementById('inp-nombre')?.value || '').replace(/\s{2,}/g, ' ').trim();
+            const empresa = (document.getElementById('inp-empresa')?.value || '').replace(/\s{2,}/g, ' ').trim();
+            if (!cedula || (cedula.length !== 10 && cedula.length !== 13)) return;
+            const mod10 = validarCedulaEcuatoriana(cedula);
+            if (!mod10.valido || nombres.length < 2 || nombres.length > 80) return;
+
+            guardarEnPadronFrontendLocal(cedula, {
+                nombres,
+                empresa,
+                actividad: empresa || 'Ciudadano Verificado',
+                estado: 'ACTIVO - REGISTRO CIVIL',
+                fuente: 'Auto-guardado AURUM'
+            });
+
+            try {
+                const resp = await fetch('/api/v1/identidad/guardar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cedula,
+                        ruc: cedula.length === 10 ? `${cedula}001` : cedula,
+                        nombres,
+                        empresa
+                    })
+                });
+                if (resp.ok) {
+                    updateNombreAutoSaveBadge('✓ Auto-guardado en Padrón SQLite');
+                } else {
+                    updateNombreAutoSaveBadge('✓ Guardado local');
+                }
+            } catch (e) {
+                updateNombreAutoSaveBadge('✓ Guardado local');
+            }
+        }
+
+        async function openPadronGuardadoModal() {
+            const modal = document.getElementById('padron-guardado-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            const searchEl = document.getElementById('padron-search-input');
+            if (searchEl) searchEl.value = '';
+
+            let rows = [];
+            try {
+                const resp = await fetch('/api/v1/identidad/padron/lista');
+                if (resp.ok) {
+                    const json = await resp.json();
+                    if (Array.isArray(json.data)) rows = json.data;
+                }
+            } catch (e) {}
+
+            // Combinar también entradas en localStorage si existen
+            const seen = new Set(rows.map(r => r.cedula));
+            Object.entries(PADRON_CIUDADANOS_FRONTEND).forEach(([ced, d]) => {
+                if (!seen.has(ced) && d?.nombres_completos) {
+                    rows.push({
+                        cedula: ced,
+                        ruc: ced.length === 10 ? `${ced}001` : ced,
+                        nombres: d.nombres_completos,
+                        estado: d.estado_sri || 'ACTIVO',
+                        actividad: d.actividad_economica || '',
+                        empresa: d.empresa || '',
+                        fuente: d.fuente || 'Local'
+                    });
+                }
+            });
+
+            padronDirectoryCache = rows;
+            renderPadronGuardadoList('');
+            safeCreateIcons();
+        }
+
+        function closePadronGuardadoModal() {
+            const modal = document.getElementById('padron-guardado-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function renderPadronGuardadoList(query = '') {
+            const listEl = document.getElementById('padron-guardado-list');
+            const countEl = document.getElementById('padron-guardado-count');
+            if (!listEl) return;
+            const q = String(query || '').trim().toLowerCase();
+            const filtered = padronDirectoryCache.filter(r =>
+                !q ||
+                String(r.cedula).includes(q) ||
+                String(r.ruc || '').includes(q) ||
+                String(r.nombres || '').toLowerCase().includes(q)
+            );
+            if (countEl) countEl.textContent = `${filtered.length} persona(s) guardada(s)`;
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-400">No hay registros que coincidan con la búsqueda.</div>`;
+                return;
+            }
+            listEl.innerHTML = filtered.map(r => {
+                const cedEsc = escapeHtml(r.cedula);
+                const nomEsc = escapeHtml(r.nombres);
+                const rucEsc = escapeHtml(r.ruc || (r.cedula.length === 10 ? r.cedula + '001' : r.cedula));
+                const fuenteEsc = escapeHtml(r.fuente || 'Padrón');
+                return `
+                    <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 flex items-center justify-between gap-3 hover:border-blue-400 transition">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 dark:text-white truncate">${nomEsc}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-mono text-slate-500">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Cédula/ID: ${cedEsc}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">RUC: ${rucEsc}</span>
+                                <span class="text-slate-400 font-sans truncate">${fuenteEsc}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="selectPadronCiudadano('${cedEsc}')" class="btn-press px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-[11px] font-semibold shrink-0 hover:bg-blue-600">
+                            Usar
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectPadronCiudadano(cedula) {
+            closePadronGuardadoModal();
+            const cedEl = document.getElementById('inp-cedula');
+            if (cedEl) {
+                cedEl.value = cedula;
+                consultarIdentidadSRI(cedula, { force: true });
+            }
+        }
+
+        async function consultarSRIDirectoFrontend(cedula) {
+            const ruc = cedula.length === 10 ? `${cedula}001` : cedula;
+            const $json = { body: { ruc } };
+            const sriRucUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/ConsolidadoContribuyente/obtenerPorNumerosRuc?numeroRuc=${encodeURIComponent($json.body.ruc)}&ruc=${encodeURIComponent($json.body.ruc)}`;
+            const sriPersonaUrl = `https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/Persona/obtenerPorTipoIdentificacion?numeroIdentificacion=${encodeURIComponent(cedula.substring(0, 10))}&tipoIdentificacion=C`;
+            try {
+                const [r1, r2] = await Promise.allSettled([
+                    fetch(sriRucUrl, { headers: { 'Accept': 'application/json' }, signal: AbortSignal.timeout(7000) }),
+                    fetch(sriPersonaUrl, { headers: { 'Accept': 'application/json' }, signal: AbortSignal.timeout(7000) })
+                ]);
+                if (r1.status === 'fulfilled' && r1.value.status === 200) {
+                    const arr = await r1.value.json();
+                    if (Array.isArray(arr) && arr.length > 0 && arr[0].razonSocial) {
+                        return {
+                            valida: true,
+                            encontrada: true,
+                            encontradaEnSri: true,
+                            cedula: cedula.substring(0, 10),
+                            ruc,
+                            numeroRuc: ruc,
+                            nombres: String(arr[0].razonSocial).trim(),
+                            estado: arr[0].estadoContribuyenteRuc || 'ACTIVO - SRI',
+                            actividad: arr[0].actividadEconomicaPrincipal || '',
+                            fuente: 'API Pública SRI en Línea'
+                        };
+                    }
+                }
+                if (r2.status === 'fulfilled' && r2.value.status === 200) {
+                    const reg = await r2.value.json();
+                    const p = Array.isArray(reg) ? reg[0] : reg;
+                    const nom = p?.nombreCompleto || p?.razonSocial || '';
+                    if (nom && nom.trim()) {
+                        return {
+                            valida: true,
+                            encontrada: true,
+                            encontradaEnSri: true,
+                            cedula: cedula.substring(0, 10),
+                            ruc,
+                            numeroRuc: ruc,
+                            nombres: nom.trim(),
+                            estado: p?.estadoCiudadano || 'ACTIVO - SRI',
+                            actividad: 'Persona Natural SRI',
+                            fuente: 'API Pública SRI en Línea'
+                        };
+                    }
+                }
+            } catch (e) {}
+            return null;
+        }
+
         async function consultarIdentidadSRI(cedulaInput, options = {}) {
             const cedula = (cedulaInput || document.getElementById('inp-cedula')?.value || '').trim();
             const badge = document.getElementById('cedula-status-badge');
@@ -4615,8 +4874,13 @@
                 return false;
             }
 
-            // Fallback para GitHub Pages o entorno offline:
-            // Solo resuelve desde PADRON_CIUDADANOS_FRONTEND; nunca inventa nombres falsos o aleatorios.
+            // Fallback para entorno offline/estático: consulta directa al SRI oficial y luego Padrón local (nunca inventa nombres)
+            if (!result) {
+                const sriDirecto = await consultarSRIDirectoFrontend(cedula);
+                if (sriDirecto && sriDirecto.encontrada) {
+                    result = sriDirecto;
+                }
+            }
             if (!result) {
                 const cedulaBase = cedula.substring(0, 10);
                 const demoLocal = PADRON_CIUDADANOS_FRONTEND[cedula] || PADRON_CIUDADANOS_FRONTEND[cedulaBase];
@@ -4626,6 +4890,9 @@
                         encontrada: true,
                         encontradaEnSri: false,
                         encontradaEnPadron: true,
+                        cedula: cedulaBase,
+                        ruc: cedula.length === 10 ? `${cedula}001` : cedula,
+                        numeroRuc: cedula.length === 10 ? `${cedula}001` : cedula,
                         nombres: demoLocal.nombres_completos,
                         estado: demoLocal.estado_sri || 'ACTIVO - REGISTRO CIVIL',
                         actividad: demoLocal.actividad_economica || '',
@@ -4638,6 +4905,9 @@
                         encontrada: false,
                         encontradaEnSri: false,
                         encontradaEnPadron: false,
+                        cedula: cedulaBase,
+                        ruc: cedula.length === 10 ? `${cedula}001` : cedula,
+                        numeroRuc: cedula.length === 10 ? `${cedula}001` : cedula,
                         nombres: '',
                         mensaje: 'Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.'
                     };
@@ -4647,8 +4917,19 @@
             if (input) input.classList.remove('border-rose-500');
             setSubmitBlockedState(false);
 
+            const cedulaMostrar = result.cedula || cedula.substring(0, 10);
+            const rucMostrar = result.ruc || result.numeroRuc || (cedula.length === 10 ? `${cedula}001` : cedula);
+
             if (result.encontrada && result.nombres) {
-                // Escenario B: Ciudadano Encontrado (API Pública SRI en Línea o Padrón SQLite)
+                // Escenario B: Ciudadano Real Encontrado (API Pública SRI en Línea o Padrón Auto-Guardado)
+                guardarEnPadronFrontendLocal(cedula, {
+                    nombres: result.nombres,
+                    estado: result.estado,
+                    actividad: result.actividad,
+                    empresa: result.empresa,
+                    fuente: result.fuente
+                });
+
                 if (nombreInput && !options.preserveFields) {
                     nombreInput.disabled = false;
                     nombreInput.readOnly = false;
@@ -4661,6 +4942,7 @@
 
                 const fuenteTexto = result.fuente || 'Padrón Institucional Verificado (Registro Civil)';
                 const esSriReal = result.encontradaEnSri || fuenteTexto.toLowerCase().includes('sri');
+                updateNombreAutoSaveBadge(esSriReal ? '✓ Verificado SRI y Auto-guardado' : '✓ Recuperado del Padrón Guardado');
 
                 if (badge) {
                     badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300';
@@ -4674,12 +4956,16 @@
                 if (infoContainer) {
                     const tagBadge = esSriReal ? `SRI: ${result.estado || 'ACTIVO'}` : 'Reg. Civil: ACTIVO';
                     infoContainer.innerHTML = `
-                        <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-center justify-between shadow-2xs">
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                                <span><strong>${result.nombres}</strong>${result.actividad ? ' • ' + result.actividad : ''}</span>
+                        <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-2 shadow-2xs">
+                            <div class="flex items-start gap-2 min-w-0">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                                <div class="min-w-0">
+                                    <p class="font-bold truncate">${escapeHtml(result.nombres)}</p>
+                                    <p class="text-[10px] font-mono text-emerald-700 dark:text-emerald-300">Cédula: ${escapeHtml(cedulaMostrar)} • RUC: ${escapeHtml(rucMostrar)}</p>
+                                    ${result.actividad ? `<p class="text-[10px] text-emerald-700/80 dark:text-emerald-300/80 truncate">${escapeHtml(result.actividad)}</p>` : ''}
+                                </div>
                             </div>
-                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 shrink-0">${tagBadge}</span>
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 shrink-0">${escapeHtml(tagBadge)}</span>
                         </div>
                     `;
                     infoContainer.classList.remove('hidden');
@@ -4688,17 +4974,18 @@
 
                 SoundFx.play('success');
                 if (!options.preserveFields) {
-                    showToast('Identidad Verificada', `${result.nombres} validado con éxito.`, 'success');
+                    showToast('Identidad Verificada', `${result.nombres} (RUC ${rucMostrar}) validado y auto-guardado.`, 'success');
                 }
             } else {
-                // Escenario C: Cédula o RUC Válido Nuevo sin RUC activo (Auto-Registro)
+                // Escenario C: Cédula o RUC Válido Nuevo sin RUC público activo (Ingreso manual real + Auto-Guardado)
+                updateNombreAutoSaveBadge('');
                 if (badge) {
                     badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300';
                     badge.textContent = '✓ Cédula Válida (Módulo 10)';
                 }
                 if (feedback) {
                     feedback.className = 'text-[10px] text-blue-600 dark:text-amber-400 mt-1.5 font-medium';
-                    feedback.textContent = '✓ Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.';
+                    feedback.textContent = '✓ Cédula válida en Registro Civil (Módulo 10). Escriba los nombres reales y se auto-guardarán.';
                 }
 
                 if (nombreInput && !options.preserveFields) {
@@ -4708,18 +4995,21 @@
                         nombreInput.value = '';
                     }
                     nombreInput.dataset.autofilled = 'false';
-                    nombreInput.placeholder = 'Ingrese los nombres completos del titular...';
+                    nombreInput.placeholder = 'Escriba los nombres reales del titular (se auto-guardará)...';
                     nombreInput.focus();
                 }
 
                 if (infoContainer) {
                     infoContainer.innerHTML = `
-                        <div class="p-2.5 rounded-xl bg-blue-50/70 dark:bg-amber-950/30 border border-blue-200 dark:border-amber-800 text-[11px] text-blue-900 dark:text-amber-200 flex items-center justify-between shadow-2xs">
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="info" class="w-4 h-4 text-blue-600 dark:text-amber-500 shrink-0"></i>
-                                <span>✓ Cédula válida en Registro Civil (Módulo 10). Ingrese los nombres completos para registrarla en el padrón.</span>
+                        <div class="p-2.5 rounded-xl bg-blue-50/70 dark:bg-amber-950/30 border border-blue-200 dark:border-amber-800 text-[11px] text-blue-900 dark:text-amber-200 flex items-center justify-between gap-2 shadow-2xs">
+                            <div class="flex items-start gap-2">
+                                <i data-lucide="info" class="w-4 h-4 text-blue-600 dark:text-amber-500 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p>Cédula válida (${escapeHtml(cedulaMostrar)} • RUC ${escapeHtml(rucMostrar)}) sin RUC público activo en SRI.</p>
+                                    <p class="text-[10px] opacity-90">Ingrese los nombres completos reales para auto-guardarlos en el padrón.</p>
+                                </div>
                             </div>
-                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-blue-200/60 dark:bg-amber-900 text-blue-800 dark:text-amber-300 shrink-0">Auto-Registro</span>
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-blue-200/60 dark:bg-amber-900 text-blue-800 dark:text-amber-300 shrink-0">Auto-Guardado</span>
                         </div>
                     `;
                     infoContainer.classList.remove('hidden');
@@ -4727,7 +5017,7 @@
                 }
 
                 SoundFx.play('click');
-                showToast('Identificación Válida (Módulo 10)', 'Ingrese los nombres completos para registrarla en el padrón.', 'info');
+                showToast('Identificación Válida (Módulo 10)', 'Escriba los nombres completos reales; se auto-guardarán con la cédula.', 'info');
             }
 
             updateLiveSimulator();

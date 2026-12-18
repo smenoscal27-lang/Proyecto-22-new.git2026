@@ -777,15 +777,20 @@ const crearSolicitud = async (req, res) => {
     }
 
     // 6. AUTO-REGISTRO EN PADRÓN SQLITE (`padron_ciudadanos`) PARA FUTURAS CONSULTAS
-    // Si la cédula es válida (Módulo 10) y el asesor ingresó el nombre completo,
-    // se registra automáticamente para que aparezca al instante en futuras búsquedas.
+    // Si la cédula/RUC es válida (Módulo 10) y el asesor ingresó el nombre completo,
+    // se registra automáticamente (tanto cédula 10 dígitos como RUC 13 si aplica) para futuras búsquedas.
     try {
-      await dbRun(
-        `INSERT INTO padron_ciudadanos (cedula, nombres, estado, actividad, empresa, fuente)
-         VALUES (?, ?, 'ACTIVO - REGISTRO CIVIL', ?, ?, 'Registro Civil / Originación AURUM')
-         ON CONFLICT(cedula) DO NOTHING;`,
-        [cedulaLimpia, nombreLimpio, empresaLimpia || 'Ciudadano Verificado', empresaLimpia || '']
-      );
+      const { upsertPadronCiudadano } = require('./identity.controller');
+      await upsertPadronCiudadano({
+        cedula: cedulaLimpia,
+        primeros10: cedulaLimpia.substring(0, 10),
+        nombres: nombreLimpio,
+        estado: 'ACTIVO - REGISTRO CIVIL',
+        actividad: empresaLimpia || 'Ciudadano Verificado',
+        empresa: empresaLimpia || '',
+        fuente: 'Registro Civil / Originación AURUM',
+        preserveSri: true
+      });
     } catch (padronErr) {
       // No interrumpir originación si hay contención menor en padrón
     }

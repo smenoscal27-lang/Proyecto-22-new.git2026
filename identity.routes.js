@@ -8,7 +8,23 @@
 
 const express = require('express');
 const router = express.Router();
-const { consultarIdentidadPorCedula } = require('./identity.controller');
+const {
+  consultarIdentidadPorCedula,
+  guardarCiudadanoPadron,
+  listarPadronGuardado
+} = require('./identity.controller');
+
+/**
+ * @route   GET /api/v1/identidad/padron/lista
+ * @desc    Lista las personas (cédulas y nombres) guardadas automáticamente en el padrón SQLite
+ */
+router.get('/padron/lista', listarPadronGuardado);
+
+/**
+ * @route   POST /api/v1/identidad/guardar
+ * @desc    Auto-guarda una cédula/RUC válida (Módulo 10) junto con el nombre real del titular en SQLite
+ */
+router.post('/guardar', guardarCiudadanoPadron);
 
 /**
  * @route   POST /api/v1/identidad

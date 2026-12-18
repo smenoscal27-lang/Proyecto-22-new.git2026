@@ -8,6 +8,8 @@ const { initDatabase, dbGet, dbRun } = require('./database');
 const {
   consultarIdentidadPorCedula,
   consultarSRIEnLinea,
+  guardarCiudadanoPadron,
+  listarPadronGuardado,
   syncPadronCiudadanos,
   PADRON_INSTITUCIONAL
 } = require('./identity.controller');
@@ -304,6 +306,46 @@ async function runTests() {
   } catch (e) {
     console.log(`  ℹ Nota conexión SRI: ${e.message}`);
     passed++;
+  }
+
+  // -------------------------------------------------------------
+  // TEST 6: Auto-guardado instantáneo de Cédula + Nombre Real y consulta por RUC / Cédula
+  // -------------------------------------------------------------
+  console.log('\n[TEST 6] Auto-guardado instantáneo (/api/v1/identidad/guardar y /padron/lista):');
+  {
+    const cedAuto = '0150000016'; // Válida Módulo 10 sin RUC público en SRI
+    await dbRun('DELETE FROM padron_ciudadanos WHERE cedula IN (?, ?);', [cedAuto, `${cedAuto}001`]);
+
+    const reqSave = {
+      body: { cedula: cedAuto, nombres: 'María Fernanda Paredes León', empresa: 'Comercial Andina' }
+    };
+    const resSave = mockExpress();
+    await guardarCiudadanoPadron(reqSave, resSave);
+
+    const reqCheck = { params: { identificacion: cedAuto } };
+    const resCheck = mockExpress();
+    await consultarIdentidadPorCedula(reqCheck, resCheck);
+
+    const reqCheckRuc = { body: { ruc: `${cedAuto}001` } };
+    const resCheckRuc = mockExpress();
+    await consultarIdentidadPorCedula(reqCheckRuc, resCheckRuc);
+
+    const reqList = {};
+    const resList = mockExpress();
+    await listarPadronGuardado(reqList, resList);
+
+    assert(
+      resSave.statusCode === 200 &&
+      resSave.body.exito === true &&
+      resCheck.body.encontrada === true &&
+      resCheck.body.nombres === 'María Fernanda Paredes León' &&
+      resCheckRuc.body.encontrada === true &&
+      resCheckRuc.body.nombres === 'María Fernanda Paredes León' &&
+      resList.statusCode === 200 &&
+      Array.isArray(resList.body.data) &&
+      resList.body.data.some(r => r.cedula === cedAuto),
+      'Auto-guardado instantáneo guarda Cédula y Nombre real en SQLite y responde tanto por Cédula (10) como RUC (13).'
+    );
   }
 
   console.log('\n============================================================');
