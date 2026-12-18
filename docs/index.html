@@ -2861,16 +2861,26 @@
 
         const CURRENT_APP_VERSION = '3.0.0-CLEAN-FACTORY';
 
-        function resetCreditFormClean() {
+        function clearPreviousPersonContext(options = {}) {
+            const clearCedula = Boolean(options.clearCedula);
             touchedFormFields.clear();
-            ['inp-cedula', 'inp-nombre', 'inp-empresa', 'inp-antiguedad', 'inp-telefono', 'inp-email', 'inp-referencia', 'inp-ingresos', 'inp-gastos', 'inp-monto'].forEach(id => {
+            const fieldIds = [
+                ...(clearCedula ? ['inp-cedula'] : []),
+                'inp-nombre', 'inp-empresa', 'inp-antiguedad', 'inp-telefono',
+                'inp-email', 'inp-referencia', 'inp-ingresos', 'inp-gastos', 'inp-monto'
+            ];
+            fieldIds.forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.value = '';
                     el.classList.remove('border-rose-500');
                 }
             });
+            const nombreEl = document.getElementById('inp-nombre');
+            if (nombreEl) nombreEl.dataset.autofilled = 'false';
+
             ['cedula', 'nombre', 'empresa', 'antiguedad', 'telefono', 'email', 'referencia', 'ingresos', 'gastos', 'monto', 'plazo'].forEach(key => {
+                if (!clearCedula && key === 'cedula') return;
                 const errEl = document.getElementById(`err-${key}`);
                 if (errEl) {
                     errEl.textContent = '';
@@ -2883,6 +2893,28 @@
             if (scoreEl) scoreEl.value = 700;
             const scoreDisp = document.getElementById('score-display');
             if (scoreDisp) scoreDisp.textContent = '700 pts';
+
+            const infoBox = document.getElementById('cedula-api-result-box');
+            if (infoBox) {
+                infoBox.innerHTML = '';
+                infoBox.classList.add('hidden');
+            }
+            const autosaveBadge = document.getElementById('nombre-autosave-status');
+            if (autosaveBadge) {
+                autosaveBadge.textContent = '';
+                autosaveBadge.classList.add('hidden');
+            }
+            if (options.hideLastEval !== false) {
+                const lastEval = document.getElementById('last-evaluation-card');
+                if (lastEval) lastEval.classList.add('hidden');
+            }
+            resetUploadedDocumentsUI();
+            if (typeof updateLiveSimulator === 'function') updateLiveSimulator();
+            if (typeof validateCreditFormFields === 'function') validateCreditFormFields();
+        }
+
+        function resetCreditFormClean(options = {}) {
+            clearPreviousPersonContext({ clearCedula: true, hideLastEval: options.hideLastEval !== undefined ? options.hideLastEval : true });
             const badge = document.getElementById('cedula-status-badge');
             if (badge) {
                 badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
@@ -2893,13 +2925,8 @@
                 feedback.className = 'text-[10px] text-slate-400 mt-1.5 font-medium';
                 feedback.textContent = 'Ingrese los 10 dígitos (Cédula) o 13 dígitos (RUC) para consultar en el SRI';
             }
-            const infoBox = document.getElementById('cedula-api-result-box');
-            if (infoBox) infoBox.classList.add('hidden');
-            const autosaveBadge = document.getElementById('nombre-autosave-status');
-            if (autosaveBadge) { autosaveBadge.textContent = ''; autosaveBadge.classList.add('hidden'); }
             lastConsultedCedula = '';
-            resetUploadedDocumentsUI();
-            validateCreditFormFields();
+            setSubmitBlockedState(true, 'Ingrese una Cédula (10) o RUC (13) válido.');
         }
 
         function verificarYLimpiarCacheVersion() {
@@ -4026,7 +4053,7 @@
             };
 
             state.solicitudes.unshift(nuevaSol);
-            resetUploadedDocumentsUI();
+            resetCreditFormClean({ hideLastEval: false });
 
             appendAuditLog(
                 `ASESOR (${state.role})`,
@@ -4744,6 +4771,8 @@
 
         function selectPadronCiudadano(cedula) {
             closePadronGuardadoModal();
+            clearPreviousPersonContext({ clearCedula: false, hideLastEval: true });
+            lastConsultedCedula = '';
             const cedEl = document.getElementById('inp-cedula');
             if (cedEl) {
                 cedEl.value = cedula;
@@ -4812,6 +4841,16 @@
 
             if (!options.force && cedula === lastConsultedCedula && (cedula.length === 10 || cedula.length === 13)) {
                 return !state.cedulaBloqueada;
+            }
+
+            // Al iniciar una consulta nueva, limpiar la tarjeta previa y datos de otra persona consultada anteriormente
+            const lastEvalCard = document.getElementById('last-evaluation-card');
+            if (lastEvalCard) lastEvalCard.classList.add('hidden');
+            if (!options.preserveFields && lastConsultedCedula && lastConsultedCedula !== cedula) {
+                clearPreviousPersonContext({ clearCedula: false, hideLastEval: true });
+            } else if (!options.preserveFields && infoContainer) {
+                infoContainer.innerHTML = '';
+                infoContainer.classList.add('hidden');
             }
             lastConsultedCedula = cedula;
 
@@ -5029,9 +5068,15 @@
             const clean = val.replace(/\D/g, '').slice(0, 13);
             const input = document.getElementById('inp-cedula');
             if (input && input.value !== clean) input.value = clean;
+            const lastEvalCard = document.getElementById('last-evaluation-card');
+            if (lastEvalCard) lastEvalCard.classList.add('hidden');
+
             if (clean.length === 10 || clean.length === 13) {
                 consultarIdentidadSRI(clean);
             } else {
+                if (lastConsultedCedula) {
+                    clearPreviousPersonContext({ clearCedula: false, hideLastEval: true });
+                }
                 lastConsultedCedula = '';
                 const targetLen = clean.length > 10 ? 13 : 10;
                 const tipoDoc = clean.length > 10 ? 'RUC' : 'cédula o RUC';
